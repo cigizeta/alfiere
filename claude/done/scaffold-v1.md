@@ -1,6 +1,7 @@
 # Scaffold v1
 
-Status: being applied, steps 1 to 6 done. Branch: `achille`.
+Status: done and verified 2026-11-21: typecheck and tests pass locally, CI green on Windows, Linux
+and macOS. Branch: `achille`.
 
 ## Progress (resume here)
 

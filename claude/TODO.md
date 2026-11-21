@@ -19,7 +19,8 @@ Loose, running list of outstanding action items -- not full designs (those live 
   bump to `26.12.0` with the first change in December. Done.
 - **Toolchain:** Node 26.13.1 pinned in `mise.toml`, `engines.node` `>=26`; `.ts` run through Node's
   type stripping, `tsc --noEmit` type-checks, tests on `node:test`. Done.
-- **Scaffold** (scaffold-v1.md): `tsconfig.json`, scripts, smoke test, CI. In progress.
+- **Scaffold** (scaffold-v1.md): `tsconfig.json`, scripts, smoke test, CI green on Windows,
+  Linux and macOS. Done.
 
 ## Next
 
