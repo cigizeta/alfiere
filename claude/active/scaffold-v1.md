@@ -1,6 +1,22 @@
 # Scaffold v1
 
-Status: plan, not yet applied. Branch: `achille`.
+Status: plan, under discussion, no step applied yet. Branch: `achille`.
+
+## Progress (resume here)
+
+Paused 2026-11-21. Done so far, on `achille`:
+
+- Developer machine: mise installed (winget), Volta uninstalled and gone from PATH, Node 26.13.1
+  installed through mise.
+- `mise.toml` pins `node = "26.13.1"`.
+- CalVer switched to `YY.M.N` (`package.json` at `26.11.0`) for MSI compatibility.
+- `engines.node` raised to `>=26`; CLAUDE.md records the toolchain (type stripping, `tsc --noEmit`,
+  `node:test`).
+- Per-file license headers dropped (CLAUDE.md, *Licensing & Dependency Hygiene*).
+
+Next: the developer may still question the remaining steps; once they say go, apply step 1.
+Open items to check when applying: the current TypeScript major (step 3) and the current majors of
+`actions/checkout` and `jdx/mise-action` (step 7).
 
 ## Goal
 
