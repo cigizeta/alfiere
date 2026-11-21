@@ -15,8 +15,9 @@ Paused 2026-11-21. Done so far, on `achille`:
 - Per-file license headers dropped (CLAUDE.md, *Licensing & Dependency Hygiene*).
 
 Steps 1 to 6 applied: `.gitattributes`, `.gitignore` and `TODO.md` already existed and were
-brought in line with this plan; typecheck and the smoke test pass locally. Next: step 7. Open item: the current
-majors of `actions/checkout` and `jdx/mise-action` (step 7).
+brought in line with this plan; typecheck and the smoke test pass locally. Step 7 written with
+`actions/checkout@v6` and `jdx/mise-action@v4`, the current majors on 2026-11-21. Next: a green CI
+run on all three operating systems.
 
 ## Goal
 
@@ -139,8 +140,8 @@ the pipeline end to end; it is deleted once real tests exist.
 
 - `claude/TODO.md`: the backlog (below).
 - `claude/active/`: this file.
-- `claude/done/` and `claude/archived/`: each with a `.gitkeep`, since Git does not track empty
-  folders.
+- `claude/done/` and `claude/archived/`: no `.gitkeep` (the developer, 2026-11-21); an empty
+  folder simply appears in Git with its first document.
 
 Initial `TODO.md`:
 
@@ -168,8 +169,8 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v3
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v4
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
