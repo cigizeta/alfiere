@@ -6,6 +6,11 @@
   "author": "Calogero Zarba",
   "private": true,
   "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
   "engines": {
     "node": ">=26"
   },
