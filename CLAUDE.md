@@ -127,7 +127,7 @@ porreca/
 
 ## Licensing & Dependency Hygiene
 
-* Every source file includes the project's AGPLv3 license header.
+* Source files carry no license header (the developer, 2026-11-21): porreca is a solo project, and `LICENSE`, the README's License section and `package.json` license it as a whole.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0, BSD-2/3-Clause, ISC, GPL/AGPL).
 * Preserve Cburnett attribution in the `logo/` files and in the `chessground` assets. Never rely on external image or font CDNs.
 
