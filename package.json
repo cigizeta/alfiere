@@ -1,6 +1,6 @@
 {
   "name": "porreca",
-  "version": "2026.11.0",
+  "version": "26.11.0",
   "description": "Monitor, spectate, and chronicle live computer chess engine matches and rating lists, from the terminal or a localhost web cockpit.",
   "license": "AGPL-3.0-or-later",
   "author": "Calogero Zarba",

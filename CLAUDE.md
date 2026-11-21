@@ -7,7 +7,7 @@
 Named after Italian International Master, author, and long-time *Scacco!* editor **Giorgio Porreca** (1927-1988).
 
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer, 2026-11-21): no right is granted to use the name "porreca" or its logo for a modified version. The wording lives in the README's License section; the logo files' comments point to it.
-* **Versioning:** CalVer, `YYYY.M.N` (the developer, 2026-11-21): year, unpadded month (npm rejects leading zeros), and `N` counting releases within the month from 0. It is valid semver, so `package.json` takes it as is. Started at `2026.11.0`; the first change in a new month bumps to `YYYY.M.0`.
+* **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month (npm rejects leading zeros), and `N` counting releases within the month from 0. It is valid semver, so `package.json` takes it as is, and it fits an MSI `ProductVersion` (major and minor at most 255, build at most 65535), which `YYYY` would not. Started at `26.11.0`; the first change in a new month bumps to `YY.M.0`.
 * **Name:** `porreca`, all lowercase, for the repository, package name, and CLI binary. Use it in `User-Agent` headers, notifications, and UI text.
 
 ### Core Goals
