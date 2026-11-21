@@ -26,7 +26,7 @@ Existing tools such as `ccrl-live-notifier` and Jonathan Gilchrist's TLCS notifi
 
 ## Tech Stack & Architecture
 
-* **Language and runtime:** TypeScript on **Node.js**: at least v22 for users (`engines.node` `>=22` in `package.json`), and the current Active LTS for development, pinned with mise (see *Development Environment*). It was chosen over Rust and Kotlin Compose Multiplatform for fast HTML/JSON/Socket.IO parser maintenance, native compatibility with `node-tlcv` (`socket.io-client`), no native build step, and easy delivery of a browser UI.
+* **Language and runtime:** TypeScript on **Node.js**: the current Active LTS (v26) for users and development alike (`engines.node` `>=26` in `package.json`; the exact version pinned with mise, see *Development Environment*). `.ts` files run directly through Node's built-in type stripping, with no build step and no `tsx`; `tsc --noEmit` only type-checks, and relative imports name the real `.ts` file. Tests use the built-in `node:test`. It was chosen over Rust and Kotlin Compose Multiplatform for fast HTML/JSON/Socket.IO parser maintenance, native compatibility with `node-tlcv` (`socket.io-client`), no native build step, and easy delivery of a browser UI.
 * **Database:** built-in `node:sqlite` (`DatabaseSync`), so there is no `node-gyp` or native compilation.
 * **Web server:** a lightweight HTTP/SSE server (`Hono` or `node:http`) serving REST endpoints, Server-Sent Events (`/api/events`), and static frontend assets.
 * **Frontend:** framework-free HTML, CSS, and TypeScript. `chessground` and `chess.js` are bundled locally, with no CDN.

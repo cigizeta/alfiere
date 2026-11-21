@@ -40,7 +40,7 @@ is and honouring their caching.
 
 ## Running porreca
 
-There is no release yet. porreca will need Node.js 22 or later, on Windows, Linux or macOS, with
+There is no release yet. porreca will need Node.js 26 or later, on Windows, Linux or macOS, with
 nothing to compile.
 
 ## About the name
