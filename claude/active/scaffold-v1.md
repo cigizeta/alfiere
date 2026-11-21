@@ -1,6 +1,6 @@
 # Scaffold v1
 
-Status: plan, under discussion, no step applied yet. Branch: `achille`.
+Status: being applied, steps 1 to 3 done. Branch: `achille`.
 
 ## Progress (resume here)
 
@@ -14,9 +14,9 @@ Paused 2026-11-21. Done so far, on `achille`:
   `node:test`).
 - Per-file license headers dropped (CLAUDE.md, *Licensing & Dependency Hygiene*).
 
-Next: the developer may still question the remaining steps; once they say go, apply step 1.
-Open items to check when applying: the current TypeScript major (step 3) and the current majors of
-`actions/checkout` and `jdx/mise-action` (step 7).
+Steps 1 to 3 applied: `.gitattributes` and `.gitignore` already existed and were brought in line
+with this plan, and the dev dependencies are installed. Next: step 4. Open item: the current
+majors of `actions/checkout` and `jdx/mise-action` (step 7).
 
 ## Goal
 
@@ -78,10 +78,12 @@ coverage/
 npm install --save-dev typescript @types/node@26
 ```
 
-This creates `package-lock.json`, which is committed (CI uses `npm ci`). Check before committing
-that the installed `typescript` supports `erasableSyntaxOnly` (5.8 or later) and note the
-major version here; if TypeScript 7 (the native port) is current, check that its `tsc` accepts
-the options below.
+This creates `package-lock.json`, which is committed (CI uses `npm ci`).
+
+Installed 2026-11-21: `typescript` 7.0.2 (the native Go port, now the standard `tsc`) and
+`@types/node` 26.6.6. TypeScript 7 dropped `target: es5`, `baseUrl`, `downlevelIteration` and the
+`amd`/`umd`/`systemjs` modules; the tsconfig below uses none of them, and `erasableSyntaxOnly`
+dates from 5.8. Running `tsc` in step 5 confirms it accepts the options.
 
 ### 4. `tsconfig.json`
 
