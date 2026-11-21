@@ -2,10 +2,8 @@
 # server URLs or tokens. Committed examples hold placeholders only.
 /data/
 
-# Dependencies and build output.
+# Dependencies.
 node_modules/
-/dist/
-*.tsbuildinfo
 
 # Logs and npm debris.
 *.log
