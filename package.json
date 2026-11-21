@@ -1,0 +1,30 @@
+{
+  "name": "porreca",
+  "version": "2026.11.0",
+  "description": "Monitor, spectate, and chronicle live computer chess engine matches and rating lists, from the terminal or a localhost web cockpit.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Calogero Zarba",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cigizeta/porreca.git"
+  },
+  "homepage": "https://github.com/cigizeta/porreca#readme",
+  "bugs": {
+    "url": "https://github.com/cigizeta/porreca/issues"
+  },
+  "keywords": [
+    "chess",
+    "chess-engine",
+    "computer-chess",
+    "ccrl",
+    "tcec",
+    "pgn",
+    "broadcast",
+    "cli"
+  ]
+}

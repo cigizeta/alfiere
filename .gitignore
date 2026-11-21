@@ -1,0 +1,20 @@
+# Developer-local data: the SQLite database, saved PGNs and the real config, which may hold private
+# server URLs or tokens. Committed examples hold placeholders only.
+/data/
+
+# Dependencies and build output.
+node_modules/
+/dist/
+*.tsbuildinfo
+
+# Logs and npm debris.
+*.log
+npm-debug.log*
+
+# Local environment files, which may hold secrets.
+.env
+.env.*
+!.env.example
+
+# Claude Code's local settings (the shared .claude/settings.json stays committable).
+.claude/settings.local.json
