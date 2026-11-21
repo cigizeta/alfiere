@@ -9,3 +9,7 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+
+# Images are never diffed or converted, whatever Git's detection guesses.
+*.png binary
+*.ico binary
