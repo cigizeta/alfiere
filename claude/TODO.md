@@ -30,7 +30,8 @@ Loose, running list of outstanding action items -- not full designs (those live 
 - **Rating lists adapter.**
 - **NOTICE:** third-party credits, once bundled dependencies (`chessground`, `chess.js`) bring their
   own; until then the README's Acknowledgments credit Cburnett.
-- **Release packaging,** including the MSI that motivated `YY.M.N` versioning.
+- **Release packaging** (release-v1.md): design agreed, applied after the first slice; the MSI later,
+  on top of it.
 - **Myracle, before going public:** the `myracle` adapter's hosts (`myracle.cc`,
   `chessengines.stream`, `xyzzy.me.uk`) and its JSON/SSE feeds came from the pasted CLAUDE.md and are
   unverified. Myracle is Martin Sedlak's tournament GUI, apparently independent of CCRL. Confirm
