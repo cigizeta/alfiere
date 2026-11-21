@@ -3,37 +3,33 @@
 Loose, running list of outstanding action items -- not full designs (those live in
 `active/`/`done/`/`archived/`), just things not to forget.
 
-## 2026-11-21: repository set up, before the first commit
+## 2026-11-21: repository set up
 
 - **CLAUDE.md:** the two pasted files unified into one, with the rules that fit porreca taken from
   Fattorini's CLAUDE.md. Done.
 - **README:** in Fattorini's style: logo, title, license badge, prose. A release badge comes with the
   first release. Done.
-- **The logo** (logo.md): `logo/logo-{light,dark}-{large,small}.svg`, checked in a browser by the
-  developer, the old `logo.svg` gone. Done; logo.md to move to `done/`. The favicon waits for the
-  web cockpit.
-- **Repository files:** `.gitattributes` (LF stored, `*.sh` LF, Windows scripts CRLF), `.gitignore`
-  (`/data/`, dependencies, build output, `.env`, Claude's local settings), `.vscode/settings.json`
-  (Git Bash terminal, workspace TypeScript), `.claude/settings.json` (Bash, PowerShell,
-  NotebookEdit and Monitor denied; Edit and Write ask; WebSearch and VS Code diagnostics allowed).
-  Done.
-- **The name and logo for forks:** as Fattorini, a term under AGPLv3 section 7(e) grants no right to
-  the name or logo for a modified version (the developer, 2026-11-21). In the README's License
-  section, CLAUDE.md and the logo files' comments. Done.
-- **TypeScript execution:** compile with `tsc`, or run `.ts` directly with Node's type stripping
-  (which would raise the minimum Node). Decides `scripts`, `bin`, `tsconfig.json` and `engines`. A
-  design before any code.
+- **The logo** (logo.md, in `done/`): `logo/logo-{light,dark}-{large,small}.svg`, checked in a
+  browser by the developer. Done. The favicon waits for the web cockpit.
+- **Repository files:** `.gitattributes`, `.gitignore`, `.vscode/settings.json`,
+  `.claude/settings.json`. Done.
+- **The name and logo for forks:** a term under AGPLv3 section 7(e) grants no right to the name or
+  logo for a modified version (the developer, 2026-11-21). Done.
+- **Version:** CalVer `YY.M.N`, `26.11.0` now (an MSI `ProductVersion` caps major and minor at 255);
+  bump to `26.12.0` with the first change in December. Done.
+- **Toolchain:** Node 26.13.1 pinned in `mise.toml`, `engines.node` `>=26`; `.ts` run through Node's
+  type stripping, `tsc --noEmit` type-checks, tests on `node:test`. Done.
+- **Scaffold** (scaffold-v1.md): `tsconfig.json`, scripts, smoke test, CI. In progress.
 
 ## Next
 
-- **Version:** CalVer `YYYY.M.N`, `2026.11.0` now; bump to `2026.12.0` in December.
-- **Toolchain:** `package.json` written (`porreca`, `2026.11.0`, `AGPL-3.0-or-later`, `"type": "module"`,
-  `"private": true` until release, `engines.node` `>=22`; no `bin`, `scripts` or dependencies yet).
-  `mise.toml` with Node's current Active LTS (`mise use node@lts`) still to create.
+- **First slice:** `tlcv` adapter for `ccrl.live`, SQLite pairing deduplication, one OS toast when a
+  watched engine starts a game. Inspect the live Socket.IO payloads first.
+- **Web cockpit:** server choice (Hono or `node:http`), frontend bundler, `public/` tsconfig.
+- **Rating lists adapter.**
 - **NOTICE:** third-party credits, once bundled dependencies (`chessground`, `chess.js`) bring their
   own; until then the README's Acknowledgments credit Cburnett.
-- **CI:** `.github/workflows/ci.yml`, Windows, Linux and macOS, Node through `jdx/mise-action`, plus
-  Node 22 as the users' minimum.
+- **Release packaging,** including the MSI that motivated `YY.M.N` versioning.
 - **Myracle, before going public:** the `myracle` adapter's hosts (`myracle.cc`,
   `chessengines.stream`, `xyzzy.me.uk`) and its JSON/SSE feeds came from the pasted CLAUDE.md and are
   unverified. Myracle is Martin Sedlak's tournament GUI, apparently independent of CCRL. Confirm

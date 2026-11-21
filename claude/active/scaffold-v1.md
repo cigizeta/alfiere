@@ -1,6 +1,6 @@
 # Scaffold v1
 
-Status: being applied, steps 1 to 3 done. Branch: `achille`.
+Status: being applied, steps 1 to 6 done. Branch: `achille`.
 
 ## Progress (resume here)
 
@@ -14,8 +14,8 @@ Paused 2026-11-21. Done so far, on `achille`:
   `node:test`).
 - Per-file license headers dropped (CLAUDE.md, *Licensing & Dependency Hygiene*).
 
-Steps 1 to 3 applied: `.gitattributes` and `.gitignore` already existed and were brought in line
-with this plan, and the dev dependencies are installed. Next: step 4. Open item: the current
+Steps 1 to 6 applied: `.gitattributes`, `.gitignore` and `TODO.md` already existed and were
+brought in line with this plan; typecheck and the smoke test pass locally. Next: step 7. Open item: the current
 majors of `actions/checkout` and `jdx/mise-action` (step 7).
 
 ## Goal
