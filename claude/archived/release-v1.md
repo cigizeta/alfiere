@@ -1,5 +1,9 @@
 # Release v1
 
+Superseded, see native-rewrite.md (2026-11-22: Node and SEA executables replaced by Kotlin Compose
+Multiplatform for Windows and Android; its draft-release decisions live on in that doc's
+optional GitHub Releases phase).
+
 Status: design, agreed 2026-11-21; not applied. Building releases waits until porreca does something
 worth downloading, probably after the first `tlcv` slice.
 

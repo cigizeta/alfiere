@@ -1,13 +1,25 @@
-# Developer-local data: the SQLite database, saved PGNs and the real config, which may hold private
-# server URLs or tokens. Committed examples hold placeholders only.
+# Developer-local data: the SQLite database and the real config, which may hold private server URLs
+# or tokens. Committed examples hold placeholders only.
 /data/
 
-# Dependencies.
-node_modules/
+# Gradle and Kotlin build output and caches.
+build/
+.gradle/
+.kotlin/
 
-# Logs and npm debris.
+# Machine-specific: the Android SDK path and the optional personal signing key's settings.
+local.properties
+
+# Signing keys, wherever they are put. Never committed.
+*.jks
+*.keystore
+
+# Android Studio and IntelliJ project files.
+.idea/
+*.iml
+
+# Logs.
 *.log
-npm-debug.log*
 
 # Local environment files, which may hold secrets.
 .env

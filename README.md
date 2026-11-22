@@ -15,33 +15,58 @@
 
 </div>
 
-porreca watches computer chess for you: live engine games and rating lists, from the terminal or
-from a page on `localhost`. It is written in TypeScript by Calogero Zarba, first to follow the
-author's engine [Fattorini](https://github.com/cigizeta/fattorini), and is named after Giorgio Porreca
-(below), who spent his career bringing chess games to their readers.
+porreca is a radar for computer chess engines: it tells you when the engines you follow are
+playing, on any of the engine broadcasters, and sends you to the official viewer to watch. It is a
+native app for Windows and Android, written in Kotlin by Calogero Zarba, first to follow the
+author's engine [Fattorini](https://github.com/cigizeta/fattorini), and is named after Giorgio
+Porreca (below), who spent his career bringing chess games to their readers.
 
-**Status:** early design. Nothing runs yet, and nothing below is a promise until the first release.
+**Status:** early development. Nothing useful runs yet.
 
 ## What it does
 
-- **One radar for every broadcaster:** the live engine games on `ccrl.live` and other `node-tlcv`
-  servers, Myracle Broadcast instances, TCEC, Chess.com's CCC and Lichess Broadcasts, in one place,
-  with a link to each official viewer.
-- **Rating lists:** a notice when an engine's Elo, rank or game count changes on CCRL, CEGT, SPCC or
-  Lichess. This also catches the games of testers who never stream.
-- **Two views:** the terminal, and a local web page with a live board, rating history and settings.
-- **Engine telemetry:** depth, score (centipawns or WDL) and principal variation as the moves come.
-- **One alert per event:** one desktop or browser notification for each new pairing or rating
-  change, never two; finished games can be saved as PGN.
+- **Your watch list:** the engines you follow, by exact name or part of it.
+- **One radar for every broadcaster:** `ccrl.live` and other `node-tlcv` servers, TCEC, Chess.com's
+  CCC, Lichess (engine broadcasts and bot accounts) and Myracle Broadcast instances.
+- **One notification per event:** when a watched engine enters an event, when its game starts, and
+  when it ends, each linking to the broadcaster's own viewer. Never two for the same thing.
+- **In the background on Android:** the phone checks every quarter of an hour or so, also when
+  porreca is closed. On Windows, porreca checks while it runs, from the tray.
 
-porreca is for computer chess alone: it does not follow human games. It sends no telemetry, needs no
-paid service, and talks only to the broadcasters and rating lists it is set to watch, saying who it
-is and honouring their caching.
+porreca is a radar, not a viewer: it shows no board and saves no games, and leaves watching to the
+broadcasters who do the work of running the events. It is for computer chess alone, sends no
+telemetry, needs no paid service or server, and talks only to the broadcasters it is set to watch,
+saying who it is and honouring their caching.
 
-## Running porreca
+## Building porreca
 
-There is no release yet. porreca will need Node.js 26 or later, on Windows, Linux or macOS, with
-nothing to compile.
+There are no prebuilt downloads: porreca is built from this repository. You need Git and any Java
+17 or later to start the build; Gradle downloads the exact JDK porreca uses by itself.
+
+On Windows, from Git Bash in the repository:
+
+```bash
+./gradlew :desktopApp:run
+```
+
+or, for a folder with `porreca.exe` and its own Java runtime, which runs without Java installed:
+
+```bash
+./gradlew :desktopApp:createDistributable
+```
+
+On Android (version 12 or later), you also need the Android SDK (Android Studio's SDK Manager
+installs it) and USB debugging turned on in the phone's developer options. With the phone
+connected:
+
+```bash
+./gradlew :androidApp:installDebug
+```
+
+Some phones have a security setting that blocks USB debugging until it is turned off. If the
+install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the porreca already on the phone was signed
+by another computer's key: uninstall it first (its settings are lost), or use the same personal key
+on every computer, named in `local.properties`.
 
 ## About the name
 
@@ -72,5 +97,5 @@ License for more details: the full text is in `LICENSE`.
 
 As an additional term under section 7(e) of the license, no right is granted to use the name
 "porreca" or its logo (the files in `logo/`) for a modified version. Forks are welcome, under
-another name and without the logo: the command's name, its `User-Agent` and the web cockpit's
-favicon included. Unmodified copies of this repository and of its releases may of course keep both.
+another name and without the logo: the apps' names, their icons and the `User-Agent` they send
+included. Unmodified copies of this repository and of its releases may of course keep both.

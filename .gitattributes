@@ -4,6 +4,7 @@
 # Shell scripts must stay LF everywhere, or Bash fails on the stray carriage returns.
 *.sh text eol=lf
 *.bash text eol=lf
+gradlew text eol=lf
 
 # Windows scripts must stay CRLF, or cmd and PowerShell may misread them.
 *.bat text eol=crlf
@@ -13,3 +14,6 @@
 # Images are never diffed or converted, whatever Git's detection guesses.
 *.png binary
 *.ico binary
+
+# The Gradle wrapper's launcher.
+*.jar binary
