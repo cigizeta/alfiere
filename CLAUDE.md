@@ -27,20 +27,26 @@ Named after Italian International Master, author, and long-time *Scacco!* editor
 
 ### Core Goals
 
-porreca is a **radar, not a viewer** (the developer, 2026-11-22). The feeds it reads can change at
-any time, and showing the broadcasters' games inside porreca would compete with them.
+**The minimal goal: never miss an event a watched engine is in** (the developer, 2026-11-22).
+Once the user knows an event is running, they follow it on the broadcaster's site themselves.
+porreca is a radar, not a viewer: the feeds it reads can change at any time, and showing the
+broadcasters' games inside porreca would compete with them.
 
 1. **Watch list:** the user's list of engine names (exact or substring).
-2. **Live sources:** `ccrl.live` and custom `node-tlcv` servers, TCEC, Chess.com CCC, Lichess
-   (community engine broadcasts and bot accounts' live games), Myracle Broadcast instances.
-3. **Alerts**, each linking to the official viewer: a watched engine enters an event; a game with
-   it starts; that game ends, with the result.
-4. **Exactly one alert per event**, deduplicated in SQLite, also across app restarts.
-5. **Background checks on Android** while the app is closed, through periodic WorkManager jobs.
+2. **One notification per (source, event, engine)**, opening the event's official viewer, never
+   repeated, also across restarts (SQLite).
+3. **Sources:** CCRL's `ccrl.live` (and custom `node-tlcv` servers) first; TCEC, Chess.com CCC,
+   Lichess broadcasts and Myracle Broadcast later.
+4. **Slow background checks, about hourly, nothing resident:** a WorkManager job on Android, a
+   Task Scheduler task (`porreca.exe --check`) on Windows. An alert hours late still serves the
+   goal.
 
 ### Explicit Non-Goals
 
 * **No human chess.** Computer chess engines and engine tournaments only.
+* **No per-game alerts, ETAs or schedules in the first version** (the developer, 2026-11-22):
+  catching blitz games needs fast polling, and predicting them needs schedules found only in
+  hand-written forum posts.
 * **No embedded board**, move list, clocks or engine telemetry (depth, score, PV): viewing happens
   on the broadcaster's site.
 * **No PGN download or archiving.**
@@ -64,11 +70,12 @@ any time, and showing the broadcasters' games inside porreca would compete with 
   resolver downloads that JDK when missing. Any Java 17+ only starts `./gradlew`. The Android
   target compiles to `jvmTarget = 17`, since Android's dexer does not accept Java 25 class files.
 * **Planned libraries:** Ktor client (HTTP), kotlinx.serialization, kotlinx.coroutines,
-  `socket.io-client-java` (for `node-tlcv`, behind an interface in the platform source sets),
   SQLDelight with SQLite, AndroidX WorkManager.
-* **Notifications:** Android notification channels (Events, Games, Results); on Windows the
-  Compose tray API, whose notification header must read "porreca" in a distributable build.
-  `core/` decides that an alert is due and each app module's notifier shows it.
+* **Notifications:** on Android one channel, "Events"; on Windows real WinRT toasts, with
+  porreca's own AppUserModelID registered per user (no installer, no admin rights), so the header
+  reads "porreca" and a click opens the link after porreca has exited. A Windows service was
+  rejected: services run in session 0 and cannot notify. `core/` decides that an alert is due and
+  each app module's notifier shows it.
 
 ## Development Environment
 
@@ -109,12 +116,12 @@ update installs only over an app signed with the same key. Keys are never commit
 ## Target Data Sources & Adapters
 
 Every engine broadcaster exposes machine-readable endpoints. Adapters must **never** scrape live
-viewer HTML/DOM layouts, and read only what the radar needs: events, pairings, results, viewer
-links.
+viewer HTML/DOM layouts, nor hand-written forum posts, and read only what the radar needs: which
+engines are in which running event, and its viewer link.
 
 | Adapter | Target Platforms / Endpoints | Protocol & Purpose |
 | ----- | ----- | ----- |
-| **`tlcv`** | `http://ccrl.live` (ports `16061`-`16070`) and custom `node-tlcv` URLs | Socket.IO / HTTP: current pairing, result, official viewer link. |
+| **`tlcv`** | `https://ccrl.live` and custom `node-tlcv` servers | HTTP JSON, no Socket.IO: `/broadcasts` (every board: `port`, `white`, `black`, `site` = the event), `/broadcasts/{port}/results` (`standings` with engine `name`s); viewer at `/{port}`. |
 | **`myracle`** | `https://myracle.cc` (`chessengines.stream`), `https://xyzzy.me.uk`, and custom Myracle Broadcast instances | Myracle Broadcast JSON/SSE: tournaments, pairings, results. Hosts and feeds unverified. |
 | **`tcec`** | `https://tcec-chess.com` | Static feeds (`live.json`, `crosstable.json`, schedule) and a link to the TCEC viewer. |
 | **`ccc`** | `https://www.chess.com/computer-chess-championship` | Public static JSON (`live.json`, `schedule.json`) for events and pairings. |
@@ -122,15 +129,13 @@ links.
 
 ## User Interfaces
 
-Three screens, the same on both platforms (bottom navigation on the phone, a navigation rail on
-Windows):
+Two screens, the same on both platforms:
 
-* **Home:** the watched engines (playing now: opponent, event, source, "Open viewer"; events
-  entered) and the broadcaster directory (each source up, down or "format changed?", its current
-  event, a link).
-* **Alerts:** the history of event entries, game starts and results, each with its link.
-* **Settings:** watched engines, source toggles, custom `node-tlcv` / Myracle URLs, check
-  intervals, notifications, battery-optimization help on Android.
+* **Events:** the running events of the watched engines (engine, event, source, link), finished
+  ones greyed; the sources' state and the last check's time.
+* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, background checks (the Windows
+  task on or off), notifications, and the Android help (battery optimization, "pause app activity
+  if unused").
 
 Every link opens the system browser; tapping a notification opens its link.
 
@@ -157,7 +162,7 @@ porreca/
 ├── ui/                          # Compose Multiplatform library: theme, screens, App()
 │   └── src/{commonMain,androidMain,jvmMain}/
 ├── androidApp/                  # Android application: MainActivity, WorkManager, notifier
-└── desktopApp/                  # Windows application: main(), window, tray, notifier
+└── desktopApp/                  # Windows application: main(), window, --check, toasts, task
 ```
 
 Android Gradle Plugin 9 requires the Android app in its own module (`com.android.application`,
@@ -203,20 +208,19 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    (see *No autonomous writes* below).
 2. **Modularity:** feed parsers (`core/.../adapters`), matching and dedup (`core/`) and rendering
    (`ui/`, the app modules) stay strictly decoupled, so a new broadcaster touches no UI code.
-   Platform-specific pieces (HTTP engine, Socket.IO, database driver, notifier, background job)
+   Platform-specific pieces (HTTP engine, database driver, notifier, background job)
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
 3. **Be polite to community servers:** always send an identifying `User-Agent` (`porreca/<version>`),
-   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), and read pairings, never
-   move streams.
-4. **Strict deduplication:** never alert twice for the same event entry `(source_id, event,
-   engine)`, live pairing `(source_id, round, white, black)` or result `(source_id, round, white,
-   black, result)`.
+   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (about
+   hourly), and never read move streams.
+4. **Strict deduplication:** never alert twice for the same (source, event, engine).
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.
 6. **Inspect live wire formats before writing parsers:** check the current payloads of each
    broadcaster before finalizing its adapter.
 7. **Broadcasters break:** each adapter fails alone (its source shows "unavailable", no crash, no
-   false alert), and a scheduled contract-test workflow runs the parsers on the real feeds daily.
+   false alert), and a contract test (`./gradlew :core:contractTest`, run by hand while CI is on
+   demand) runs the parsers on the real feeds.
 8. **Testing:** unit tests in `commonTest` for feed parsing, engine matching, deduplication and
    edge cases: disconnections, partial payloads, renamed events.
 

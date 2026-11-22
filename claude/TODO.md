@@ -25,18 +25,32 @@ Loose, running list of outstanding action items -- not full designs (those live 
   phone working on its own; porreca narrowed to a radar (no board, no PGN, no rating lists). Design
   agreed.
 - **Release design** (release-v1.md): archived, superseded by native-rewrite.md.
-- **Skeleton** (skeleton-v1.md): phase 0, being applied.
+- **Skeleton** (skeleton-v1.md): phase 0, done.
+- **Goal narrowed again:** never miss an event a watched engine is in; one alert per event, about
+  hourly background checks, nothing resident (Windows: Task Scheduler and WinRT toasts). Per-game
+  alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
+  in hand-written forum posts.
+
+## Resume here (paused 2026-11-22)
+
+The developer paused after the goal was narrowed to events. Next: the developer reviews
+ccrl-live-v1.md; once approved, its first step is the Windows toast spike. Read native-rewrite.md
+(goals, platforms, decisions) and ccrl-live-v1.md before anything else. Work happens on branch
+`barnaba`.
 
 ## Next
 
-- **Phase 1, first slice:** `tlcv` adapter for `ccrl.live` (inspect the live Socket.IO and HTTP
-  payloads first), watch list, SQLite dedup, the Android live job, a game-start notification that
-  opens the official viewer, its contract test. Check the Windows notification header in a
-  `createDistributable` build.
-- **Phase 2:** Home and Alerts screens, results.
-- **Phase 3:** TCEC, CCC, Lichess, Myracle adapters.
+- **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
+  Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
+  test.
+- **Phase 2:** TCEC, CCC, Lichess, Myracle sources.
+- **Phase 3:** the Android pass on the phone.
+- **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
+  CCRL Public; per-topic feeds) with participants and schedules in Graham Banks' event threads;
+  TCEC and CCC publish schedules. Knowing an event before it starts would come from there.
 - **App icons:** Android adaptive icon and Windows `.ico` from `logo-*-small.svg`; own small doc.
-- **Contract-test workflow:** scheduled, daily, separate from `ci.yml`; with the first adapter.
+- **Contract-test workflow:** scheduled in Actions once the repository is public; until then
+  `./gradlew :core:contractTest` by hand.
 - **Android pass:** one dedicated test pass on the phone, before going public.
 - **Myracle, before going public:** the `myracle` adapter's hosts (`myracle.cc`,
   `chessengines.stream`, `xyzzy.me.uk`) and its JSON/SSE feeds came from the pasted CLAUDE.md and are

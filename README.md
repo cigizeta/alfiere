@@ -15,8 +15,8 @@
 
 </div>
 
-porreca is a radar for computer chess engines: it tells you when the engines you follow are
-playing, on any of the engine broadcasters, and sends you to the official viewer to watch. It is a
+porreca is a radar for computer chess engines: it makes sure you never miss an event the engines
+you follow are playing in, and sends you to the broadcaster's own viewer to follow it. It is a
 native app for Windows and Android, written in Kotlin by Calogero Zarba, first to follow the
 author's engine [Fattorini](https://github.com/cigizeta/fattorini), and is named after Giorgio
 Porreca (below), who spent his career bringing chess games to their readers.
@@ -26,14 +26,14 @@ Porreca (below), who spent his career bringing chess games to their readers.
 ## What it does
 
 - **Your watch list:** the engines you follow, by exact name or part of it.
-- **One radar for every broadcaster:** `ccrl.live` and other `node-tlcv` servers, TCEC, Chess.com's
-  CCC, Lichess (engine broadcasts and bot accounts) and Myracle Broadcast instances.
-- **One notification per event:** when a watched engine enters an event, when its game starts, and
-  when it ends, each linking to the broadcaster's own viewer. Never two for the same thing.
-- **In the background on Android:** the phone checks every quarter of an hour or so, also when
-  porreca is closed. On Windows, porreca checks while it runs, from the tray.
+- **One notification per event:** "Fattorini is playing in HobNobbing With Royalty", opening the
+  event's live board. Never two for the same event.
+- **Sources:** CCRL's `ccrl.live` first; TCEC, Chess.com's CCC, Lichess broadcasts and Myracle
+  Broadcast later.
+- **In the background, with nothing left running:** about once an hour, on Android through the
+  system's job scheduler and on Windows through Task Scheduler, also when porreca is closed.
 
-porreca is a radar, not a viewer: it shows no board and saves no games, and leaves watching to the
+porreca is a radar, not a viewer: it shows no board, follows no single game and saves nothing, and leaves watching to the
 broadcasters who do the work of running the events. It is for computer chess alone, sends no
 telemetry, needs no paid service or server, and talks only to the broadcasters it is set to watch,
 saying who it is and honouring their caching.

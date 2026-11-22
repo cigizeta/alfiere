@@ -1,6 +1,7 @@
 # Native rewrite: Kotlin Compose Multiplatform
 
-Status: design, drafted 2026-11-22; not applied. Supersedes the Node/TypeScript architecture in
+Status: design agreed 2026-11-22. Phase 0 applied (skeleton-v1.md, in `done/`); phase 1 planned
+in ccrl-live-v1.md, waiting for review. Supersedes the Node/TypeScript architecture in
 CLAUDE.md, the scaffold of scaffold-v1.md and the whole of release-v1.md.
 
 ## Why
@@ -23,24 +24,31 @@ nothing now.
 
 ## Goals and scope
 
-Decided by the developer, 2026-11-22. porreca is a **radar, not a viewer**: it finds when watched
-engines play and sends the user to the official broadcaster.
+Decided by the developer, 2026-11-22. **The minimal goal: never miss an event a watched engine is
+in.** Once the user knows an event is running, they follow it themselves on the broadcaster's site,
+every now and then.
 
-Why this narrow: porreca relies on interfaces that can change at any time, and an embedded board
-showing the broadcasters' games would compete with them and could annoy them. Sending users to the
-official viewer brings broadcasters traffic instead of taking it. Reading only who plays whom, and
-where, also uses the most stable part of each feed and the fewest requests.
+How the goal was reached: a per-game radar (an alert at every game start and result) was designed
+first, then dropped. Blitz games last minutes, so catching starts needed fast polling, and
+predicting them needed schedules found only in hand-written forum posts: every feature added one
+more unofficial source to parse. An event lasts days, so an event-level radar needs few, slow
+checks and only the most stable data each source has.
 
 1. **Watch list:** a user-set list of engine names (exact or substring), not a single engine.
-2. **Live sources:** `ccrl.live` and custom `node-tlcv` servers, TCEC, CCC, Lichess (community
-   engine broadcasts and bot accounts' live games), Myracle Broadcast instances.
-3. **Live alerts**, each linking to the official viewer:
-   - **event entry:** a watched engine first appears in a tournament, schedule or league;
-   - **game start:** a new pairing with a watched engine;
-   - **result:** that game ends (1-0, 1/2-1/2, 0-1).
-4. **Main screen:** the watched engines (playing now: opponent, event, "Open viewer"), the
-   broadcaster directory (each source up or down, its current event,
-   linking to it), the alert history, and Settings.
+2. **One alert per event:** "Fattorini 1.2 is playing in HobNobbing With Royalty", opening the
+   event's official viewer (on ccrl.live, the board). Once per (source, event, engine), never
+   repeated.
+3. **Sources:** CCRL's `ccrl.live` first (and custom `node-tlcv` servers); TCEC, CCC, Lichess
+   (community engine broadcasts) and Myracle Broadcast later, each from its most official data.
+4. **Slow checks:** about hourly, in the background on both platforms (WorkManager on Android, a
+   Task Scheduler task on Windows), with nothing resident; an alert hours late still serves the
+   goal.
+5. **Main screen:** the events the watched engines are in, each with its link, and the sources'
+   state.
+
+**Not in the first version:** game-start and result alerts, ETAs, schedules (CCRL's forum Atom
+feeds were found to carry them, see ccrl-live-v1.md, but parsing hand-written posts is the kind of
+dependency the narrow goal avoids).
 
 **Non-goals**, beyond engines only, no telemetry and no paid APIs:
 
@@ -94,8 +102,7 @@ Consequences:
 - The broadcaster table (minus PGN download, telemetry and the `ratings` row), the "never scrape
   viewer HTML" rule, and the wire-format inspection before each adapter.
 - Politeness: `User-Agent: porreca/<version>`, `ETag` / `If-Modified-Since`, `304` handling.
-- Dedup key for a live pairing `(source_id, round, white, black)`. New: event entry `(source_id, event, engine)`;
-  result `(source_id, round, white, black, result)`.
+- Dedup: one alert per (source, event, engine).
 - License (AGPL-3.0-or-later with the 7(e) term), CalVer `YY.M.N`, the logo and its Cburnett
   attribution, `.gitattributes`, the `claude/` organization, the secrets rules.
 
@@ -180,7 +187,7 @@ porreca/
 │   └── src/
 │       ├── commonMain/kotlin/   # models, adapters, engine matching, dedup
 │       ├── commonTest/kotlin/   # parser, matching and dedup tests
-│       ├── androidMain/kotlin/  # platform pieces: DB driver, HTTP engine, Socket.IO
+│       ├── androidMain/kotlin/  # platform pieces: DB driver, HTTP engine
 │       └── jvmMain/kotlin/      # same, for Windows
 ├── ui/                          # CMP library: theme, screens, view models
 │   └── src/{commonMain,androidMain,jvmMain}/
@@ -209,7 +216,6 @@ notifications, so Linux can return later cheaply.
 | HTTP | Ktor client (Apache-2.0), OkHttp engine on Android, Java/CIO on desktop | Conditional requests done by hand, validators stored in the DB |
 | JSON | kotlinx.serialization (Apache-2.0) | |
 | Async | kotlinx.coroutines (Apache-2.0) | Flows feed the UI |
-| Socket.IO (`tlcv`) | `socket.io-client-java` (MIT) | JVM, so fine on both targets but not in `commonMain`: behind an interface, implemented in `androidMain` / `jvmMain`. Check that node-tlcv speaks a protocol version it supports |
 | Database | SQLDelight (Apache-2.0): Android driver; JDBC + `sqlite-jdbc` on desktop | `sqlite-jdbc` ships prebuilt native libraries inside its jar; nothing to compile |
 | PGN headers | Own small reader in `commonMain` for tag pairs only (`White`, `Black`, `Event`, `Round`, `Result`) | Where a feed is PGN (TCEC `live.pgn`, Lichess streams); moves are skipped, no chess rules needed |
 | Settings | SQLDelight table, or multiplatform-settings (Apache-2.0) | |
@@ -226,80 +232,64 @@ One SQLite database per install:
 - Windows: `%LOCALAPPDATA%\porreca`; running from the repository (`run`) uses the gitignored
   `data/` instead, so development never touches the installed app's data.
 
-Tables (first cut): `sources`, `watched_engines`, `pairings` (key, event, status, result, viewer
-URL), `alerts` (dedup keys, text, link, time), `http_cache` (URL, ETag, Last-Modified), `settings`. Schema migrations through SQLDelight's
-`.sqm` files from day one. The alert history is pruned by age (setting).
+Tables (first cut): `watched_engines`, `events` (source, event, link, first and last seen, engines
+found), `alerts` (source, event, engine, time: the dedup key), `http_cache` (URL, ETag,
+Last-Modified), `settings`. Schema migrations through SQLDelight's `.sqm` files from day one.
+Events not seen for a while are pruned.
 
 ## Background behaviour
 
 ### Android
 
-- **Background checks for live games** (the developer, 2026-11-22), through a periodic
-  WorkManager job: Android wakes porreca briefly, it checks, notifies, and stops. No
-  server of any kind, paid or borrowed (GitHub Actions included), so no push (FCM, ntfy).
-  - **Live job:** every 15 minutes (Android's floor), checking each live source's pairing and
-    schedule data for watched engines (event entries, new games, results). Engine games last
-    hours, so an alert delayed by the interval or by Doze still catches the game. For
-    `ccrl.live`, an HTTP status endpoint if one exists, otherwise a short Socket.IO connection
-    inside the job that reads the current pairing and disconnects: decided when the wire format is
-    inspected.
-  - Network-connected constraint. Interval in Settings.
-  - Known limits: Doze delays jobs on an idle phone; "Force stop" cancels them; some manufacturers
-    (Xiaomi, Huawei, sometimes Samsung) kill background work unless the app is exempted from
-    battery optimization. The Settings screen explains this and links to the system setting.
-- **App open:** opening porreca runs the check at once; while it stays in the foreground the
-  live check repeats (proposal: every 2 minutes). No permanent foreground service.
-- **Notifications:** channels "Events", "Games" and "Results", so each kind can be silenced in
-  Android's settings; the `POST_NOTIFICATIONS` runtime
-  permission (Android 13+) asked at first launch with an explanation.
-- **Battery:** no wake locks of our own; Doze defers jobs and that is accepted.
+- **A periodic WorkManager job, hourly** (fixed in v1): Android wakes porreca
+  briefly, it checks, notifies, and stops. No server of any kind, paid or borrowed (GitHub Actions
+  included), so no push (FCM, ntfy). Network-connected constraint; survives reboots.
+- **Preconditions** (the developer accepts adjusting the phone's settings, 2026-11-22): phone on;
+  network now and then; notifications allowed (asked at first launch, Android 13+); porreca opened
+  once after install; not force-stopped; **exempted from battery optimization** (some
+  manufacturers kill background work otherwise) and from **"pause app activity if unused"**
+  (after about three months unopened Android revokes permissions and stops the job, and a radar
+  is rarely opened). Settings explains each and links to the system setting. Doze may delay a
+  check by hours; the goal tolerates it.
+- **App open:** opening porreca runs a check at once. No foreground service.
+- **Notifications:** one channel, "Events".
+- **Battery:** no wake locks of our own.
 
 ### Windows
 
-- Polls while the app runs. Closing the window minimizes to the tray (setting, default on); "Quit"
-  in the tray menu stops it.
-- Notifications through the Compose tray API (backed by AWT `SystemTray`), **limitations accepted
-  for now** (the developer, 2026-11-22): no channels or buttons, basic click handling, silenced by
-  Focus Assist, and delivered only while porreca runs. The label: Windows names these legacy
-  notifications after the sending program, so `:desktopApp:run` shows the Java runtime's name
-  (`java.exe`), while `createDistributable` runs through jpackage's `porreca.exe` launcher, whose
-  version resource names porreca: probably labelled correctly without an MSI. Verify on Windows 10
-  and 11 in phase 1.
-- **Requirement: the notification header reads "porreca"** (the developer, 2026-11-22) in a
-  `createDistributable` build; basic buttons and click handling are fine. A wrong header in
-  development runs (`:desktopApp:run`) is accepted. If the launcher alone does not give the right
-  header, the identity registration below moves into phase 1.
-- **An MSI would not change this:** jpackage's MSI adds a Start menu shortcut without an
-  AppUserModelID, so the notifications stay the legacy kind. Only replacing the Windows notifier
-  (below) changes them, and nothing in `core/` or `ui/` depends on which notifier is used.
-- **Fallback for the header:** real Windows toasts without an MSI. porreca registers its own
-  identity on first run (`HKCU\Software\Classes\AppUserModelId\<id>` with name and icon, or a
-  Start menu shortcut carrying the ID; no admin rights) and calls
-  `SetCurrentProcessExplicitAppUserModelID`; clicks are handled in-process, since porreca notifies
-  only while running. The cost is calling WinRT from the JVM (JNA, a small native helper, or a
-  maintained library if one exists); a spike first. The registry key would outlive a deleted
-  folder, so Settings would offer to remove it.
-- Platform-neutral alerts: `core/` decides an alert is due (kind, text, link, dedup) and each app
-  module's notifier turns it into an OS notification.
-- Optional "start at login": later.
+- **A Task Scheduler task, about hourly** (the developer, 2026-11-22): `porreca.exe --check` runs in
+  the user's session, checks, notifies, and exits; nothing resident. Created per user from Settings
+  ("check in the background"), no admin rights; survives reboots; runs whether or not the window
+  was ever opened. Removing it is one button. A Windows service was rejected: services run in
+  session 0 and cannot show notifications.
+- **Notifications: real Windows toasts** (WinRT), required by the task: a toast is handed to
+  Windows, stays in the Notification Center after porreca exits, and its click opens the event's
+  link by protocol activation, with no porreca process needed. The AWT tray notification cannot
+  do this: it dies with the process.
+  - **Identity:** on first run porreca registers its name and icon for the user
+    (`HKCU\Software\Classes\AppUserModelId\<id>`, no admin rights, no installer) and sets its
+    AppUserModelID; the header then reads **"porreca"** (the developer's requirement). Settings
+    offers to remove the registration, which would otherwise outlive a deleted folder.
+  - **Calling WinRT from the JVM:** no ready Java API. A spike first: one toast with header
+    "porreca" whose click opens a link, from a `createDistributable` build. JNA, a tiny native
+    helper, or a maintained library if one exists.
+- The window, when opened, shows the events and the settings; closing it ends the process (the
+  task does the background work).
+- Platform-neutral alerts: `core/` decides an alert is due (source, event, engine, text, link) and
+  each app module's notifier turns it into an OS notification.
 
 ## UI
 
 Material 3, light and dark following the system. Screens:
 
-1. **Home:**
-   - **Watched engines:** for each, playing now (opponent, event, source, "Open viewer") or not,
-     and the events it is entered in.
-   - **Broadcasters:** every source, up or down (or "format changed?"), its current event, linking
-     to the broadcaster.
-2. **Alerts:** history of event entries, game starts and results, each with its link.
-3. **Settings:** watched engines (exact or substring), source toggles, custom `node-tlcv` /
-   Myracle URLs, check intervals, notifications, battery-optimization help (Android).
+1. **Events:** the running events each watched engine is in, with source and link; below, the
+   sources' state (up, unavailable, "format changed?") and the last check's time.
+2. **Settings:** watched engines (exact or substring), source toggles, custom `node-tlcv` URLs,
+   background checks on or off (the Windows task), notifications, and the
+   Android settings help (battery optimization, pause if unused).
 
 Every link opens the system browser (an intent on Android, `Desktop.browse` on Windows): the only
 time a browser appears. Tapping a notification opens its link directly.
-
-Phone: bottom navigation. Windows: navigation rail.
 
 **Logo / icons:** Android adaptive icon (foreground and background layers) and a Windows `.ico`,
 derived from `logo-*-small.svg`. The SVGs stay the source; how the rasters are produced (committed
@@ -309,10 +299,9 @@ script, or generated once and committed) is decided in phase 0.
 
 Feeds change without notice; porreca must notice first and break gracefully.
 
-- **Contract tests:** a scheduled GitHub Actions workflow (daily) fetches each live endpoint once
-  and runs the parsers on the real payload; a format change fails the run and GitHub e-mails the
-  developer. One request per source per day stays polite. Kept separate from `ci.yml`, so a
-  broadcaster outage never blocks a pull request.
+- **Contract tests:** a Gradle task run by hand fetches each source's endpoints once and runs the
+  parsers on the real payload; a format change fails it. A scheduled Actions workflow comes when
+  the repository goes public (CI is on demand until then).
 - **Isolation:** each adapter fails on its own. A parse error marks that source "unavailable" in
   the directory, with the error in a details view; no crash, no false alert, the other sources keep
   working.
@@ -345,12 +334,13 @@ Plus the scheduled contract-test workflow above.
 0. **Teardown and skeleton.** Remove the Node scaffold and `mise.toml`, pin the JDK in Gradle, add the Gradle wrapper and the
    four modules, an empty "porreca" window on Windows and an empty screen on the phone, CI green.
    Update CLAUDE.md, README and TODO. Archive release-v1.md.
-1. **First slice:** `tlcv` adapter on `ccrl.live` (live payloads inspected first), watch list,
-   SQLite dedup, the live WorkManager job, a game-start notification on both platforms that opens
-   the official viewer, and its contract test.
-2. **Home and alerts:** the watched-engine and broadcaster sections, the alert history, results.
-3. **Other broadcasters:** TCEC, CCC, Lichess, Myracle (hosts still unverified, see TODO.md), each
-   with event-entry, start and result detection and its contract test.
+1. **ccrl.live events** (ccrl-live-v1.md): the `tlcv` adapter, watch list, event detection and
+   dedup, the Events and Settings screens, the Android job and notifier, the Windows notifier
+   (WinRT toast, after its spike) and Task Scheduler task, and the contract test.
+2. **Other sources:** TCEC, CCC, Lichess, Myracle (hosts still unverified, see TODO.md), each
+   answering "which engines are in which running event" from its most official data, with its
+   contract test.
+3. **Android pass:** the dedicated test pass on the phone.
 4. **GitHub Releases (optional, later):** a manual `workflow_dispatch` build, always a draft, the
    tag created on publish at the build's SHA (kept from release-v1.md). Windows: a zip of the
    self-contained folder (`porreca.exe` launcher and bundled runtime), or an installer `.exe` /
@@ -416,7 +406,6 @@ None left; every question above was answered by the developer on 2026-11-22.
   1.12.x, Compose Material 3 1.9.0 (versioned apart from Compose), AGP 9.5.0, Gradle 9.8.0,
   `compileSdk` 37, Ktor 3.6.0, sqlite-jdbc 3.54.1.0. Newer patches (Gradle 9.9.x, CMP 1.12.2)
   reported since.
-- `socket.io-client-java` against node-tlcv's Socket.IO version.
 - Compose tray notifications on Windows 10 and 11.
 - `sqlite-jdbc` inside a `createDistributable` folder on Windows.
 - License of every library listed.
