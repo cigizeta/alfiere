@@ -6,8 +6,6 @@
   "remote.autoForwardPortsFallback": 0,
   "terminal.integrated.defaultProfile.windows": "Git Bash",
   "terminal.integrated.rightClickBehavior": "default",
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
   "workbench.editor.enablePreview": false,
   "workbench.editor.enablePreviewFromQuickOpen": false,
   "editor.inlayHints.enabled": "off",

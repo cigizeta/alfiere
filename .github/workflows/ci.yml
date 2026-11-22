@@ -1,0 +1,24 @@
+name: ci
+
+# On demand only while porreca is private and developed by one person: every check also runs
+# locally, and Windows minutes count double on private repositories. Start it with
+# `gh workflow run ci`. Push and pull request triggers come back when the repository goes public.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # porreca targets Windows and Android; the Android build runs here too, on the runner's
+    # preinstalled SDK.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      # Only starts the Gradle wrapper: Gradle itself downloads the JDK 25 named in
+      # gradle/gradle-daemon-jvm.properties and by the toolchains.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew check :androidApp:assembleDebug :androidApp:lintDebug
+        shell: bash
