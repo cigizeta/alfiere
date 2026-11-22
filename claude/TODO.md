@@ -44,7 +44,7 @@ Loose, running list of outstanding action items -- not full designs (those live 
   before the repository, its About text or the README name it as a broadcaster.
 - **NOTICE:** third-party credits, once dependencies bring their own; until then the README's
   Acknowledgments credit Cburnett.
-- **Going public:** announce on the CCRL forum and TalkChess; early testers are CCRL testers and
+- **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
 - **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md); app stores only if the
   community welcomes porreca.

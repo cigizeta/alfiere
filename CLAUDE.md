@@ -80,8 +80,10 @@ any time, and showing the broadcasters' games inside porreca would compete with 
   `local.properties` (gitignored) names it, and `platform-tools` on `PATH` gives `adb`.
 * **No emulator.** Android runs on a real phone, over USB or ADB over Wi-Fi, with `adb logcat`.
 * **Testing order** (the developer, 2026-11-22): every phase writes the code for both platforms
-  but is verified on Windows; the phone gets one dedicated pass at the end. CI compiles and lints
-  the Android app on every push.
+  but is verified on Windows; the phone gets one dedicated pass at the end.
+* **CI on demand** (the developer, 2026-11-22): `ci.yml` runs only when started by hand
+  (`gh workflow run ci`), since every check also runs locally and Windows minutes count double on
+  a private repository. Push and pull request triggers return when the repository goes public.
 * Git Bash rewrites arguments that look like Unix paths when calling native Windows programs.
   Prefix the command with `MSYS_NO_PATHCONV=1` when that bites.
 * Code that launches processes cannot rely on a shell: give the real executable name, including

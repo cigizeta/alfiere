@@ -1,10 +1,10 @@
 name: ci
 
+# On demand only while porreca is private and developed by one person: every check also runs
+# locally, and Windows minutes count double on private repositories. Start it with
+# `gh workflow run ci`. Push and pull request triggers come back when the repository goes public.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:

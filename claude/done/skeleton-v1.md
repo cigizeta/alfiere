@@ -2,8 +2,12 @@
 
 Status: applied 2026-11-22. Verified on Windows by the developer: `check`, `:desktopApp:run`,
 `createDistributable` (its `porreca.exe` runs on the bundled runtime) and
-`:androidApp:assembleDebug` all pass, with Java 25 (no fallback needed). CI on the pull request
-pending.
+`:androidApp:assembleDebug` all pass, with Java 25 (no fallback needed). The first CI run, on pull
+request #1, passed on the Windows runner in 7m57s from a cold cache (Gradle, Temurin 25 and every
+dependency downloaded). CI then made on demand only (the developer, 2026-11-22): nearly 8 minutes
+for checks that already run locally, at double-rate Windows minutes on a private
+repository. Its trigger is `workflow_dispatch`; push and pull request triggers return when the
+repository goes public.
 
 Notes from the first run:
 
