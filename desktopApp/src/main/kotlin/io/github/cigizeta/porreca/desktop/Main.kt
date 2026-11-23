@@ -1,6 +1,12 @@
 package io.github.cigizeta.porreca.desktop
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.jetbrains.skia.Image
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.Window
@@ -119,7 +125,10 @@ fun main(args: Array<String>) {
     }
     application {
         val state = rememberWindowState()
+        val dark = isSystemInDarkTheme()
+        val icon = remember(dark) { windowIcon(dark) }
         Window(
+            icon = icon,
             onCloseRequest = {
                 http.close()
                 instance.close()
@@ -144,10 +153,23 @@ fun main(args: Array<String>) {
 }
 
 /**
- * The toast header and, for the packaged exe, the `porreca:` scheme. Cheap and harmless to repeat;
- * doing it at every start repairs a removed key and follows a moved folder.
+ * The toast header and icon and, for the packaged exe, the link scheme. Cheap and harmless to
+ * repeat; doing it at every start repairs a removed key and follows a moved folder.
  */
 private fun register() {
-    runCatching { registerIdentity() }
+    runCatching { registerIdentity(toastIcon()) }
     exe?.let { path -> runCatching { registerScheme(path) } }
 }
+
+/** The build's porreca.ico among the app's resources, which `run` and the packaged app both have. */
+private fun toastIcon(): String? =
+    System.getProperty("compose.application.resources.dir")
+        ?.let { File(it, "porreca.ico") }
+        ?.takeIf { it.isFile }
+        ?.absolutePath
+
+/** The window's icon, rendered from the logo at build time; light or dark like the system. */
+private fun windowIcon(dark: Boolean): Painter? =
+    Thread.currentThread().contextClassLoader
+        .getResourceAsStream(if (dark) "icon-dark.png" else "icon-light.png")
+        ?.use { BitmapPainter(Image.makeFromEncoded(it.readBytes()).toComposeImageBitmap()) }

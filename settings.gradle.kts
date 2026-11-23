@@ -22,4 +22,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core", ":ui", ":androidApp", ":desktopApp")
+include(":core", ":ui", ":androidApp", ":desktopApp", ":iconGen")

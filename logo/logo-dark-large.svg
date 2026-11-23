@@ -12,7 +12,7 @@
   <style>
     .badge { fill: #0f172a; }
     .pin { fill: #94a3b8; }
-    .chip-w { fill: #1e293b; stroke: #10b981; } .dot-w { fill: #10b981; }
+    .chip-w { fill: #334155; stroke: #10b981; } .dot-w { fill: #10b981; }
     .chip-b { fill: #f8fafc; stroke: #94a3b8; } .dot-b { fill: #0f172a; }
     .piece-light { fill: #f8fafc; } .piece-dark { fill: #0f172a; }
     .outline { stroke: #0f172a; }

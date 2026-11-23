@@ -33,9 +33,14 @@ private val regSetValueEx = advapi32.function("RegSetValueExW", INT, PTR, PTR, I
 private val regCloseKey = advapi32.function("RegCloseKey", INT, PTR)
 private val regDeleteTree = advapi32.function("RegDeleteTreeW", INT, PTR, PTR)
 
-/** Writes porreca's AppUserModelID key; harmless to repeat. */
-fun registerIdentity() {
-    writeKey(IDENTITY_KEY, mapOf("DisplayName" to "porreca"))
+/**
+ * Writes porreca's AppUserModelID key; harmless to repeat. [icon] is a file on disk (the build's
+ * porreca.ico among the app's resources) that Windows shows on porreca's toasts.
+ */
+fun registerIdentity(icon: String?) {
+    val values = mutableMapOf<String?, String>("DisplayName" to "porreca")
+    if (icon != null) values["IconUri"] = icon
+    writeKey(IDENTITY_KEY, values)
 }
 
 /**

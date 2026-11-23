@@ -176,7 +176,8 @@ porreca/
 ├── ui/                          # Compose Multiplatform library: theme, screens, App()
 │   └── src/{commonMain,androidMain,jvmMain}/
 ├── androidApp/                  # Android application: MainActivity, WorkManager, notifier
-└── desktopApp/                  # Windows application: main(), window, --check, toasts, task
+├── desktopApp/                  # Windows application: main(), window, --check, toasts, task
+└── iconGen/                     # build-time tool: renders logo/ into porreca.ico and PNGs
 ```
 
 Android Gradle Plugin 9 requires the Android app in its own module (`com.android.application`,
@@ -194,7 +195,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
   system-dependent `<text>` glyphs for pieces. App icons (Android adaptive icon, Windows `.ico`)
   are derived from the small SVGs.
 * **Concept:** two opposing engines playing a match, with no board and no broadcast arcs:
-  * **Left microchip** (`76x76` IC package with pins): dark slate body (`#1e293b`), emerald border
+  * **Left microchip** (`76x76` IC package with pins): dark slate body (`#334155`, lightened from `#1e293b` on 2026-11-23 for icon sizes), emerald border
     (`#10b981`), containing the **Cburnett White Bishop** (`#f8fafc`).
   * **Right microchip** (`76x76` IC package with pins): light slate body (`#f8fafc`), containing
     the **Cburnett Black Knight** (`#0f172a`).
