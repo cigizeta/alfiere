@@ -83,7 +83,9 @@ on every computer, named in `local.properties`.
 
 ## About the name
 
-alfiere is Italian for the chess bishop, the piece that sees across the whole board.
+alfiere is Italian for the chess bishop. A bishop never sees the whole board, only the squares of
+its own colour, and it misses nothing on them. alfiere works the same way: it watches only the
+engines on your list, often just your own, and leaves the rest of the board to others.
 
 ## Acknowledgments
 
