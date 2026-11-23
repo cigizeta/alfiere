@@ -81,16 +81,26 @@ fun main(args: Array<String>) {
         }
         "--check" -> {
             // The background task: one check, one toast for its new alerts, exit. No window.
-            register()
-            val store = desktopStore(dataDir())
-            val http = Http(store)
+            // A failure must not escape: the exe's launcher would show "Failed to launch JVM" to
+            // someone who never started porreca. It goes to check-error.log in the data folder.
             try {
-                runBlocking { Checker(store, http, backgroundNotifier, System::currentTimeMillis).check() }
-            } finally {
-                http.close()
+                register()
+                val store = desktopStore(dataDir())
+                val http = Http(store)
+                try {
+                    runBlocking { Checker(store, http, backgroundNotifier, System::currentTimeMillis).check() }
+                } finally {
+                    http.close()
+                }
+                // An open window rereads the database: the new log line, any new events.
+                Instance.send(dataDir(), Instance.UPDATE)
+            } catch (e: Throwable) {
+                runCatching {
+                    dataDir().mkdirs()
+                    File(dataDir(), "check-error.log")
+                        .appendText("${localTimestamp(System.currentTimeMillis())}\n${e.stackTraceToString()}\n")
+                }
             }
-            // An open window rereads the database: the new log line, any new events.
-            Instance.send(dataDir(), Instance.UPDATE)
             return
         }
     }
