@@ -71,6 +71,11 @@ porreca, silence while open), left to happen on its own with the next real event
   Acknowledgments credit Cburnett.
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
+- **Custom node-tlcv servers, postponed** (the developer, 2026-11-23): no server other than
+  ccrl.live is known to test against, and nobody has asked. In the public announcement, ask
+  whether anyone runs a node-tlcv server they would like porreca to watch; build the Settings
+  section (a list of URLs, stored in the database) when a real one comes with a request. The
+  checker already takes a list of `TlcvServer`s, so the cost stays low.
 - **Windows releases as an MSI** (the developer, 2026-11-23): a bare porreca.exe folder does not
   fit software that installs a background task. Compose's `packageMsi` (jpackage plus WiX, a
   build-time tool for whoever makes the release, not for users): per-user install without admin
