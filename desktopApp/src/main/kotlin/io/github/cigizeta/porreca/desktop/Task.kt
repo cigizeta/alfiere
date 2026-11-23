@@ -1,14 +1,17 @@
 package io.github.cigizeta.porreca.desktop
 
+import io.github.cigizeta.porreca.desktop.toast.APP_ID
 import java.util.concurrent.TimeUnit
 
 /**
  * The background checks: a per-user Task Scheduler task running `porreca.exe --check` hourly,
  * always on. schtasks.exe is started directly, never through a shell, and needs no admin rights
- * for a task of the current user.
+ * for a task of the current user. The task is named after porreca's reverse-domain identity, so
+ * no other program's task can share its name; it sits at the top level, since schtasks can create
+ * a task folder but cannot delete one.
  */
 object ScheduledTask {
-    private const val TASK = "porreca"
+    private const val TASK = APP_ID
 
     /** Creates the task, or replaces it so it points at [exe] even if the folder moved. */
     fun ensure(exe: String): String? =

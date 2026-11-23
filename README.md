@@ -61,9 +61,9 @@ or, for a folder with `porreca.exe` and its own Java runtime, which runs without
 ```
 
 The folder is `desktopApp/build/compose/binaries/main/app/porreca`. Only `porreca.exe` checks in
-the background: when started, it creates a Task Scheduler task named "porreca" for your user (no
-administrator rights) and registers its notifications and its `porreca:` links in your part of the
-registry. While porreca is in development, both ways keep their data in the repository's `data/`
+the background: when started, it creates a Task Scheduler task named `io.github.cigizeta.porreca`
+for your user (no administrator rights) and registers its notifications and its links under the
+same name in your part of the registry. While porreca is in development, both ways keep their data in the repository's `data/`
 folder. To remove the task and the registry entries before deleting porreca:
 
 ```bash

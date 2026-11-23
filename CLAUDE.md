@@ -20,6 +20,10 @@ Named after Italian International Master, author, and long-time *Scacco!* editor
   `YY.M.0`.
 * **Name:** `porreca`, all lowercase, for the repository, the apps, the package names and the
   notifications. Use it in `User-Agent` headers.
+* **Technical names are reverse-domain** (the developer, 2026-11-23): anything global another
+  program could also claim (an AppData folder, a Task Scheduler task, a URL scheme, a registry
+  key, an AppUserModelID) is `io.github.cigizeta.porreca`, since Windows resolves no name
+  conflicts; "porreca" stays for what people read (window title, toast header, Start menu).
 * **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
   then public, announced on the CCRL forum and TalkChess, for people who clone and build it. No app
   stores planned (the developer, 2026-11-23): porreca relies on shaky interfaces of other software,
@@ -105,7 +109,7 @@ broadcasters' games inside porreca would compete with them.
 * Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`.
   **During development every build uses it**, `./gradlew :desktopApp:run` and the packaged
   porreca.exe alike (and so the background task): one database, never `%LOCALAPPDATA%` (the
-  developer, 2026-11-23). `%LOCALAPPDATA%\porreca` is for releases only. Committed example configs
+  developer, 2026-11-23). `%LOCALAPPDATA%\io.github.cigizeta.porreca` is for releases only. Committed example configs
   hold placeholders only.
 
 ## Build and Run

@@ -12,6 +12,7 @@ import io.github.cigizeta.porreca.core.checker.Notifier
 import io.github.cigizeta.porreca.core.state.notificationText
 import io.github.cigizeta.porreca.core.http.Http
 import io.github.cigizeta.porreca.core.store.desktopStore
+import io.github.cigizeta.porreca.desktop.toast.APP_ID
 import io.github.cigizeta.porreca.desktop.toast.SCHEME
 import io.github.cigizeta.porreca.desktop.toast.registerIdentity
 import io.github.cigizeta.porreca.desktop.toast.registerScheme
@@ -29,10 +30,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.concurrent.thread
 
-/** Where the database lives: data/ under `run` (set by the Gradle task), else %LOCALAPPDATA%\porreca. */
+/**
+ * Where the database lives: the repository's data/ in development builds (set by the build), else
+ * %LOCALAPPDATA%\io.github.cigizeta.porreca. AppData folders are first come, first served, so the
+ * release folder carries porreca's reverse-domain identity, not a name another app could pick.
+ */
 private fun dataDir(): File =
     System.getProperty("porreca.dataDir")?.let(::File)
-        ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), Porreca.NAME)
+        ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), APP_ID)
 
 /**
  * The packaged porreca.exe, set by its jpackage launcher; null under `./gradlew :desktopApp:run`,

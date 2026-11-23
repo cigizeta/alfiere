@@ -9,8 +9,12 @@ import java.lang.foreign.MemorySegment
  */
 const val APP_ID = "io.github.cigizeta.porreca"
 
-/** The URL scheme a toast click launches, so Windows starts porreca.exe even when it is closed. */
-const val SCHEME = "porreca"
+/**
+ * The URL scheme a toast click launches, so Windows starts porreca.exe even when it is closed.
+ * Schemes are global and the last program to register one wins, so it is porreca's
+ * reverse-domain identity, not "porreca"; nobody ever reads it.
+ */
+const val SCHEME = APP_ID
 
 private const val IDENTITY_KEY = "Software\\Classes\\AppUserModelId\\$APP_ID"
 private const val SCHEME_KEY = "Software\\Classes\\$SCHEME"
@@ -44,9 +48,12 @@ fun registerScheme(exe: String) {
 }
 
 /** Removes everything porreca wrote to the registry. */
-fun unregisterAll() {
+fun unregisterAll() = deleteKeys(IDENTITY_KEY, SCHEME_KEY)
+
+/** Deletes HKCU keys with their subkeys; a missing key is fine. */
+private fun deleteKeys(vararg keys: String) {
     Arena.ofConfined().use { arena ->
-        for (key in listOf(IDENTITY_KEY, SCHEME_KEY)) {
+        for (key in keys) {
             val status = regDeleteTree.invokeWithArguments(HKEY_CURRENT_USER, arena.wide(key)) as Int
             if (status != ERROR_FILE_NOT_FOUND) check("RegDeleteTreeW", status, hresult = false)
         }
