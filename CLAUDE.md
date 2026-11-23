@@ -7,8 +7,10 @@ engines play, on any of the engine broadcasters, and sends the user to the offic
 native app for **Windows** and **Android**, written in Kotlin with Compose Multiplatform. It was
 first built to follow the author's engine, **Fattorini**.
 
-**alfiere** is Italian for the chess bishop, the piece that sees across the whole board (the
-developer, 2026-11-23; renamed from "porreca" before going public).
+**alfiere** is Italian for the chess bishop (the developer, 2026-11-23; renamed from "porreca"
+before going public). A bishop sees only the squares of its own colour and misses nothing on them;
+alfiere watches only the engines on the user's list, often just their own, and leaves the rest of
+the board to others.
 
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
   2026-11-21): no right is granted to use the name "alfiere" or its logo for a modified version. The
