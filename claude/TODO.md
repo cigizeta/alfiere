@@ -38,7 +38,8 @@ detection, HTTP, SQLDelight, checker), Events as a state, one notification per c
 porreca, `porreca:` scheme, single window, background task always on, 5-minute checks while
 visible, contract test. `check`, `contractTest`, `assembleDebug` and `lintDebug` pass. Not yet:
 the full Windows verification since the last redesign (toast with porreca closed, click opens
-porreca, silence while open), and the Android pass on the phone. Read native-rewrite.md
+porreca, silence while open), left to happen on its own with the next real event (the developer,
+2026-11-23); and the Android pass on the phone, "much much later". Read native-rewrite.md
 (goals, platforms, decisions) and ccrl-live-v1.md before anything else. Work happens on branch
 `barnaba`.
 

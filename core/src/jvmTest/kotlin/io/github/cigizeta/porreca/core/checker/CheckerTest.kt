@@ -2,8 +2,8 @@ package io.github.cigizeta.porreca.core.checker
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.github.cigizeta.porreca.core.http.Http
-import io.github.cigizeta.porreca.core.model.Alert
 import io.github.cigizeta.porreca.core.model.WatchedEngine
+import io.github.cigizeta.porreca.core.state.StateChange
 import io.github.cigizeta.porreca.core.store.PorrecaDatabase
 import io.github.cigizeta.porreca.core.store.SourceState
 import io.github.cigizeta.porreca.core.store.Store
@@ -38,20 +38,22 @@ class CheckerTest {
         }
     }
 
-    private fun checker(store: Store, server: Server, shown: MutableList<Alert>, now: Long = 0) =
-        Checker(store, Http(store, server.engine), { shown += it; notifications++ }, { now })
-
     private var notifications = 0
 
+    private fun checker(store: Store, server: Server, shown: MutableList<StateChange>, now: Long = 0) =
+        Checker(store, Http(store, server.engine), { shown += it; notifications++ }, { now })
+
+    private fun lines(shown: List<StateChange>) = shown.map { "${it.engine}: ${it.status}" }
+
     @Test
-    fun alertsOnceAcrossRestarts() = runTest {
+    fun sameStateIsNotNotifiedAgainAcrossRestarts() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("epsilon"))
         val server = Server(boards, results)
-        val shown = mutableListOf<Alert>()
+        val shown = mutableListOf<StateChange>()
 
         checker(store, server, shown).check()
-        assertEquals(listOf("Epsilon 5"), shown.map { it.engine })
+        assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
         assertEquals("https://ccrl.live/16001", shown.single().link)
         assertTrue(server.agents.all { it != null && it.startsWith("porreca/") })
 
@@ -62,21 +64,55 @@ class CheckerTest {
     }
 
     @Test
-    fun severalAlertsMakeOneNotification() = runTest {
+    fun severalChangesMakeOneNotification() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
         store.watch(WatchedEngine("epsilon"))
-        val shown = mutableListOf<Alert>()
+        val shown = mutableListOf<StateChange>()
         checker(store, Server(boards, results), shown).check()
-        assertEquals(2, shown.size)
+        // The standings spelling wins over the board's.
+        assertEquals(setOf("ALPHA 1.0 64-BIT: vs Beta 2.0", "Epsilon 5: off the board"), lines(shown).toSet())
         assertEquals(1, notifications)
+    }
+
+    @Test
+    fun gameEndAndEventEndAreChanges() = runTest {
+        val store = memoryStore()
+        store.watch(WatchedEngine("alpha"))
+        val server = Server(boards, results)
+        val shown = mutableListOf<StateChange>()
+        checker(store, server, shown).check()
+        shown.clear()
+
+        // Alpha's game ends; another pairing of the same event takes the board.
+        server.broadcasts = """[{"port":16001,"white":"Gamma 3","black":"Beta 2.0","site":"Test Cup"}]"""
+        checker(store, server, shown, now = 60_000).check()
+        assertEquals(listOf("ALPHA 1.0 64-BIT: off the board"), lines(shown))
+        shown.clear()
+
+        // The event leaves every board.
+        server.broadcasts = "[]"
+        checker(store, server, shown, now = 120_000).check()
+        assertEquals(listOf("ALPHA 1.0 64-BIT: event over"), lines(shown))
+    }
+
+    @Test
+    fun editingTheWatchListNotifiesNothing() = runTest {
+        val store = memoryStore()
+        val server = Server(boards, results)
+        val shown = mutableListOf<StateChange>()
+        checker(store, server, shown).check()
+        // Watched only now: the previous state is computed with the same watch list.
+        store.watch(WatchedEngine("alpha"))
+        checker(store, server, shown, now = 60_000).check()
+        assertTrue(shown.isEmpty())
     }
 
     @Test
     fun unavailableSourceChangesNothing() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
-        val shown = mutableListOf<Alert>()
+        val shown = mutableListOf<StateChange>()
         checker(store, Server(), shown).check()
         assertTrue(shown.isEmpty())
         assertTrue(store.allEvents().isEmpty())
@@ -95,14 +131,14 @@ class CheckerTest {
         val store = memoryStore()
         store.watch(WatchedEngine("epsilon"))
         val server = Server(boards, null)
-        val shown = mutableListOf<Alert>()
+        val shown = mutableListOf<StateChange>()
 
         checker(store, server, shown).check()
         assertTrue(shown.isEmpty())
 
         server.results = results
         checker(store, server, shown, now = 60_000).check()
-        assertEquals(listOf("Epsilon 5"), shown.map { it.engine })
+        assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
     }
 
     @Test

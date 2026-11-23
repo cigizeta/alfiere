@@ -9,7 +9,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.porreca.core.Porreca
 import io.github.cigizeta.porreca.core.checker.Checker
 import io.github.cigizeta.porreca.core.checker.Notifier
-import io.github.cigizeta.porreca.core.checker.notificationText
+import io.github.cigizeta.porreca.core.state.notificationText
 import io.github.cigizeta.porreca.core.http.Http
 import io.github.cigizeta.porreca.core.store.desktopStore
 import io.github.cigizeta.porreca.desktop.toast.SCHEME
@@ -41,14 +41,14 @@ private fun dataDir(): File =
 private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
 
 /**
- * A background check's new alerts as one toast, unless the porreca window is open: then they only
- * show up there, marked new. Clicking the toast opens porreca's Events screen through the
- * `porreca:` scheme; under `run`, without an exe, it opens the first alert's board instead.
+ * A background check's state changes as one toast, unless the porreca window is open: then they
+ * only show up there. Clicking the toast opens porreca's Events screen through the `porreca:`
+ * scheme; under `run`, without an exe, it opens the first change's board instead.
  */
-private val backgroundNotifier = Notifier { alerts ->
+private val backgroundNotifier = Notifier { changes ->
     if (Instance.send(dataDir(), Instance.UPDATE)) return@Notifier
-    val (title, lines) = notificationText(alerts)
-    showToast(title, lines, if (exe != null) "$SCHEME:events" else alerts.first().link)
+    val (title, lines) = notificationText(changes)
+    showToast(title, lines, if (exe != null) "$SCHEME:events" else changes.first().link)
 }
 
 /** The window's own checks: no toast, the Events screen shows what is new. */

@@ -258,6 +258,23 @@ game's edges; In event covers the gaps. Lower only if it feels stale. One check 
 Database: a `boards` table with the last snapshot of every board (source, port, white, black,
 event), replaced by each successful check.
 
+## Notifications on state changes (the developer, 2026-11-23)
+
+A background check notifies **whenever the state differs from the state after the previous
+check**. The state is the Events screen's rows, one per (running event, watched engine), each
+playing ("vs" opponents) or off the board. A row appearing, disappearing (the event over), or
+changing between playing and off the board, or to another opponent, is a change. One
+notification per check lists them all.
+
+- The previous check is any check, the window's (silent) included: after closing porreca, the
+  next background check compares with what was last on screen.
+- Both sides of the comparison use the current watch list, so editing it never notifies.
+- A failed check compares nothing and keeps the old state.
+- This replaces "one alert per (source, event, engine), never repeated": an engine leaving a game
+  and starting another notifies twice, by design. Hourly sampling sees game starts and ends only
+  by chance (the developer chose this knowing it).
+- The row logic lives in `core`, shared by the checker and the Events screen.
+
 ## Decisions (the developer, 2026-11-22)
 
 - Events only: no game-start or result alerts, no ETAs, no schedules.

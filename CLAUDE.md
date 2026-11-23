@@ -34,8 +34,11 @@ porreca is a radar, not a viewer: the feeds it reads can change at any time, and
 broadcasters' games inside porreca would compete with them.
 
 1. **Watch list:** the user's list of engine names (exact or substring).
-2. **One notification per (source, event, engine)**, opening the event's official viewer, never
-   repeated, also across restarts (SQLite).
+2. **A notification when the state changes** (the developer, 2026-11-23): the state is one row per
+   (running event, watched engine), playing or off the board; a background check whose state
+   differs from the previous check's (a row appearing, disappearing or changing) shows one
+   notification listing the changes, opening porreca. The previous state survives restarts
+   (SQLite).
 3. **Sources:** CCRL's `ccrl.live` (and custom `node-tlcv` servers) first; TCEC, Chess.com CCC,
    Lichess broadcasts and Myracle Broadcast later.
 4. **Slow background checks, about hourly, nothing resident:** a WorkManager job on Android, a
@@ -163,7 +166,7 @@ porreca/
 ├── logo/
 │   └── logo-{light,dark}-{large,small}.svg
 ├── .github/workflows/ci.yml     # Windows runner: tests, desktop and Android builds
-├── core/                        # KMP library, no UI: models, adapters, matching, dedup
+├── core/                        # KMP library, no UI: models, adapters, matching, state
 │   └── src/{commonMain,commonTest,androidMain,jvmMain}/
 ├── ui/                          # Compose Multiplatform library: theme, screens, App()
 │   └── src/{commonMain,androidMain,jvmMain}/
@@ -212,14 +215,15 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 
 1. **Safety and approval:** never change repository configuration without explicit confirmation
    (see *No autonomous writes* below).
-2. **Modularity:** feed parsers (`core/.../adapters`), matching and dedup (`core/`) and rendering
+2. **Modularity:** feed parsers (`core/.../adapters`), matching and state (`core/`) and rendering
    (`ui/`, the app modules) stay strictly decoupled, so a new broadcaster touches no UI code.
    Platform-specific pieces (HTTP engine, database driver, notifier, background job)
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
 3. **Be polite to community servers:** always send an identifying `User-Agent` (`porreca/<version>`),
    honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (about
-   hourly), and never read move streams.
-4. **Strict deduplication:** never alert twice for the same (source, event, engine).
+   hourly in the background, every 5 minutes while porreca is on screen), and never read move
+   streams.
+4. **Notify changes only:** never notify a state the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.
 6. **Inspect live wire formats before writing parsers:** check the current payloads of each
@@ -227,7 +231,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 7. **Broadcasters break:** each adapter fails alone (its source shows "unavailable", no crash, no
    false alert), and a contract test (`./gradlew :core:contractTest`, run by hand while CI is on
    demand) runs the parsers on the real feeds.
-8. **Testing:** unit tests in `commonTest` for feed parsing, engine matching, deduplication and
+8. **Testing:** unit tests in `commonTest` for feed parsing, engine matching, state changes and
    edge cases: disconnections, partial payloads, renamed events.
 
 ## Never Leak Secrets or Sensitive Information

@@ -22,56 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import io.github.cigizeta.porreca.core.matching.matches
-import io.github.cigizeta.porreca.core.model.WatchedEngine
-import io.github.cigizeta.porreca.core.store.BoardRow
-import io.github.cigizeta.porreca.core.store.EventRow
+import io.github.cigizeta.porreca.core.state.EngineState
+import io.github.cigizeta.porreca.core.state.engineStates
 import io.github.cigizeta.porreca.core.store.SourceState
-
-/**
- * One watched engine in one running event, as of the last check: [opponents] is empty when it is
- * off the board. [link] is its game's board when playing, else the event's.
- */
-private data class EngineRow(
-    val source: String,
-    val event: String,
-    val engine: String,
-    val opponents: List<String>,
-    val link: String,
-)
 
 /** One width for every button of the screen, so they form a column. */
 private val BUTTON_WIDTH = 180.dp
-
-/** One name per engine: board and standings differ in case and in a trailing " 64-bit". */
-private fun sameEngine(name: String): String = name.trim().lowercase().removeSuffix(" 64-bit").trimEnd()
-
-/** The rows: one per (running event, watched engine), playing ones first. */
-private fun engineRows(events: List<EventRow>, boards: List<BoardRow>, watched: List<WatchedEngine>): List<EngineRow> =
-    events.filter { !it.finished }.flatMap { e ->
-        val eventBoards = boards.filter { it.source == e.source && it.event == e.name }
-        val onBoards = boards.filter { it.source == e.source }.flatMap { listOf(it.white, it.black) }.toSet()
-        // An engine's name as the event writes it. Boards carry the name the engine reports in its
-        // game headers ("Coda 0.9.5"); standings carry CCRL's own ("CODA 0.9.5 64-BIT"), the
-        // precise one. So a spelling found in the event but on no board, a standings name, wins.
-        fun canonical(name: String): String {
-            val spellings = e.engines.filter { sameEngine(it) == sameEngine(name) }
-            return spellings.filter { it !in onBoards }.maxByOrNull { it.length } ?: name
-        }
-        e.engines
-            .filter { name -> watched.any { it.matches(name) } }
-            .groupBy(::sameEngine)
-            .map { (key, spellings) ->
-                val games = eventBoards.filter { sameEngine(it.white) == key || sameEngine(it.black) == key }
-                val name = canonical(spellings.first())
-                if (games.isEmpty()) {
-                    EngineRow(e.source, e.name, name, emptyList(), e.link)
-                } else {
-                    val opponents = games.map { canonical(if (sameEngine(it.white) == key) it.black else it.white) }
-                    EngineRow(e.source, e.name, name, opponents, games.first().link)
-                }
-            }
-    }.sortedWith(compareBy({ it.opponents.isEmpty() }, { it.event }, { it.engine }))
 
 /**
  * The watched engines in running events, as a state as of the last check: playing (with the
@@ -86,7 +42,8 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
     val watched = remember(version) { store.watched() }
     val sources = remember(version) { store.sources() }
     val boards = remember(version) { store.boards() }
-    val rows = remember(version) { engineRows(store.allEvents(), boards, watched) }
+    // The same state the checker compares between checks.
+    val rows = remember(version) { engineStates(store.allEvents(), boards, watched) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // The same end padding as the list (room for its scrollbar), so every button lines up.
@@ -115,7 +72,7 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
         val list = rememberLazyListState()
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyColumn(state = list, modifier = Modifier.fillMaxWidth().padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(rows, key = { "${it.source}\n${it.event}\n${sameEngine(it.engine)}" }) { r ->
+                items(rows, key = { it.key }) { r ->
                     EngineItem(r) { uri.openUri(r.link) }
                 }
             }
@@ -125,8 +82,8 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
 }
 
 @Composable
-private fun EngineItem(r: EngineRow, onOpen: () -> Unit) {
-    val playing = r.opponents.isNotEmpty()
+private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
+    val playing = r.playing
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +95,7 @@ private fun EngineItem(r: EngineRow, onOpen: () -> Unit) {
                 Text(r.event, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
-                if (playing) r.opponents.joinToString(", ") { "vs $it" } else "off the board",
+                r.status,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -18,9 +18,9 @@ import androidx.work.WorkerParameters
 import io.github.cigizeta.porreca.core.checker.Checker
 import io.github.cigizeta.porreca.core.checker.Notifier
 import io.github.cigizeta.porreca.core.checker.SourceReport
-import io.github.cigizeta.porreca.core.checker.notificationText
+import io.github.cigizeta.porreca.core.state.StateChange
+import io.github.cigizeta.porreca.core.state.notificationText
 import io.github.cigizeta.porreca.core.http.Http
-import io.github.cigizeta.porreca.core.model.Alert
 import io.github.cigizeta.porreca.core.store.Store
 import io.github.cigizeta.porreca.core.store.androidStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,7 +51,7 @@ object Radar {
         val store = store(context)
         val http = Http(store)
         val app = context.applicationContext
-        val notifier = Notifier { alerts -> if (background && !foreground) AndroidNotifier(app).notify(alerts) }
+        val notifier = Notifier { changes -> if (background && !foreground) AndroidNotifier(app).notify(changes) }
         return try {
             Checker(store, http, notifier, System::currentTimeMillis).check()
         } finally {
@@ -83,7 +83,7 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
  * replaces the previous one: the Events screen keeps every event new until opened.
  */
 class AndroidNotifier(private val context: Context) : Notifier {
-    override fun notify(alerts: List<Alert>) {
+    override fun notify(changes: List<StateChange>) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Events", NotificationManager.IMPORTANCE_DEFAULT))
@@ -93,7 +93,7 @@ class AndroidNotifier(private val context: Context) : Notifier {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val (title, lines) = notificationText(alerts)
+        val (title, lines) = notificationText(changes)
         val style = Notification.InboxStyle().also { s -> lines.forEach { s.addLine(it) } }
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_more)
