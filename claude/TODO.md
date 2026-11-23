@@ -69,5 +69,20 @@ porreca, silence while open), left to happen on its own with the next real event
   Acknowledgments credit Cburnett.
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
-- **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). Never app stores (the
-  developer, 2026-11-23): porreca relies on shaky interfaces of other software.
+- **Windows releases as an MSI** (the developer, 2026-11-23): a bare porreca.exe folder does not
+  fit software that installs a background task. Compose's `packageMsi` (jpackage plus WiX, a
+  build-time tool for whoever makes the release, not for users): per-user install without admin
+  rights (`perUserInstall`), a Start menu entry, an entry in Settings > Apps. To design then: the
+  uninstall must run `porreca.exe --uninstall` before removing the files (a custom WiX action
+  through jpackage's resource directory), or the task and registry keys are left behind; release
+  builds use `%LOCALAPPDATA%\porreca`, not `data/`.
+- **Signing** (the developer, 2026-11-23): the first release is an **unsigned MSI on GitHub
+  Releases**, with its SHA-256 in the notes; no money is spent on signing, ever. Unsigned means
+  SmartScreen's "Windows protected your PC" (More info, Run anyway) on every new release, and an
+  outright block where Windows 11's Smart App Control is on (installer and the hourly
+  `--check` alike). The free way out, once the repository is public: SignPath Foundation's free
+  signing for open source projects, built in CI from the public repository. The Microsoft Store
+  would also sign for free, but no store is planned: only if the community asks for one.
+- **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). App stores only if the
+  community welcomes or asks for them (the developer, 2026-11-23); porreca relies on shaky
+  interfaces of other software, so store review would slow its fixes.

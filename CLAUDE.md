@@ -21,9 +21,10 @@ Named after Italian International Master, author, and long-time *Scacco!* editor
 * **Name:** `porreca`, all lowercase, for the repository, the apps, the package names and the
   notifications. Use it in `User-Agent` headers.
 * **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
-  then public, announced on the CCRL forum and TalkChess, for people who clone and build it. Never
-  app stores (the developer, 2026-11-23): porreca relies on shaky interfaces of other software, and
-  store review would delay the fixes their breakages need. Early testers are CCRL
+  then public, announced on the CCRL forum and TalkChess, for people who clone and build it. No app
+  stores planned (the developer, 2026-11-23): porreca relies on shaky interfaces of other software,
+  and store review would delay the fixes their breakages need; one only if the community welcomes
+  or asks for it, and not before. Early testers are CCRL
   testers and engine developers, never friends and family.
 
 ### Core Goals

@@ -72,8 +72,9 @@ Decided by the developer, 2026-11-22:
   2. **Public.** The repository goes public and is announced on the CCRL forum and TalkChess (and
      any other engine community that fits). Enthusiasts clone and build it; GitHub Releases
      (phase 4) may follow.
-- **Never app stores** (the developer, 2026-11-23): porreca relies on shaky interfaces of other
-  software, and store review would delay the fixes their breakages need. No Google Play Services,
+- **No app stores planned** (the developer, 2026-11-23): porreca relies on shaky interfaces of
+  other software, and store review would delay the fixes their breakages need. One only if the
+  community welcomes or asks for it; not today's problem. No Google Play Services,
   no proprietary libraries all the same.
 
 - **Testers are CCRL testers and engine developers, never friends and family** (the developer,
