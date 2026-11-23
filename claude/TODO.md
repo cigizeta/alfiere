@@ -69,8 +69,7 @@ alfiere, silence while open), left to happen on its own with the next real event
 - **Myracle's other hosts:** `myracle.cc` verified 2026-11-23 (Myracle Broadcast, run by a CCRL
   tester, showing games from Martin Sedlak's Myracle GUI). `chessengines.stream` serves the same
   app, maybe the same data: add it only if someone needs it. `xyzzy.me.uk` was down: unverified.
-- **NOTICE:** third-party credits, once dependencies bring their own; until then the README's
-  Acknowledgments credit Cburnett.
+- **NOTICE:** third-party credits, once dependencies bring their own.
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
 - **Tell the broadcasters, before announcing** (the developer, 2026-11-23): let each operator whose

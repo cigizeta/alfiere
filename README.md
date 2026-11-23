@@ -88,8 +88,7 @@ alfiere is Italian for the chess bishop, the piece that sees across the whole bo
 
 ## Acknowledgments
 
-alfiere's logo was drawn for it. The earlier logo, kept in `logo/archive/`, has chess pieces
-derived from the Cburnett set by Colin M.L. Burnett, under the GPL 2.0 or later and CC BY-SA 3.0.
+alfiere's logo was drawn for it.
 
 ## License
 

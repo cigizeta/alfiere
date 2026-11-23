@@ -201,7 +201,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
   nod to Marco Girolamo Vida, Bishop of Alba, whose *Scacchia Ludus* (1527) sang of chess.
 * **Why a head, and nothing else:** the logo must read at 16 px (title bar, taskbar). A whole
   piece, a scene (radar, target, antenna) or any detail inside a shape blurs into something else
-  at that size; the earlier two-chip logo (archived in `logo/archive/`) did. One bold shape,
+  at that size; the earlier two-chip logo (deleted, still in Git history) did. One bold shape,
   cropped to its distinctive part, as a horse-head icon is only the head.
 * **Never** proprietary or non-free artwork; any third-party drawing needs a licence compatible
   with `AGPL-3.0-or-later` and its credit in the README.
