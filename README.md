@@ -21,17 +21,22 @@ native app for Windows and Android, written in Kotlin by Calogero Zarba, first t
 author's engine [Fattorini](https://github.com/cigizeta/fattorini), and is named after Giorgio
 Porreca (below), who spent his career bringing chess games to their readers.
 
-**Status:** early development. Nothing useful runs yet.
+**Status:** early development. `ccrl.live` works on Windows; the Android app is built but not yet
+tested on a phone.
 
 ## What it does
 
 - **Your watch list:** the engines you follow, by exact name or part of it.
-- **One notification per event:** "Fattorini is playing in HobNobbing With Royalty", opening the
-  event's live board. Never two for the same event.
+- **What they are doing now:** one row per engine and event, either playing ("vs" the opponent,
+  with a button to watch the game) or off the board between games, with a button to the event.
+- **One notification per check:** "Fattorini 1.2 is playing in HobNobbing With Royalty", or "3 new
+  events" when several start at once. Never two for the same engine in the same event. Clicking
+  it opens porreca; none is shown while porreca is open, since its screen already says it.
 - **Sources:** CCRL's `ccrl.live` first; TCEC, Chess.com's CCC, Lichess broadcasts and Myracle
   Broadcast later.
 - **In the background, with nothing left running:** about once an hour, on Android through the
-  system's job scheduler and on Windows through Task Scheduler, also when porreca is closed.
+  system's job scheduler and on Windows through Task Scheduler, also when porreca is closed; every
+  five minutes while porreca is on screen.
 
 porreca is a radar, not a viewer: it shows no board, follows no single game and saves nothing, and leaves watching to the
 broadcasters who do the work of running the events. It is for computer chess alone, sends no
@@ -53,6 +58,16 @@ or, for a folder with `porreca.exe` and its own Java runtime, which runs without
 
 ```bash
 ./gradlew :desktopApp:createDistributable
+```
+
+The folder is `desktopApp/build/compose/binaries/main/app/porreca`. Only `porreca.exe` checks in
+the background: when started, it creates a Task Scheduler task named "porreca" for your user (no
+administrator rights) and registers its notifications and its `porreca:` links in your part of the
+registry. While porreca is in development, both ways keep their data in the repository's `data/`
+folder. To remove the task and the registry entries before deleting porreca:
+
+```bash
+./desktopApp/build/compose/binaries/main/app/porreca/porreca.exe --uninstall
 ```
 
 On Android (version 12 or later), you also need the Android SDK (Android Studio's SDK Manager
