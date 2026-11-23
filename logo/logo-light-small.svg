@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 224 224" width="96" height="96" role="img">
-  <title>porreca</title>
+  <title>alfiere</title>
   <!-- Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section 7(e):
-       not to be used for a modified version of porreca. See the README's License section. -->
-  <!-- porreca's logo, small, light (icons and anything under about 100 px): the head of a bishop,
+       not to be used for a modified version of alfiere. See the README's License section. -->
+  <!-- alfiere's logo, small, light (icons and anything under about 100 px): the head of a bishop,
        its ball and its mitre with an open diagonal slit, filling the square's height. Drawn by
-       hand for porreca, tied to no piece set or font. logo-dark-small.svg is the same drawing in
+       hand for alfiere, tied to no piece set or font. logo-dark-small.svg is the same drawing in
        the dark colouring; logo-light-large.svg has a finer outline. Every mark a path, no fonts.
        The Windows icons are rendered from this file at build time; the Android icons
        (androidApp/src/main/res, ic_launcher_* and ic_notification) are hand translations: update

@@ -9,8 +9,8 @@ plugins {
 
 sqldelight {
     databases {
-        create("PorrecaDatabase") {
-            packageName.set("io.github.cigizeta.porreca.core.store")
+        create("AlfiereDatabase") {
+            packageName.set("io.github.cigizeta.alfiere.core.store")
         }
     }
 }
@@ -19,14 +19,14 @@ sqldelight {
 // header share one value.
 val generateBuildVersion = tasks.register("generateBuildVersion") {
     val version = project.version.toString()
-    val outputDir = layout.buildDirectory.dir("generated/porreca/commonMain/kotlin")
+    val outputDir = layout.buildDirectory.dir("generated/alfiere/commonMain/kotlin")
     inputs.property("version", version)
     outputs.dir(outputDir)
     doLast {
-        val file = outputDir.get().file("io/github/cigizeta/porreca/core/BuildVersion.kt").asFile
+        val file = outputDir.get().file("io/github/cigizeta/alfiere/core/BuildVersion.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
-            "package io.github.cigizeta.porreca.core\n\n" +
+            "package io.github.cigizeta.alfiere.core\n\n" +
                 "internal const val BUILD_VERSION = \"$version\"\n",
         )
     }
@@ -38,7 +38,7 @@ kotlin {
     jvm()
 
     android {
-        namespace = "io.github.cigizeta.porreca.core"
+        namespace = "io.github.cigizeta.alfiere.core"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         // Android's dexer does not accept Java 25 class files.

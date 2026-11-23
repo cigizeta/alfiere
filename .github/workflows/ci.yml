@@ -1,6 +1,6 @@
 name: ci
 
-# On demand only while porreca is private and developed by one person: every check also runs
+# On demand only while alfiere is private and developed by one person: every check also runs
 # locally, and Windows minutes count double on private repositories. Start it with
 # `gh workflow run ci`. Push and pull request triggers come back when the repository goes public.
 on:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    # porreca targets Windows and Android; the Android build runs here too, on the runner's
+    # alfiere targets Windows and Android; the Android build runs here too, on the runner's
     # preinstalled SDK.
     runs-on: windows-latest
     steps:

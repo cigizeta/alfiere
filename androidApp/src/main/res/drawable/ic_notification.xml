@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  porreca's notification icon: ic_launcher_monochrome.xml's one-colour bishop head at 24 dp, which
+  alfiere's notification icon: ic_launcher_monochrome.xml's one-colour bishop head at 24 dp, which
   Android tints. The head spans 24.8 units of the logo's 45-unit drawing box, outline included;
   scaled by 0.887 around its centre (22.5, 15.8) it fills 22 of the 24 dp.
 
   Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section
-  7(e): not to be used for a modified version of porreca. See the README's License section.
+  7(e): not to be used for a modified version of alfiere. See the README's License section.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"

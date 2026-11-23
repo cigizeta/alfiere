@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  porreca's adaptive launcher icon, from logo/logo-light-small.svg: a light background behind the
+  alfiere's adaptive launcher icon, from logo/logo-light-small.svg: a light background behind the
   bishop head, and a one-colour version for themed icons. All vector, no raster: minSdk 31 always
   supports adaptive icons, so no PNG fallbacks are needed.
 -->

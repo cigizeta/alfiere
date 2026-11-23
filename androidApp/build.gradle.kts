@@ -20,18 +20,18 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.isFile) file.inputStream().use { load(it) }
 }
-val keystorePath: String? = localProperties.getProperty("porreca.keystore")
-val keystorePassword: String? = localProperties.getProperty("porreca.keystore.password")
-val keyAlias: String? = localProperties.getProperty("porreca.key.alias")
-val keyPassword: String? = localProperties.getProperty("porreca.key.password")
+val keystorePath: String? = localProperties.getProperty("alfiere.keystore")
+val keystorePassword: String? = localProperties.getProperty("alfiere.keystore.password")
+val keyAlias: String? = localProperties.getProperty("alfiere.key.alias")
+val keyPassword: String? = localProperties.getProperty("alfiere.key.password")
 val hasPersonalKey = listOf(keystorePath, keystorePassword, keyAlias, keyPassword).all { it != null }
 
 android {
-    namespace = "io.github.cigizeta.porreca"
+    namespace = "io.github.cigizeta.alfiere"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "io.github.cigizeta.porreca"
+        applicationId = "io.github.cigizeta.alfiere"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.version.toString()

@@ -13,7 +13,7 @@ kotlin {
     jvm()
 
     android {
-        namespace = "io.github.cigizeta.porreca.ui"
+        namespace = "io.github.cigizeta.alfiere.ui"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         // Android's dexer does not accept Java 25 class files.

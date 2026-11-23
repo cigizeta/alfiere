@@ -35,10 +35,10 @@ Loose, running list of outstanding action items -- not full designs (those live 
 
 ccrl-live-v1.md approved and built on Windows the same day: toast spike (FFM), core (matching,
 detection, HTTP, SQLDelight, checker), Events as a state, one notification per check opening
-porreca, `porreca:` scheme, single window, background task always on, 5-minute checks while
+alfiere, `alfiere:` scheme, single window, background task always on, 5-minute checks while
 visible, contract test. `check`, `contractTest`, `assembleDebug` and `lintDebug` pass. Not yet:
-the full Windows verification since the last redesign (toast with porreca closed, click opens
-porreca, silence while open), left to happen on its own with the next real event (the developer,
+the full Windows verification since the last redesign (toast with alfiere closed, click opens
+alfiere, silence while open), left to happen on its own with the next real event (the developer,
 2026-11-23); and the Android pass on the phone, "much much later". Read native-rewrite.md
 (goals, platforms, decisions) and ccrl-live-v1.md before anything else. Work happens on branch
 `barnaba`.
@@ -60,10 +60,9 @@ porreca, silence while open), left to happen on its own with the next real event
   especially whether the 24 dp notification icon is readable.
 - **New logo** (logo-v2.md, the developer, 2026-11-23): the bishop head with the open slit, in
   all four files and the Android icons. Done.
-- **A new name** (the developer, 2026-11-23): inspired by Marco Girolamo Vida, Bishop of Alba,
-  author of *Scacchia Ludus*. To design: the name itself, then everything it touches (repository,
-  package `io.github.cigizeta.porreca` and every reverse-domain identity: task, scheme, registry,
-  AppUserModelID, data folder; the `User-Agent`; the README's name story; the 7(e) term).
+- **A new name** (rename-v1.md, the developer, 2026-11-23): **alfiere**, Italian for the bishop,
+  replacing "porreca". Repository renamed, code, identities and docs swept; to verify: `check`,
+  `contractTest`, `createDistributable`, then a run.
 - **Contract-test workflow:** scheduled in Actions once the repository is public; until then
   `./gradlew :core:contractTest` by hand.
 - **Android pass:** one dedicated test pass on the phone, before going public.
@@ -75,21 +74,21 @@ porreca, silence while open), left to happen on its own with the next real event
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
 - **Tell the broadcasters, before announcing** (the developer, 2026-11-23): let each operator whose
-  feed porreca reads know what it reads, how often, and its `User-Agent`, so a change on either
+  feed alfiere reads know what it reads, how often, and its `User-Agent`, so a change on either
   side is no surprise and they can object first. ccrl.live (`/broadcasts`, `/broadcasts/{port}/
   results`), Myracle Broadcast (`/api/overview`), and every source added later.
 - **Custom node-tlcv servers, postponed** (the developer, 2026-11-23): no server other than
   ccrl.live is known to test against, and nobody has asked. In the public announcement, ask
-  whether anyone runs a node-tlcv server they would like porreca to watch; build the Settings
+  whether anyone runs a node-tlcv server they would like alfiere to watch; build the Settings
   section (a list of URLs, stored in the database) when a real one comes with a request. The
   checker already takes a list of `TlcvServer`s, so the cost stays low.
-- **Windows releases as an MSI** (the developer, 2026-11-23): a bare porreca.exe folder does not
+- **Windows releases as an MSI** (the developer, 2026-11-23): a bare alfiere.exe folder does not
   fit software that installs a background task. Compose's `packageMsi` (jpackage plus WiX, a
   build-time tool for whoever makes the release, not for users): per-user install without admin
   rights (`perUserInstall`), a Start menu entry, an entry in Settings > Apps. To design then: the
-  uninstall must run `porreca.exe --uninstall` before removing the files (a custom WiX action
+  uninstall must run `alfiere.exe --uninstall` before removing the files (a custom WiX action
   through jpackage's resource directory), or the task and registry keys are left behind; release
-  builds use `%LOCALAPPDATA%\porreca`, not `data/`.
+  builds use `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, not `data/`.
 - **Signing** (the developer, 2026-11-23): the first release is an **unsigned MSI on GitHub
   Releases**, with its SHA-256 in the notes; no money is spent on signing, ever. Unsigned means
   SmartScreen's "Windows protected your PC" (More info, Run anyway) on every new release, and an
@@ -98,5 +97,5 @@ porreca, silence while open), left to happen on its own with the next real event
   signing for open source projects, built in CI from the public repository. The Microsoft Store
   would also sign for free, but no store is planned: only if the community asks for one.
 - **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). App stores only if the
-  community welcomes or asks for them (the developer, 2026-11-23); porreca relies on shaky
+  community welcomes or asks for them (the developer, 2026-11-23); alfiere relies on shaky
   interfaces of other software, so store review would slow its fixes.

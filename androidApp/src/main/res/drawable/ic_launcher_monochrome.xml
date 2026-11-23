@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  porreca's launcher icon, monochrome layer (Android 13 themed icons): the foreground's bishop head
+  alfiere's launcher icon, monochrome layer (Android 13 themed icons): the foreground's bishop head
   as one solid colour, which the system tints; the slit stays open, cut out of the shape. Same
   layout as ic_launcher_foreground.xml; the notification icon (ic_notification.xml) is the same
   drawing at 24 dp.
 
   Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section
-  7(e): not to be used for a modified version of porreca. See the README's License section.
+  7(e): not to be used for a modified version of alfiere. See the README's License section.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"

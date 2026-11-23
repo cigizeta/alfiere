@@ -2,31 +2,31 @@
 
 ## Project Overview
 
-**`porreca`** is an open-source radar for live **computer chess engine** games: it finds when watched
+**`alfiere`** is an open-source radar for live **computer chess engine** games: it finds when watched
 engines play, on any of the engine broadcasters, and sends the user to the official viewer. It is a
 native app for **Windows** and **Android**, written in Kotlin with Compose Multiplatform. It was
 first built to follow the author's engine, **Fattorini**.
 
-Named after Italian International Master, author, and long-time *Scacco!* editor **Giorgio Porreca**
-(1927-1988).
+**alfiere** is Italian for the chess bishop, the piece that sees across the whole board (the
+developer, 2026-11-23; renamed from "porreca" before going public).
 
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
-  2026-11-21): no right is granted to use the name "porreca" or its logo for a modified version. The
+  2026-11-21): no right is granted to use the name "alfiere" or its logo for a modified version. The
   wording lives in the README's License section; the logo files' comments point to it.
 * **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month, and
   `N` counting releases within the month from 0. Written once, as `version` in `gradle.properties`;
   the Android `versionCode` is computed from it (`YY * 10000 + M * 100 + N`), so `N` stays below
   100 and the version only grows. Started at `26.11.0`; the first change in a new month bumps to
   `YY.M.0`.
-* **Name:** `porreca`, all lowercase, for the repository, the apps, the package names and the
+* **Name:** `alfiere`, all lowercase, for the repository, the apps, the package names and the
   notifications. Use it in `User-Agent` headers.
 * **Technical names are reverse-domain** (the developer, 2026-11-23): anything global another
   program could also claim (an AppData folder, a Task Scheduler task, a URL scheme, a registry
-  key, an AppUserModelID) is `io.github.cigizeta.porreca`, since Windows resolves no name
-  conflicts; "porreca" stays for what people read (window title, toast header, Start menu).
+  key, an AppUserModelID) is `io.github.cigizeta.alfiere`, since Windows resolves no name
+  conflicts; "alfiere" stays for what people read (window title, toast header, Start menu).
 * **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
   then public, announced on the CCRL forum and TalkChess, for people who clone and build it. No app
-  stores planned (the developer, 2026-11-23): porreca relies on shaky interfaces of other software,
+  stores planned (the developer, 2026-11-23): alfiere relies on shaky interfaces of other software,
   and store review would delay the fixes their breakages need; one only if the community welcomes
   or asks for it, and not before. Early testers are CCRL
   testers and engine developers, never friends and family.
@@ -35,19 +35,19 @@ Named after Italian International Master, author, and long-time *Scacco!* editor
 
 **The minimal goal: never miss an event a watched engine is in** (the developer, 2026-11-22).
 Once the user knows an event is running, they follow it on the broadcaster's site themselves.
-porreca is a radar, not a viewer: the feeds it reads can change at any time, and showing the
-broadcasters' games inside porreca would compete with them.
+alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
+broadcasters' games inside alfiere would compete with them.
 
 1. **Watch list:** the user's list of engine names (exact or substring).
 2. **A notification when the state changes** (the developer, 2026-11-23): the state is one row per
    (running event, watched engine), playing or off the board; a background check whose state
    differs from the previous check's (a row appearing, disappearing or changing) shows one
-   notification listing the changes, opening porreca. The previous state survives restarts
+   notification listing the changes, opening alfiere. The previous state survives restarts
    (SQLite).
 3. **Sources:** CCRL's `ccrl.live` (and custom `node-tlcv` servers) first; TCEC, Chess.com CCC,
    Lichess broadcasts and Myracle Broadcast later.
 4. **Slow background checks, about hourly, nothing resident:** a WorkManager job on Android, a
-   Task Scheduler task (`porreca.exe --check`) on Windows. An alert hours late still serves the
+   Task Scheduler task (`alfiere.exe --check`) on Windows. An alert hours late still serves the
    goal.
 
 ### Explicit Non-Goals
@@ -81,8 +81,8 @@ broadcasters' games inside porreca would compete with them.
 * **Planned libraries:** Ktor client (HTTP), kotlinx.serialization, kotlinx.coroutines,
   SQLDelight with SQLite, AndroidX WorkManager.
 * **Notifications:** on Android one channel, "Events"; on Windows real WinRT toasts, with
-  porreca's own AppUserModelID registered per user (no installer, no admin rights), so the header
-  reads "porreca" and a click opens the link after porreca has exited. A Windows service was
+  alfiere's own AppUserModelID registered per user (no installer, no admin rights), so the header
+  reads "alfiere" and a click opens the link after alfiere has exited. A Windows service was
   rejected: services run in session 0 and cannot notify. `core/` decides that an alert is due and
   each app module's notifier shows it.
 
@@ -108,8 +108,8 @@ broadcasters' games inside porreca would compete with them.
   `*.cmd`, `*.ps1` always CRLF, every other text file stored LF and checked out with native endings.
 * Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`.
   **During development every build uses it**, `./gradlew :desktopApp:run` and the packaged
-  porreca.exe alike (and so the background task): one database, never `%LOCALAPPDATA%` (the
-  developer, 2026-11-23). `%LOCALAPPDATA%\io.github.cigizeta.porreca` is for releases only. Committed example configs
+  alfiere.exe alike (and so the background task): one database, never `%LOCALAPPDATA%` (the
+  developer, 2026-11-23). `%LOCALAPPDATA%\io.github.cigizeta.alfiere` is for releases only. Committed example configs
   hold placeholders only.
 
 ## Build and Run
@@ -120,8 +120,8 @@ broadcasters' games inside porreca would compete with them.
 * Build the Android app: `./gradlew :androidApp:assembleDebug`
 * Install it on the connected phone: `./gradlew :androidApp:installDebug`
 
-Android signing: an optional personal key named in `local.properties` (`porreca.keystore`,
-`porreca.keystore.password`, `porreca.key.alias`, `porreca.key.password`), else the debug key. An
+Android signing: an optional personal key named in `local.properties` (`alfiere.keystore`,
+`alfiere.keystore.password`, `alfiere.key.alias`, `alfiere.key.password`), else the debug key. An
 update installs only over an app signed with the same key. Keys are never committed.
 
 ## Target Data Sources & Adapters
@@ -150,13 +150,13 @@ Two screens, the same on both platforms:
   always on, with no switch (the developer, 2026-11-23).
 
 Every link opens the system browser. One notification per check, however many new events it
-found; it stays until acted on, clicking it opens porreca's Events screen, and its "Close" button
-dismisses it (the developer, 2026-11-23). porreca is not an inbox: nothing is marked new or seen.
+found; it stays until acted on, clicking it opens alfiere's Events screen, and its "Close" button
+dismisses it (the developer, 2026-11-23). alfiere is not an inbox: nothing is marked new or seen.
 
 ## Repository Structure
 
 ```
-porreca/
+alfiere/
 ├── settings.gradle.kts
 ├── build.gradle.kts
 ├── gradle.properties            # version = YY.M.N, Gradle settings
@@ -177,12 +177,12 @@ porreca/
 │   └── src/{commonMain,androidMain,jvmMain}/
 ├── androidApp/                  # Android application: MainActivity, WorkManager, notifier
 ├── desktopApp/                  # Windows application: main(), window, --check, toasts, task
-└── iconGen/                     # build-time tool: renders logo/ into porreca.ico and PNGs
+└── iconGen/                     # build-time tool: renders logo/ into alfiere.ico and PNGs
 ```
 
 Android Gradle Plugin 9 requires the Android app in its own module (`com.android.application`,
 AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.library`. Package
-`io.github.cigizeta.porreca`.
+`io.github.cigizeta.alfiere`.
 
 ## Visual Identity & Logo (`logo/`)
 
@@ -197,7 +197,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 * **Concept** (the developer, 2026-11-23): **the head of a bishop**, its ball and its mitre with
   an open diagonal slit, white (`#f8fafc`) with one outline (`#0f172a` light, `#94a3b8` dark), on
   a transparent background, filling the square's height. Small and large differ only in the
-  outline's weight. Drawn by hand for porreca on a 45-unit box, tied to no piece set or font. A
+  outline's weight. Drawn by hand for alfiere on a 45-unit box, tied to no piece set or font. A
   nod to Marco Girolamo Vida, Bishop of Alba, whose *Scacchia Ludus* (1527) sang of chess.
 * **Why a head, and nothing else:** the logo must read at 16 px (title bar, taskbar). A whole
   piece, a scene (radar, target, antenna) or any detail inside a shape blurs into something else
@@ -208,7 +208,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 
 ## Licensing & Dependency Hygiene
 
-* Source files carry no license header (the developer, 2026-11-21): porreca is a solo project, and
+* Source files carry no license header (the developer, 2026-11-21): alfiere is a solo project, and
   `LICENSE` and the README's License section license it as a whole.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.
@@ -223,9 +223,9 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    (`ui/`, the app modules) stay strictly decoupled, so a new broadcaster touches no UI code.
    Platform-specific pieces (HTTP engine, database driver, notifier, background job)
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
-3. **Be polite to community servers:** always send an identifying `User-Agent` (`porreca/<version>`),
+3. **Be polite to community servers:** always send an identifying `User-Agent` (`alfiere/<version>`),
    honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (about
-   hourly in the background, every 5 minutes while porreca is on screen), and never read move
+   hourly in the background, every 5 minutes while alfiere is on screen), and never read move
    streams.
 4. **Notify changes only:** never notify a state the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that

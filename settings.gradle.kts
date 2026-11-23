@@ -1,4 +1,4 @@
-rootProject.name = "porreca"
+rootProject.name = "alfiere"
 
 pluginManagement {
     repositories {
