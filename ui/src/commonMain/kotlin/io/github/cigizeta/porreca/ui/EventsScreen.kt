@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,6 +39,9 @@ private data class EngineRow(
     val opponents: List<String>,
     val link: String,
 )
+
+/** One width for every button of the screen, so they form a column. */
+private val BUTTON_WIDTH = 180.dp
 
 /** One name per engine: board and standings differ in case and in a trailing " 64-bit". */
 private fun sameEngine(name: String): String = name.trim().lowercase().removeSuffix(" 64-bit").trimEnd()
@@ -85,7 +89,8 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
     val rows = remember(version) { engineRows(store.allEvents(), boards, watched) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The same end padding as the list (room for its scrollbar), so every button lines up.
+        Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 when {
                     watched.isEmpty() -> Text("The watch list is empty: add engines in Settings.", style = MaterialTheme.typography.titleMedium)
@@ -104,7 +109,7 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
                     )
                 }
             }
-            Button(enabled = !checking, onClick = onCheck) { Text(if (checking) "Checking..." else "Check now") }
+            Button(enabled = !checking, onClick = onCheck, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (checking) "Checking..." else "Check now") }
         }
 
         val list = rememberLazyListState()
@@ -138,6 +143,6 @@ private fun EngineItem(r: EngineRow, onOpen: () -> Unit) {
                 color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedButton(onClick = onOpen) { Text(if (playing) "Watch on ${r.source}" else "Open on ${r.source}") }
+        OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (playing) "Watch on ${r.source}" else "Open on ${r.source}") }
     }
 }

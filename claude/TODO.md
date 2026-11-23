@@ -44,6 +44,10 @@ spike. Read native-rewrite.md
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
   test.
 - **Phase 2:** TCEC, CCC, Lichess, Myracle sources.
+- **Events header with several sources** (the developer, 2026-11-23): today one line, "ccrl.live
+  as of <timestamp>", beside "Check now". With more sources, stacked lines would push the list
+  down. Ideas to weigh then: one line with the check's time and only the failing sources named;
+  or the source per row (the buttons already name it) and a single timestamp.
 - **Phase 3:** the Android pass on the phone.
 - **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
   CCRL Public; per-topic feeds) with participants and schedules in Graham Banks' event threads;
