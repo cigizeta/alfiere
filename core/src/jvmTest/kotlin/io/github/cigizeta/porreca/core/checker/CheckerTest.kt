@@ -40,6 +40,9 @@ class CheckerTest {
 
     private var notifications = 0
 
+    // The fake server speaks ccrl.live only; Myracle has its own test below.
+    private val ccrl = listOf(TlcvServer.CCRL_LIVE)
+
     private fun checker(store: Store, server: Server, shown: MutableList<StateChange>, now: Long = 0) =
         Checker(store, Http(store, server.engine), { shown += it; notifications++ }, { now })
 
@@ -52,13 +55,13 @@ class CheckerTest {
         val server = Server(boards, results)
         val shown = mutableListOf<StateChange>()
 
-        checker(store, server, shown).check()
+        checker(store, server, shown).check(ccrl)
         assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
         assertEquals("https://ccrl.live/16001", shown.single().link)
         assertTrue(server.agents.all { it != null && it.startsWith("porreca/") })
 
         // A new Checker on the same database stands for a restart.
-        checker(store, server, shown, now = 60_000).check()
+        checker(store, server, shown, now = 60_000).check(ccrl)
         assertEquals(1, shown.size)
         assertEquals(SourceState.OK, store.sources().single().state)
     }
@@ -69,7 +72,7 @@ class CheckerTest {
         store.watch(WatchedEngine("alpha"))
         store.watch(WatchedEngine("epsilon"))
         val shown = mutableListOf<StateChange>()
-        checker(store, Server(boards, results), shown).check()
+        checker(store, Server(boards, results), shown).check(ccrl)
         // The standings spelling wins over the board's.
         assertEquals(setOf("ALPHA 1.0 64-BIT: vs Beta 2.0", "Epsilon 5: off the board"), lines(shown).toSet())
         assertEquals(1, notifications)
@@ -81,18 +84,18 @@ class CheckerTest {
         store.watch(WatchedEngine("alpha"))
         val server = Server(boards, results)
         val shown = mutableListOf<StateChange>()
-        checker(store, server, shown).check()
+        checker(store, server, shown).check(ccrl)
         shown.clear()
 
         // Alpha's game ends; another pairing of the same event takes the board.
         server.broadcasts = """[{"port":16001,"white":"Gamma 3","black":"Beta 2.0","site":"Test Cup"}]"""
-        checker(store, server, shown, now = 60_000).check()
+        checker(store, server, shown, now = 60_000).check(ccrl)
         assertEquals(listOf("ALPHA 1.0 64-BIT: off the board"), lines(shown))
         shown.clear()
 
         // The event leaves every board.
         server.broadcasts = "[]"
-        checker(store, server, shown, now = 120_000).check()
+        checker(store, server, shown, now = 120_000).check(ccrl)
         assertEquals(listOf("ALPHA 1.0 64-BIT: event over"), lines(shown))
     }
 
@@ -101,10 +104,10 @@ class CheckerTest {
         val store = memoryStore()
         val server = Server(boards, results)
         val shown = mutableListOf<StateChange>()
-        checker(store, server, shown).check()
+        checker(store, server, shown).check(ccrl)
         // Watched only now: the previous state is computed with the same watch list.
         store.watch(WatchedEngine("alpha"))
-        checker(store, server, shown, now = 60_000).check()
+        checker(store, server, shown, now = 60_000).check(ccrl)
         assertTrue(shown.isEmpty())
     }
 
@@ -113,7 +116,7 @@ class CheckerTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
         val shown = mutableListOf<StateChange>()
-        checker(store, Server(), shown).check()
+        checker(store, Server(), shown).check(ccrl)
         assertTrue(shown.isEmpty())
         assertTrue(store.allEvents().isEmpty())
         assertEquals(SourceState.UNAVAILABLE, store.sources().single().state)
@@ -122,7 +125,7 @@ class CheckerTest {
     @Test
     fun formatChangeIsReported() = runTest {
         val store = memoryStore()
-        checker(store, Server("""{"unexpected":true}"""), mutableListOf()).check()
+        checker(store, Server("""{"unexpected":true}"""), mutableListOf()).check(ccrl)
         assertEquals(SourceState.FORMAT_CHANGED, store.sources().single().state)
     }
 
@@ -133,20 +136,56 @@ class CheckerTest {
         val server = Server(boards, null)
         val shown = mutableListOf<StateChange>()
 
-        checker(store, server, shown).check()
+        checker(store, server, shown).check(ccrl)
         assertTrue(shown.isEmpty())
 
         server.results = results
-        checker(store, server, shown, now = 60_000).check()
+        checker(store, server, shown, now = 60_000).check(ccrl)
         assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
+    }
+
+    @Test
+    fun myracleEndToEnd() = runTest {
+        val store = memoryStore()
+        store.watch(WatchedEngine("alpha"))
+        var overview = """{"serverTime":1,"version":"x","events":[
+            {"id":"alpha-gauntlet","title":"Alpha gauntlet","white":"Alpha 1.0","black":"Beta 2.0",
+             "soon":false,"idle":false,"result":"","fen":"8/8/8/8/8/8/8/8 w - - 0 1",
+             "standings":{"kind":"gauntlet","gauntlets":["Alpha 1.0"],"rows":[{"rank":1,"name":"Alpha 1.0","points":"1.0/2"}]}}]}"""
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath == "/api/overview") {
+                respond(overview, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else {
+                respondError(HttpStatusCode.NotFound)
+            }
+        }
+        val shown = mutableListOf<StateChange>()
+        val myracle = listOf(MyracleServer.MYRACLE)
+        fun checker(now: Long) = Checker(store, Http(store, engine), { shown += it }, { now })
+
+        checker(0).check(myracle)
+        assertEquals(listOf("Alpha 1.0: vs Beta 2.0"), lines(shown))
+        assertEquals("https://myracle.cc/#e=alpha-gauntlet", shown.single().link)
+        shown.clear()
+
+        // The game ends; the gauntlet engine stays in the event, off the board.
+        overview = overview.replace("\"result\":\"\"", "\"result\":\"1-0\"")
+        checker(60_000).check(myracle)
+        assertEquals(listOf("Alpha 1.0: off the board"), lines(shown))
+        shown.clear()
+
+        // The tournament leaves the overview.
+        overview = """{"events":[]}"""
+        checker(120_000).check(myracle)
+        assertEquals(listOf("Alpha 1.0: event over"), lines(shown))
     }
 
     @Test
     fun freshStandingsAreNotRefetched() = runTest {
         val store = memoryStore()
         val server = Server(boards, results)
-        checker(store, server, mutableListOf()).check()
-        checker(store, server, mutableListOf(), now = 60 * 60 * 1000L).check()
+        checker(store, server, mutableListOf()).check(ccrl)
+        checker(store, server, mutableListOf(), now = 60 * 60 * 1000L).check(ccrl)
         assertEquals(1, server.requests.count { it.endsWith("/results") })
     }
 }

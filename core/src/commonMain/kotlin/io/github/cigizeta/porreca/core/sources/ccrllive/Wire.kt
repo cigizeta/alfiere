@@ -1,5 +1,6 @@
 package io.github.cigizeta.porreca.core.sources.ccrllive
 
+import io.github.cigizeta.porreca.core.sources.FormatException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -21,9 +22,6 @@ private data class Results(val standings: List<Standing>)
 
 @Serializable
 private data class Standing(val name: String)
-
-/** The feed no longer has the shape porreca expects: the source shows "format changed?". */
-class FormatException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 private val json = Json { ignoreUnknownKeys = true }
 

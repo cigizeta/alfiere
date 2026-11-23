@@ -48,7 +48,7 @@ porreca, silence while open), left to happen on its own with the next real event
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
   test.
-- **Phase 2:** TCEC, CCC, Lichess, Myracle sources.
+- **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); next TCEC, CCC, Lichess.
 - **Events header with several sources** (the developer, 2026-11-23): today one line, "ccrl.live
   as of <timestamp>", beside "Check now". With more sources, stacked lines would push the list
   down. Ideas to weigh then: one line with the check's time and only the failing sources named;
@@ -63,14 +63,17 @@ porreca, silence while open), left to happen on its own with the next real event
 - **Contract-test workflow:** scheduled in Actions once the repository is public; until then
   `./gradlew :core:contractTest` by hand.
 - **Android pass:** one dedicated test pass on the phone, before going public.
-- **Myracle, before going public:** the `myracle` adapter's hosts (`myracle.cc`,
-  `chessengines.stream`, `xyzzy.me.uk`) and its JSON/SSE feeds came from the pasted CLAUDE.md and are
-  unverified. Myracle is Martin Sedlak's tournament GUI, apparently independent of CCRL. Confirm
-  before the repository, its About text or the README name it as a broadcaster.
+- **Myracle's other hosts:** `myracle.cc` verified 2026-11-23 (Myracle Broadcast, run by a CCRL
+  tester, showing games from Martin Sedlak's Myracle GUI). `chessengines.stream` serves the same
+  app, maybe the same data: add it only if someone needs it. `xyzzy.me.uk` was down: unverified.
 - **NOTICE:** third-party credits, once dependencies bring their own; until then the README's
   Acknowledgments credit Cburnett.
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
+- **Tell the broadcasters, before announcing** (the developer, 2026-11-23): let each operator whose
+  feed porreca reads know what it reads, how often, and its `User-Agent`, so a change on either
+  side is no surprise and they can object first. ccrl.live (`/broadcasts`, `/broadcasts/{port}/
+  results`), Myracle Broadcast (`/api/overview`), and every source added later.
 - **Custom node-tlcv servers, postponed** (the developer, 2026-11-23): no server other than
   ccrl.live is known to test against, and nobody has asked. In the public announcement, ask
   whether anyone runs a node-tlcv server they would like porreca to watch; build the Settings

@@ -3,8 +3,10 @@ package io.github.cigizeta.porreca.core.checker
 import io.github.cigizeta.porreca.core.http.Fetched
 import io.github.cigizeta.porreca.core.http.Http
 import io.github.cigizeta.porreca.core.model.WatchedEngine
-import io.github.cigizeta.porreca.core.sources.ccrllive.FormatException
+import io.github.cigizeta.porreca.core.sources.FormatException
 import io.github.cigizeta.porreca.core.sources.ccrllive.detect
+import io.github.cigizeta.porreca.core.sources.myracle.parseOverview
+import io.github.cigizeta.porreca.core.sources.myracle.snapshot
 import io.github.cigizeta.porreca.core.sources.ccrllive.parseBroadcasts
 import io.github.cigizeta.porreca.core.sources.ccrllive.parseResults
 import io.github.cigizeta.porreca.core.sources.ccrllive.standingsToFetch
@@ -24,12 +26,28 @@ fun interface Notifier {
     fun notify(changes: List<StateChange>)
 }
 
-/** A node-tlcv server: ccrl.live, or a custom one. [id] names it in events and alerts. */
-data class TlcvServer(val id: String, val baseUrl: String) {
+/** A source porreca checks; [id] names it in events, and on the Events screen's buttons. */
+sealed interface Source {
+    val id: String
+    val baseUrl: String
+}
+
+/** A node-tlcv server: ccrl.live, or a custom one. */
+data class TlcvServer(override val id: String, override val baseUrl: String) : Source {
     companion object {
         val CCRL_LIVE = TlcvServer("ccrl.live", "https://ccrl.live")
     }
 }
+
+/** A Myracle Broadcast site, read through its `/api/overview`. */
+data class MyracleServer(override val id: String, override val baseUrl: String) : Source {
+    companion object {
+        val MYRACLE = MyracleServer("myracle.cc", "https://myracle.cc")
+    }
+}
+
+/** The sources porreca checks. */
+val DEFAULT_SOURCES: List<Source> = listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE)
 
 /** What one check found on one source. [line] is what the check log shows. */
 data class SourceReport(val source: String, val state: SourceState, val line: String)
@@ -46,12 +64,15 @@ class Checker(
     private val notifier: Notifier,
     private val clock: () -> Long,
 ) {
-    suspend fun check(servers: List<TlcvServer> = listOf(TlcvServer.CCRL_LIVE)): List<SourceReport> {
+    suspend fun check(servers: List<Source> = DEFAULT_SOURCES): List<SourceReport> {
         val watched = store.watched()
         val found = mutableListOf<StateChange>()
         val reports = servers.map { server ->
             val report = try {
-                checkTlcv(server, watched, found)
+                when (server) {
+                    is TlcvServer -> checkTlcv(server, watched, found)
+                    is MyracleServer -> checkMyracle(server, watched, found)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -110,14 +131,40 @@ class Checker(
         out += diff
 
         val events = boards.map { it.site }.distinct().size
-        val summary = "${plural(boards.size, "board")}, ${plural(events, "event")}"
-        val news = if (diff.isEmpty()) {
-            "no change"
-        } else {
-            diff.joinToString(", ") { "${it.engine}, ${it.event}: ${it.status}" }
-        }
-        return SourceReport(server.id, SourceState.OK, "$summary, $news")
+        return SourceReport(server.id, SourceState.OK, logLine(boards.size, events, diff))
     }
+
+    private suspend fun checkMyracle(server: MyracleServer, watched: List<WatchedEngine>, out: MutableList<StateChange>): SourceReport {
+        val now = clock()
+        val base = server.baseUrl.trimEnd('/')
+
+        val overview = when (val r = http.get("$base/api/overview")) {
+            is Fetched.Ok -> try {
+                parseOverview(r.body)
+            } catch (e: FormatException) {
+                return SourceReport(server.id, SourceState.FORMAT_CHANGED, "format changed? ${e.message}")
+            }
+            Fetched.NotFound -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (HTTP 404)")
+            is Fetched.Failed -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (${r.reason})")
+        }
+
+        val before = stateOf(server.id, watched)
+        val snap = snapshot(server.id, base, overview, store.knownEvents(server.id), now)
+        // A finished event keeps the link it had while listed.
+        val oldLinks = store.allEvents().filter { it.source == server.id }.associate { it.name to it.link }
+        store.saveCheck(server.id, snap.boards, snap.events, { snap.links[it.name] ?: oldLinks[it.name] ?: base }, emptyList(), now)
+        val diff = changes(before, stateOf(server.id, watched))
+        out += diff
+
+        return SourceReport(server.id, SourceState.OK, logLine(snap.boards.size, overview.events.size, diff))
+    }
+}
+
+/** A source's line in the check log. */
+private fun logLine(boards: Int, events: Int, diff: List<StateChange>): String {
+    val summary = "${plural(boards, "board")}, ${plural(events, "event")}"
+    val news = if (diff.isEmpty()) "no change" else diff.joinToString(", ") { "${it.engine}, ${it.event}: ${it.status}" }
+    return "$summary, $news"
 }
 
 private fun plural(n: Int, word: String) = if (n == 1) "1 $word" else "$n ${word}s"

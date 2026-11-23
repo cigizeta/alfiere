@@ -1,5 +1,6 @@
 package io.github.cigizeta.porreca.core.sources.ccrllive
 
+import io.github.cigizeta.porreca.core.sources.FormatException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -27,7 +27,7 @@ import io.github.cigizeta.porreca.core.state.engineStates
 import io.github.cigizeta.porreca.core.store.SourceState
 
 /** One width for every button of the screen, so they form a column. */
-private val BUTTON_WIDTH = 180.dp
+private val BUTTON_WIDTH = 210.dp
 
 /**
  * The watched engines in running events, as a state as of the last check: playing (with the

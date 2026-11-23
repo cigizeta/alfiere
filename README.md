@@ -32,8 +32,8 @@ tested on a phone.
 - **One notification per check:** "Fattorini 1.2 is playing in HobNobbing With Royalty", or "3 new
   events" when several start at once. Never two for the same engine in the same event. Clicking
   it opens porreca; none is shown while porreca is open, since its screen already says it.
-- **Sources:** CCRL's `ccrl.live` first; TCEC, Chess.com's CCC, Lichess broadcasts and Myracle
-  Broadcast later.
+- **Sources:** CCRL's `ccrl.live` and Myracle Broadcast (`myracle.cc`); TCEC, Chess.com's CCC and
+  Lichess broadcasts later.
 - **In the background, with nothing left running:** about once an hour, on Android through the
   system's job scheduler and on Windows through Task Scheduler, also when porreca is closed; every
   five minutes while porreca is on screen.
