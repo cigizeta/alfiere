@@ -57,7 +57,9 @@ porreca, silence while open), left to happen on its own with the next real event
 - **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
   CCRL Public; per-topic feeds) with participants and schedules in Graham Banks' event threads;
   TCEC and CCC publish schedules. Knowing an event before it starts would come from there.
-- **App icons:** Android adaptive icon and Windows `.ico` from `logo-*-small.svg`; own small doc.
+- **App icons** (icons-v1.md): Windows done and verified (window, exe, toast; `.ico` rendered by
+  the build); Android written (adaptive, monochrome, notification), to check in the Android pass,
+  especially whether the 24 dp notification icon is readable.
 - **Contract-test workflow:** scheduled in Actions once the repository is public; until then
   `./gradlew :core:contractTest` by hand.
 - **Android pass:** one dedicated test pass on the phone, before going public.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  porreca's adaptive launcher icon, from logo/logo-light-small.svg: the badge's colour behind the
+  two chips, and a one-colour version for themed icons. All vector, no raster: minSdk 31 always
+  supports adaptive icons, so no PNG fallbacks are needed.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>

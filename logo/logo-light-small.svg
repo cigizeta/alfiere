@@ -4,7 +4,9 @@
        not to be used for a modified version of porreca. See the README's License section. -->
   <!-- porreca's logo, small, light (favicons and anything under about 100 px): logo-light-large.svg
        with two thicker pins per side, thicker chip borders and piece outlines, no pin-1 dots and no knight's nostril. logo-dark-small.svg is
-       the same drawing in the dark colouring. Every mark a path, no fonts. -->
+       the same drawing in the dark colouring. Every mark a path, no fonts. The Windows icons are
+       rendered from this file at build time; the Android icons (androidApp/src/main/res,
+       ic_launcher_* and ic_notification) are hand translations: update them when this changes. -->
   <metadata>
     Chess piece vectors derived from the Cburnett chess piece set by Colin M.L. Burnett
     (GPL-2.0-or-later / CC-BY-SA-3.0).

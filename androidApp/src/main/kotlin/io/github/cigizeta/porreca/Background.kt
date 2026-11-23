@@ -96,7 +96,7 @@ class AndroidNotifier(private val context: Context) : Notifier {
         val (title, lines) = notificationText(changes)
         val style = Notification.InboxStyle().also { s -> lines.forEach { s.addLine(it) } }
         val notification = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(lines.first())
             .setStyle(style)
