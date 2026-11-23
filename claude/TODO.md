@@ -33,6 +33,14 @@ Loose, running list of outstanding action items -- not full designs (those live 
 
 ## Resume here (2026-11-23)
 
+**The rename to alfiere** (rename-v1.md, in `done/`): repository renamed on GitHub, old Windows
+identities uninstalled, folders moved, code, identities, README and CLAUDE.md swept. The older
+`active/` plans keep "porreca" as history, by the developer's choice. Also fixed: the packaged exe
+lost the data folder's backslashes in its `.cfg` (`C:devalfieredata`); `devDataDir` now uses
+forward slashes. The archived logo is deleted, with its references updated. If not yet seen:
+`alfiere.exe` started from the repository creates no `devalfieredata/`, and any stray
+`devalfieredata` or `devporrecadata` the background task left in its start folder is deleted.
+
 ccrl-live-v1.md approved and built on Windows the same day: toast spike (FFM), core (matching,
 detection, HTTP, SQLDelight, checker), Events as a state, one notification per check opening
 alfiere, `alfiere:` scheme, single window, background task always on, 5-minute checks while
