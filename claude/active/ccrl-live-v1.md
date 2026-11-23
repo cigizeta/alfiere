@@ -91,7 +91,10 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
   `createDistributable` build the toast reads "porreca" and its click opens the link after porreca
   has exited. The developer asked for an "Open" button too (a protocol-activated `<action>`). A
   plain toast leaves the screen after 5 seconds (it waits in the notification list), so toasts use
-  `scenario="reminder"` and stay on screen until acted on, like Lichess's.
+  `scenario="reminder"` and stay on screen until acted on, like Lichess's. Clicks (the developer,
+  2026-11-23): the "Open" button opens the board; a click on the toast's body only dismisses it
+  (the toast has no `launch`), verified. Android does the same: tapping the body dismisses, an
+  "Open" action opens the link.
 - The database: `data/` from `run`, `%LOCALAPPDATA%\porreca` otherwise; the window and the task
   share it (SQLite handles two processes; each check is short).
 
@@ -99,7 +102,8 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
 
 - A periodic WorkManager job, hourly, network required; one check per run.
 - Opening the app runs a check.
-- Notification channel "Events"; tapping opens the link (`PendingIntent` with `ACTION_VIEW`).
+- Notification channel "Events"; an "Open" action opens the link (`PendingIntent` with
+  `ACTION_VIEW`); tapping the body only dismisses it, as on Windows.
 - First launch asks `POST_NOTIFICATIONS` with one sentence of explanation. Settings explains and
   links to battery optimization and "pause app activity if unused".
 - `INTERNET` permission. Untested until the Android pass.

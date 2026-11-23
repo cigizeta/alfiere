@@ -138,7 +138,8 @@ Two screens, the same on both platforms:
   task on or off), notifications, and the Android help (battery optimization, "pause app activity
   if unused").
 
-Every link opens the system browser; tapping a notification opens its link.
+Every link opens the system browser. A notification stays until acted on; its "Open" button opens
+the link, and a click on its body only dismisses it (the developer, 2026-11-23).
 
 ## Repository Structure
 

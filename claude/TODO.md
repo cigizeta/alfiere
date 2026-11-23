@@ -38,13 +38,6 @@ spike. Read native-rewrite.md
 (goals, platforms, decisions) and ccrl-live-v1.md before anything else. Work happens on branch
 `barnaba`.
 
-## Open questions
-
-- **Toast click vs. button** (2026-11-23): the toast and its "Open" button both open the board
-  now. The alternatives: the toast opens porreca's Events screen and the button the board, or no
-  button. The developer waits for a Lichess notification to see how they handle it, then decides;
-  Android follows the same choice.
-
 ## Next
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,

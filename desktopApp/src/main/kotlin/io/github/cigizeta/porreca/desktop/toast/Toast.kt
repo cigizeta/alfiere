@@ -29,15 +29,16 @@ private val roGetActivationFactory = combase.function("RoGetActivationFactory", 
 private val roActivateInstance = combase.function("RoActivateInstance", INT, PTR, PTR)
 
 /**
- * Shows one toast under porreca's identity. A click on the toast or its "Open" button opens [link]
- * in the default browser by protocol activation: Windows handles it on its own, so it works after
- * porreca has exited.
+ * Shows one toast under porreca's identity. Its "Open" button opens [link] in the default browser
+ * by protocol activation: Windows handles it on its own, so it works after porreca has exited.
  */
 fun showToast(title: String, body: String, link: String) {
     // scenario="reminder" keeps the toast on screen until the user acts on it, so an alert that
     // arrives while they are away is still there when they return. Windows honours it only for
     // toasts with at least one button.
-    val xml = """<toast scenario="reminder" activationType="protocol" launch="${escape(link)}">""" +
+    // The toast itself carries no launch target: clicking its body only dismisses it, and the
+    // "Open" button opens the link (the developer's choice, 2026-11-23).
+    val xml = """<toast scenario="reminder">""" +
         """<visual><binding template="ToastGeneric">""" +
         """<text>${escape(title)}</text><text>${escape(body)}</text>""" +
         """</binding></visual>""" +
