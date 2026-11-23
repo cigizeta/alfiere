@@ -20,7 +20,9 @@ dependencies {
 // During development every build keeps its data in the repository's gitignored data/ folder:
 // `run` and the packaged alfiere.exe (and so its background task) share one database. Without
 // this property the app would use %LOCALAPPDATA%\io.github.cigizeta.alfiere, for releases only.
-val devDataDir: String = rootProject.layout.projectDirectory.dir("data").asFile.absolutePath
+// Forward slashes: jpackage writes this into alfiere.exe's .cfg, whose launcher treats
+// backslashes as escapes (C:\dev\x\data became the relative C:devxdata). Java accepts either.
+val devDataDir: String = rootProject.layout.projectDirectory.dir("data").asFile.absolutePath.replace('\\', '/')
 
 // The raster icons, rendered from logo/'s small SVGs at build time, never committed:
 // alfiere.ico (the exe, and the toast through the app's resources) and the window's PNGs.
