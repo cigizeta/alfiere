@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark-large.svg">
-  <img src="logo/logo-light-large.svg" alt="porreca's logo: two engines as two microchips, a white bishop against a black knight" width="240">
+  <img src="logo/logo-light-large.svg" alt="porreca's logo: the head of a white chess bishop, its mitre cut by a diagonal slit" width="240">
 </picture>
 
 <br>
@@ -93,8 +93,8 @@ analyzing correspondence and over-the-board play, and bringing live games to spe
 
 ## Acknowledgments
 
-The chess pieces in porreca's logo are derived from the Cburnett set by Colin M.L. Burnett, under
-the GPL 2.0 or later and CC BY-SA 3.0.
+porreca's logo was drawn for it. The earlier logo, kept in `logo/archive/`, has chess pieces
+derived from the Cburnett set by Colin M.L. Burnett, under the GPL 2.0 or later and CC BY-SA 3.0.
 
 ## License
 

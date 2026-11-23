@@ -49,10 +49,8 @@ porreca, silence while open), left to happen on its own with the next real event
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
   test.
 - **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); next TCEC, CCC, Lichess.
-- **Events header with several sources** (the developer, 2026-11-23): today one line, "ccrl.live
-  as of <timestamp>", beside "Check now". With more sources, stacked lines would push the list
-  down. Ideas to weigh then: one line with the check's time and only the failing sources named;
-  or the source per row (the buttons already name it) and a single timestamp.
+- **Events header with several sources** (the developer, 2026-11-23): one line, "Last
+  checked at <timestamp>", naming only the unreachable sources; each row's button names its source. Done.
 - **Phase 3:** the Android pass on the phone.
 - **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
   CCRL Public; per-topic feeds) with participants and schedules in Graham Banks' event threads;
@@ -60,6 +58,12 @@ porreca, silence while open), left to happen on its own with the next real event
 - **App icons** (icons-v1.md): Windows done and verified (window, exe, toast; `.ico` rendered by
   the build); Android written (adaptive, monochrome, notification), to check in the Android pass,
   especially whether the 24 dp notification icon is readable.
+- **New logo** (logo-v2.md, the developer, 2026-11-23): the bishop head with the open slit, in
+  all four files and the Android icons. Done.
+- **A new name** (the developer, 2026-11-23): inspired by Marco Girolamo Vida, Bishop of Alba,
+  author of *Scacchia Ludus*. To design: the name itself, then everything it touches (repository,
+  package `io.github.cigizeta.porreca` and every reverse-domain identity: task, scheme, registry,
+  AppUserModelID, data folder; the `User-Agent`; the README's name story; the 7(e) term).
 - **Contract-test workflow:** scheduled in Actions once the repository is public; until then
   `./gradlew :core:contractTest` by hand.
 - **Android pass:** one dedicated test pass on the phone, before going public.

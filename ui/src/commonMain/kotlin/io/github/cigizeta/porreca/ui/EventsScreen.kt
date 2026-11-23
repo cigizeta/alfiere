@@ -53,16 +53,16 @@ fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: (
                     watched.isEmpty() -> Text("The watch list is empty: add engines in Settings.", style = MaterialTheme.typography.titleMedium)
                     rows.isEmpty() -> Text("No watched engine is in a running event.", style = MaterialTheme.typography.titleMedium)
                 }
-                for (s in sources) {
-                    val asOf = boards.filter { it.source == s.source }.maxOfOrNull { it.seenAt }
+                // One line however many sources: the last check's time, and only the failing
+                // sources named (each row's button already names its source).
+                val last = sources.maxOfOrNull { it.checkedAt }
+                if (last != null) {
+                    val failing = sources.filter { it.state != SourceState.OK }
                     Text(
-                        when {
-                            s.state == SourceState.OK -> "${s.source} as of ${platform.timestamp(s.checkedAt)}"
-                            asOf != null -> "${s.source} unreachable at ${platform.timestamp(s.checkedAt)}; shown as of ${platform.timestamp(asOf)}"
-                            else -> "${s.source} unreachable at ${platform.timestamp(s.checkedAt)}"
-                        },
+                        "Last checked at ${platform.timestamp(last)}" +
+                            if (failing.isEmpty()) "" else "; unreachable: " + failing.joinToString { it.source },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (s.state == SourceState.OK) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        color = if (failing.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                     )
                 }
             }

@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  porreca's notification icon: ic_launcher_monochrome.xml's one-colour drawing (chip outlines,
-  solid pieces) at 24 dp, which Android tints. The chips span 208 of the logo's units; scaled by
-  0.1058 around the centre (128, 128) they fill 22 of the 24 dp.
+  porreca's notification icon: ic_launcher_monochrome.xml's one-colour bishop head at 24 dp, which
+  Android tints. The head spans 24.8 units of the logo's 45-unit drawing box, outline included;
+  scaled by 0.887 around its centre (22.5, 15.8) it fills 22 of the 24 dp.
 
-  Chess piece vectors derived from the Cburnett chess piece set by Colin M.L. Burnett
-  (GPL-2.0-or-later / CC-BY-SA-3.0).
   Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section
   7(e): not to be used for a modified version of porreca. See the README's License section.
 -->
@@ -16,72 +14,16 @@
     android:viewportHeight="24">
 
     <group
-        android:scaleX="0.1058"
-        android:scaleY="0.1058"
-        android:translateX="-1.54"
-        android:translateY="-1.54">
-
-        <group
-            android:translateX="34"
-            android:translateY="90">
-            <path
-                android:fillColor="#FFFFFFFF"
-                android:pathData="M20,-10 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M50,-10 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M20,76 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M50,76 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M-8,18 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M-8,48 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M78,18 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M78,48 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z" />
-            <path
-                android:strokeColor="#FFFFFFFF"
-                android:strokeWidth="6"
-                android:pathData="M12,0 h52 a12,12 0 0 1 12,12 v52 a12,12 0 0 1 -12,12 h-52 a12,12 0 0 1 -12,-12 v-52 a12,12 0 0 1 12,-12 z" />
-            <group
-                android:scaleX="1.2889"
-                android:scaleY="1.2889"
-                android:translateX="9"
-                android:translateY="9">
-                <path
-                    android:fillColor="#FFFFFFFF"
-                    android:fillType="evenOdd"
-                    android:pathData="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.646,38.99 6.677,38.97 6,38 C 7.354,36.06 9,36 9,36 z
-                        M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z
-                        M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z" />
-            </group>
-        </group>
-
-        <group
-            android:translateX="146"
-            android:translateY="90">
-            <path
-                android:fillColor="#FFFFFFFF"
-                android:pathData="M20,-10 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M50,-10 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M20,76 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M50,76 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M-8,18 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M-8,48 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M78,18 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z
-                    M78,48 h6 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z" />
-            <path
-                android:strokeColor="#FFFFFFFF"
-                android:strokeWidth="6"
-                android:pathData="M12,0 h52 a12,12 0 0 1 12,12 v52 a12,12 0 0 1 -12,12 h-52 a12,12 0 0 1 -12,-12 v-52 a12,12 0 0 1 12,-12 z" />
-            <group
-                android:scaleX="1.2889"
-                android:scaleY="1.2889"
-                android:translateX="9"
-                android:translateY="9">
-                <path
-                    android:fillColor="#FFFFFFFF"
-                    android:strokeColor="#FFFFFFFF"
-                    android:strokeWidth="2.2"
-                    android:strokeLineJoin="round"
-                    android:pathData="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18 z
-                        M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10 z" />
-            </group>
-        </group>
+        android:scaleX="0.887"
+        android:scaleY="0.887"
+        android:translateX="-7.96"
+        android:translateY="-2.01">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.2"
+            android:strokeLineJoin="round"
+            android:pathData="M 19.5 7 A 3 3 0 1 1 25.5 7 A 3 3 0 1 1 19.5 7 Z
+                M 22.5 10 C 24.375 11 25.906 12.25 27.086 13.64 L 22.5 20 L 29.563 18.125 C 30.5 21.25 30 24.5 28 27 L 17 27 C 13 22 15 14 22.5 10 Z" />
     </group>
 </vector>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon's background layer: the light badge's colour (logo-light-small.svg, .badge). -->
+<!-- The launcher icon's background layer: a light slate, behind the white bishop head and its dark outline. -->
 <resources>
     <color name="ic_launcher_background">#f1f5f9</color>
 </resources>

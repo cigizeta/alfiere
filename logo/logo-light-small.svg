@@ -2,61 +2,21 @@
   <title>porreca</title>
   <!-- Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section 7(e):
        not to be used for a modified version of porreca. See the README's License section. -->
-  <!-- porreca's logo, small, light (favicons and anything under about 100 px): logo-light-large.svg
-       with two thicker pins per side, thicker chip borders and piece outlines, no pin-1 dots and no knight's nostril. logo-dark-small.svg is
-       the same drawing in the dark colouring. Every mark a path, no fonts. The Windows icons are
-       rendered from this file at build time; the Android icons (androidApp/src/main/res,
-       ic_launcher_* and ic_notification) are hand translations: update them when this changes. -->
-  <metadata>
-    Chess piece vectors derived from the Cburnett chess piece set by Colin M.L. Burnett
-    (GPL-2.0-or-later / CC-BY-SA-3.0).
-  </metadata>
+  <!-- porreca's logo, small, light (icons and anything under about 100 px): the head of a bishop,
+       its ball and its mitre with an open diagonal slit, filling the square's height. Drawn by
+       hand for porreca, tied to no piece set or font. logo-dark-small.svg is the same drawing in
+       the dark colouring; logo-light-large.svg has a finer outline. Every mark a path, no fonts.
+       The Windows icons are rendered from this file at build time; the Android icons
+       (androidApp/src/main/res, ic_launcher_* and ic_notification) are hand translations: update
+       them when this changes. -->
   <style>
-    .badge { fill: #f1f5f9; }
-    .pin { fill: #64748b; }
-    .chip-w { fill: #334155; stroke: #10b981; } .dot-w { fill: #10b981; }
-    .chip-b { fill: #ffffff; stroke: #0f172a; } .dot-b { fill: #0f172a; }
-    .piece-light { fill: #f8fafc; } .piece-dark { fill: #0f172a; }
-    .outline { stroke: #0f172a; }
+    .piece { fill: #f8fafc; stroke: #0f172a; }
   </style>
-  <defs>
-    <!-- Two thick pins on each side of a 76x76 package. -->
-    <g id="pins" class="pin">
-      <rect x="18" y="-10" width="10" height="10" rx="2"/>
-      <rect x="48" y="-10" width="10" height="10" rx="2"/>
-      <rect x="18" y="76" width="10" height="10" rx="2"/>
-      <rect x="48" y="76" width="10" height="10" rx="2"/>
-      <rect x="-10" y="18" width="10" height="10" rx="2"/>
-      <rect x="-10" y="48" width="10" height="10" rx="2"/>
-      <rect x="76" y="18" width="10" height="10" rx="2"/>
-      <rect x="76" y="48" width="10" height="10" rx="2"/>
-    </g>
-  </defs>
-  <rect class="badge" x="16" y="16" width="224" height="224" rx="44"/>
-
-  <!-- White's chip: the Cburnett white bishop, scaled from its 45x45 square. -->
-  <g transform="translate(34 90)">
-    <use href="#pins"/>
-    <rect class="chip-w" x="0" y="0" width="76" height="76" rx="12" stroke-width="5"/>
-    <g class="outline" transform="translate(9 9) scale(1.2889)" fill="none" fill-rule="evenodd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <g class="piece-light" stroke-linecap="butt">
-        <path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.646,38.99 6.677,38.97 6,38 C 7.354,36.06 9,36 9,36 z"/>
-        <path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/>
-        <path d="M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z"/>
-      </g>
-      <path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" stroke-linejoin="miter"/>
-    </g>
-  </g>
-
-  <!-- Black's chip: the Cburnett black knight, scaled from its 45x45 square. -->
-  <g transform="translate(146 90)">
-    <use href="#pins"/>
-    <rect class="chip-b" x="0" y="0" width="76" height="76" rx="12" stroke-width="4"/>
-    <g class="outline" transform="translate(9 9) scale(1.2889)" fill="none" fill-rule="evenodd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path class="piece-dark" d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"/>
-      <path class="piece-dark" d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"/>
-      <path class="piece-light" d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" stroke="#f8fafc" stroke-width="1.5"/>
-      <path class="piece-light" d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.880,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z" stroke="none"/>
-    </g>
+  <!-- The drawing lives on a 45-unit box, scaled to fill the viewBox. -->
+  <g class="piece" transform="translate(-76.75 -12.9) scale(9.1)" stroke-width="1.2" stroke-linejoin="round">
+    <circle cx="22.5" cy="7" r="3"/>
+    <!-- The slit is part of the outline: the mitre's right-hand curve is split at t = 0.25 and
+         t = 0.5, and the outline runs in to the slit's tip and back out, so every corner joins. -->
+    <path d="M 22.5 10 C 24.375 11 25.906 12.25 27.086 13.64 L 22.5 20 L 29.563 18.125 C 30.5 21.25 30 24.5 28 27 L 17 27 C 13 22 15 14 22.5 10 Z"/>
   </g>
 </svg>

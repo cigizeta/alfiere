@@ -189,23 +189,22 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 * **Files:** four plain SVGs, `logo/logo-{theme}-{size}.svg` (`light` or `dark`, `large` or
   `small`). Light and dark share the drawing exactly; only the `<style>` block differs. No `@media`
   inside any file: switching happens outside (the README's `<picture>`, the apps' theme). Light is
-  the default wherever the theme is unknown. Large is for 200 px and up; small (two thick pins per
-  side, thicker outlines, fewer details) for app icons and anything under about 100 px.
+  the default wherever the theme is unknown. Large is for 200 px and up; small (the same drawing with
+  a heavier outline) for app icons and anything under about 100 px.
 * **Format:** pure, deterministic vector SVG, `viewBox="16 16 224 224"`. Never use raster images or
   system-dependent `<text>` glyphs for pieces. App icons (Android adaptive icon, Windows `.ico`)
   are derived from the small SVGs.
-* **Concept:** two opposing engines playing a match, with no board and no broadcast arcs:
-  * **Left microchip** (`76x76` IC package with pins): dark slate body (`#334155`, lightened from `#1e293b` on 2026-11-23 for icon sizes), emerald border
-    (`#10b981`), containing the **Cburnett White Bishop** (`#f8fafc`).
-  * **Right microchip** (`76x76` IC package with pins): light slate body (`#f8fafc`), containing
-    the **Cburnett Black Knight** (`#0f172a`).
-  * **Layout:** both chips sit side by side on a rounded badge (`rx="44"`: `#0f172a` dark, `#f1f5f9`
-    light) with an `18px` center gap between the inner pins (`x=119` and `x=137`). The chips keep
-    their colours in both themes; only the badge, pins and the light chip's border change.
-* **Attribution:** the piece paths come from the **Cburnett** set by Colin M.L. Burnett
-  (`GPL-2.0-or-later` / `CC-BY-SA-3.0`, compatible with `AGPL-3.0-or-later`). Keep the `<metadata>`
-  attribution block in every logo file and credit the set in `README.md`. Do not replace these
-  vectors with proprietary or non-free artwork.
+* **Concept** (the developer, 2026-11-23): **the head of a bishop**, its ball and its mitre with
+  an open diagonal slit, white (`#f8fafc`) with one outline (`#0f172a` light, `#94a3b8` dark), on
+  a transparent background, filling the square's height. Small and large differ only in the
+  outline's weight. Drawn by hand for porreca on a 45-unit box, tied to no piece set or font. A
+  nod to Marco Girolamo Vida, Bishop of Alba, whose *Scacchia Ludus* (1527) sang of chess.
+* **Why a head, and nothing else:** the logo must read at 16 px (title bar, taskbar). A whole
+  piece, a scene (radar, target, antenna) or any detail inside a shape blurs into something else
+  at that size; the earlier two-chip logo (archived in `logo/archive/`) did. One bold shape,
+  cropped to its distinctive part, as a horse-head icon is only the head.
+* **Never** proprietary or non-free artwork; any third-party drawing needs a licence compatible
+  with `AGPL-3.0-or-later` and its credit in the README.
 
 ## Licensing & Dependency Hygiene
 
@@ -214,8 +213,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.
 * No Google Play Services, no proprietary libraries.
-* Preserve the Cburnett attribution in the `logo/` files. Never rely on external image or font
-  CDNs.
+* Never rely on external image or font CDNs.
 
 ## Engineering Conventions
 
