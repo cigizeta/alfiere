@@ -7,7 +7,7 @@
 
 <br>
 
-# alfiere
+# Alfiere
 
 <a href="LICENSE"><img src="https://img.shields.io/github/license/cigizeta/alfiere?color=009E73&style=for-the-badge" alt="License"></a>
 
@@ -15,10 +15,9 @@
 
 </div>
 
-alfiere is a radar for computer chess engines: it makes sure you never miss an event the engines
-you follow are playing in, and sends you to the broadcaster's own viewer to follow it. It is a
-native app for Windows and Android, written in Kotlin by Calogero Zarba, first to follow the
-author's engine [Fattorini](https://github.com/cigizeta/fattorini).
+**Alfiere** is a radar for computer chess engines: it tells you when the engines you follow
+are playing in an event, and sends you to the broadcaster's own viewer to follow it. It is a
+native app for Windows and Android, written in Kotlin with Compose Multiplatform.
 
 **Status:** early development. `ccrl.live` works on Windows; the Android app is built but not yet
 tested on a phone.
