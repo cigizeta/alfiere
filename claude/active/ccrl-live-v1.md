@@ -1,9 +1,9 @@
 # ccrl.live -- v1
 
-Status: plan, drafted 2026-11-22, rewritten the same day around events; **waiting for the
-developer's review**, nothing applied. Phase 1 of native-rewrite.md. Once approved, the first step
-is the Windows toast spike (see *Platforms*), then library versions checked on their official
-sources, as in skeleton-v1.md.
+Status: plan, drafted 2026-11-22, rewritten the same day around events; **approved by the
+developer 2026-11-23**, in progress. Phase 1 of native-rewrite.md. The first step is the Windows
+toast spike (see *Platforms*), then library versions checked on their official sources, as in
+skeleton-v1.md.
 
 ## Goal
 
@@ -84,8 +84,14 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
   opens the event's link by protocol activation. Settings offers to remove the registration.
 - **Spike first**, before the rest of this phase's Windows code: from a `createDistributable`
   build, one toast with header "porreca" whose click opens a link after porreca has exited.
-  Options to try in order: JNA calling WinRT directly; a maintained JVM library if a compatible
-  one exists; a tiny native helper. The spike's result decides, and is recorded here.
+  Options to try in order: Java's own FFM API (`java.lang.foreign`, final since Java 22, no
+  dependency) calling WinRT directly (the developer, 2026-11-23); JNA; a tiny native helper. The
+  spike's result decides, and is recorded here. Spike code: `desktopApp/.../desktop/toast/`,
+  started by a temporary `--toast-spike <url>` flag. Result (2026-11-23): **FFM works.** From a
+  `createDistributable` build the toast reads "porreca" and its click opens the link after porreca
+  has exited. The developer asked for an "Open" button too (a protocol-activated `<action>`). A
+  plain toast leaves the screen after 5 seconds (it waits in the notification list), so toasts use
+  `scenario="reminder"` and stay on screen until acted on, like Lichess's.
 - The database: `data/` from `run`, `%LOCALAPPDATA%\porreca` otherwise; the window and the task
   share it (SQLite handles two processes; each check is short).
 

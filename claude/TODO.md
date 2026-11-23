@@ -31,12 +31,19 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (paused 2026-11-22)
+## Resume here (2026-11-23)
 
-The developer paused after the goal was narrowed to events. Next: the developer reviews
-ccrl-live-v1.md; once approved, its first step is the Windows toast spike. Read native-rewrite.md
+ccrl-live-v1.md approved by the developer 2026-11-23. Next: its first step, the Windows toast
+spike. Read native-rewrite.md
 (goals, platforms, decisions) and ccrl-live-v1.md before anything else. Work happens on branch
 `barnaba`.
+
+## Open questions
+
+- **Toast click vs. button** (2026-11-23): the toast and its "Open" button both open the board
+  now. The alternatives: the toast opens porreca's Events screen and the button the board, or no
+  button. The developer waits for a Lichess notification to see how they handle it, then decides;
+  Android follows the same choice.
 
 ## Next
 
