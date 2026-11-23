@@ -21,8 +21,9 @@ Named after Italian International Master, author, and long-time *Scacco!* editor
 * **Name:** `porreca`, all lowercase, for the repository, the apps, the package names and the
   notifications. Use it in `User-Agent` headers.
 * **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
-  then public, announced on the CCRL forum and TalkChess, for people who clone and build it; app
-  stores (Google Play, Microsoft Store) only if the community welcomes it. Early testers are CCRL
+  then public, announced on the CCRL forum and TalkChess, for people who clone and build it. Never
+  app stores (the developer, 2026-11-23): porreca relies on shaky interfaces of other software, and
+  store review would delay the fixes their breakages need. Early testers are CCRL
   testers and engine developers, never friends and family.
 
 ### Core Goals
@@ -198,7 +199,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
   `LICENSE` and the README's License section license it as a whole.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.
-* Nothing that would block an app store later: no Google Play Services, no proprietary libraries.
+* No Google Play Services, no proprietary libraries.
 * Preserve the Cburnett attribution in the `logo/` files. Never rely on external image or font
   CDNs.
 

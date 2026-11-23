@@ -66,21 +66,19 @@ Decided by the developer, 2026-11-22:
 
 - **Targets: Android and Windows only.** No macOS: it cannot be tested without Mac hardware, and
   untested builds would carry bugs nobody finds. No Linux for now. No iOS.
-- **Roadmap in three stages:**
+- **Roadmap in two stages:**
   1. **For the developer.** porreca is built for the developer's own use until the developer is
      satisfied with it.
   2. **Public.** The repository goes public and is announced on the CCRL forum and TalkChess (and
      any other engine community that fits). Enthusiasts clone and build it; GitHub Releases
      (phase 4) may follow.
-  3. **Stores, maybe.** Google Play and the Microsoft Store only if the community welcomes the
-     project. Not planned now: store review delays fixes for broadcaster breakages, and Play
-     requires 12 testers for 14 days before a first release.
-- Until stage 3, no store work of any kind; nothing in the code should make it harder later
-  (no Google Play Services, no proprietary libraries).
+- **Never app stores** (the developer, 2026-11-23): porreca relies on shaky interfaces of other
+  software, and store review would delay the fixes their breakages need. No Google Play Services,
+  no proprietary libraries all the same.
 
 - **Testers are CCRL testers and engine developers, never friends and family** (the developer,
-  2026-11-22). This holds for any early-access group, and for Google Play's 12-tester closed test
-  should the store ever be reconsidered: testers must be people who actually follow engine games.
+  2026-11-22). This holds for any early-access group: testers must be people who actually follow
+  engine games.
 - **Android sideloading policy.** Google announced (August 2025) that apps on certified Android
   devices must come from identity-verified developers, even outside Play, rolling out from
   September 2026 in a few countries and worldwide from 2027, with a limited free hobbyist account

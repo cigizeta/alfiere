@@ -60,5 +60,5 @@ ccrl-live-v1.md; once approved, its first step is the Windows toast spike. Read 
   Acknowledgments credit Cburnett.
 - **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
   engine developers.
-- **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md); app stores only if the
-  community welcomes porreca.
+- **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). Never app stores (the
+  developer, 2026-11-23): porreca relies on shaky interfaces of other software.
