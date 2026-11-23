@@ -1,0 +1,2 @@
+-- Version 2 to 3: alerts remember whether the user has opened their event.
+ALTER TABLE alerts ADD COLUMN seen INTEGER NOT NULL DEFAULT 0;

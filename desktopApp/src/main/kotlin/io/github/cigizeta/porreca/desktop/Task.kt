@@ -1,0 +1,37 @@
+package io.github.cigizeta.porreca.desktop
+
+import java.util.concurrent.TimeUnit
+
+/**
+ * The background checks: a per-user Task Scheduler task running `porreca.exe --check` hourly,
+ * always on. schtasks.exe is started directly, never through a shell, and needs no admin rights
+ * for a task of the current user.
+ */
+object ScheduledTask {
+    private const val TASK = "porreca"
+
+    /** Creates the task, or replaces it so it points at [exe] even if the folder moved. */
+    fun ensure(exe: String): String? =
+        schtasks("/Create", "/F", "/SC", "HOURLY", "/TN", TASK, "/TR", "\"$exe\" --check")
+
+    /** Deletes the task; no error if it does not exist. */
+    fun delete(): String? =
+        if (schtasks("/Query", "/TN", TASK) != null) null else schtasks("/Delete", "/F", "/TN", TASK)
+
+    /** Returns an error message, or null on success. */
+    private fun schtasks(vararg args: String): String? =
+        try {
+            val process = ProcessBuilder(listOf("schtasks.exe") + args).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().readText()
+            when {
+                !process.waitFor(30, TimeUnit.SECONDS) -> {
+                    process.destroy()
+                    "schtasks timed out"
+                }
+                process.exitValue() != 0 -> "schtasks failed (${process.exitValue()}): ${output.trim()}"
+                else -> null
+            }
+        } catch (e: Exception) {
+            e.message ?: "cannot start schtasks.exe"
+        }
+}

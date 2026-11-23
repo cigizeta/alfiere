@@ -5,16 +5,21 @@ import java.lang.foreign.MemorySegment
 
 /**
  * porreca's AppUserModelID. Registered per user under HKCU, so no installer and no admin rights
- * are needed; Windows reads the toast header ("porreca") and icon from this key.
+ * are needed; Windows reads the toast header ("porreca") from this key.
  */
 const val APP_ID = "io.github.cigizeta.porreca"
 
-private const val KEY_PATH = "Software\\Classes\\AppUserModelId\\$APP_ID"
+/** The URL scheme a toast click launches, so Windows starts porreca.exe even when it is closed. */
+const val SCHEME = "porreca"
+
+private const val IDENTITY_KEY = "Software\\Classes\\AppUserModelId\\$APP_ID"
+private const val SCHEME_KEY = "Software\\Classes\\$SCHEME"
 
 // HKEY_CURRENT_USER is the predefined handle 0x80000001, sign-extended to 64 bits.
 private val HKEY_CURRENT_USER: MemorySegment = MemorySegment.ofAddress(0xFFFFFFFF80000001UL.toLong())
 private const val KEY_WRITE = 0x20006
 private const val REG_SZ = 1
+private const val ERROR_FILE_NOT_FOUND = 2
 
 private val advapi32 = library("advapi32")
 private val regCreateKeyEx = advapi32.function(
@@ -22,29 +27,52 @@ private val regCreateKeyEx = advapi32.function(
 )
 private val regSetValueEx = advapi32.function("RegSetValueExW", INT, PTR, PTR, INT, INT, PTR, INT)
 private val regCloseKey = advapi32.function("RegCloseKey", INT, PTR)
+private val regDeleteTree = advapi32.function("RegDeleteTreeW", INT, PTR, PTR)
 
 /** Writes porreca's AppUserModelID key; harmless to repeat. */
 fun registerIdentity() {
+    writeKey(IDENTITY_KEY, mapOf("DisplayName" to "porreca"))
+}
+
+/**
+ * Registers the `porreca:` URL scheme for the current user, opening [exe] with the URL as its
+ * argument; harmless to repeat, and it follows the exe if the folder moves.
+ */
+fun registerScheme(exe: String) {
+    writeKey(SCHEME_KEY, mapOf(null to "URL:porreca", "URL Protocol" to ""))
+    writeKey("$SCHEME_KEY\\shell\\open\\command", mapOf(null to "\"$exe\" \"%1\""))
+}
+
+/** Removes everything porreca wrote to the registry. */
+fun unregisterAll() {
+    Arena.ofConfined().use { arena ->
+        for (key in listOf(IDENTITY_KEY, SCHEME_KEY)) {
+            val status = regDeleteTree.invokeWithArguments(HKEY_CURRENT_USER, arena.wide(key)) as Int
+            if (status != ERROR_FILE_NOT_FOUND) check("RegDeleteTreeW", status, hresult = false)
+        }
+    }
+}
+
+/** Creates [path] under HKCU and sets string [values]; a null name is the key's default value. */
+private fun writeKey(path: String, values: Map<String?, String>) {
     Arena.ofConfined().use { arena ->
         val key = arena.allocate(PTR)
         val status = regCreateKeyEx.invokeWithArguments(
-            HKEY_CURRENT_USER, arena.wide(KEY_PATH), 0, MemorySegment.NULL, 0, KEY_WRITE,
+            HKEY_CURRENT_USER, arena.wide(path), 0, MemorySegment.NULL, 0, KEY_WRITE,
             MemorySegment.NULL, key, MemorySegment.NULL,
         ) as Int
         check("RegCreateKeyExW", status, hresult = false)
         val handle = key.pointer()
         try {
-            setString(arena, handle, "DisplayName", "porreca")
+            for ((name, value) in values) {
+                val data = arena.wide(value)
+                val result = regSetValueEx.invokeWithArguments(
+                    handle, name?.let { arena.wide(it) } ?: MemorySegment.NULL, 0, REG_SZ, data, data.byteSize().toInt(),
+                ) as Int
+                check("RegSetValueExW(${name ?: "default"})", result, hresult = false)
+            }
         } finally {
             regCloseKey.invokeWithArguments(handle)
         }
     }
-}
-
-private fun setString(arena: Arena, key: MemorySegment, name: String, value: String) {
-    val data = arena.wide(value)
-    val status = regSetValueEx.invokeWithArguments(
-        key, arena.wide(name), 0, REG_SZ, data, data.byteSize().toInt(),
-    ) as Int
-    check("RegSetValueExW($name)", status, hresult = false)
 }

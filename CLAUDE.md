@@ -98,9 +98,11 @@ broadcasters' games inside porreca would compete with them.
   `.exe` on Windows.
 * Line endings are governed by `.gitattributes`: shell scripts and `gradlew` always LF, `*.bat`,
   `*.cmd`, `*.ps1` always CRLF, every other text file stored LF and checked out with native endings.
-* Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`:
-  `./gradlew :desktopApp:run` points the app there. Committed example configs hold placeholders
-  only.
+* Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`.
+  **During development every build uses it**, `./gradlew :desktopApp:run` and the packaged
+  porreca.exe alike (and so the background task): one database, never `%LOCALAPPDATA%` (the
+  developer, 2026-11-23). `%LOCALAPPDATA%\porreca` is for releases only. Committed example configs
+  hold placeholders only.
 
 ## Build and Run
 
@@ -132,14 +134,16 @@ engines are in which running event, and its viewer link.
 
 Two screens, the same on both platforms:
 
-* **Events:** the running events of the watched engines (engine, event, source, link), finished
-  ones greyed; the sources' state and the last check's time.
-* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, background checks (the Windows
-  task on or off), notifications, and the Android help (battery optimization, "pause app activity
-  if unused").
+* **Events:** a state, as of the last check: one row per (running event, watched engine), either
+  "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
+  event. Checks are automatic, plus "Check now" beside the snapshot's timestamp; no log on screen.
+* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications, and the
+  Android help (battery optimization, "pause app activity if unused"). Background checks are
+  always on, with no switch (the developer, 2026-11-23).
 
-Every link opens the system browser. A notification stays until acted on; its "Open" button opens
-the link, and a click on its body only dismisses it (the developer, 2026-11-23).
+Every link opens the system browser. One notification per check, however many new events it
+found; it stays until acted on, clicking it opens porreca's Events screen, and its "Close" button
+dismisses it (the developer, 2026-11-23). porreca is not an inbox: nothing is marked new or seen.
 
 ## Repository Structure
 

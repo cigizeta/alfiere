@@ -29,20 +29,19 @@ private val roGetActivationFactory = combase.function("RoGetActivationFactory", 
 private val roActivateInstance = combase.function("RoActivateInstance", INT, PTR, PTR)
 
 /**
- * Shows one toast under porreca's identity. Its "Open" button opens [link] in the default browser
- * by protocol activation: Windows handles it on its own, so it works after porreca has exited.
+ * Shows one toast under porreca's identity. Clicking it opens [launch] by protocol activation:
+ * Windows handles it on its own, so it works after porreca has exited; `porreca:events` starts
+ * porreca on its Events screen. A "Close" button dismisses it.
  */
-fun showToast(title: String, body: String, link: String) {
+fun showToast(title: String, lines: List<String>, launch: String) {
     // scenario="reminder" keeps the toast on screen until the user acts on it, so an alert that
     // arrives while they are away is still there when they return. Windows honours it only for
-    // toasts with at least one button.
-    // The toast itself carries no launch target: clicking its body only dismisses it, and the
-    // "Open" button opens the link (the developer's choice, 2026-11-23).
-    val xml = """<toast scenario="reminder">""" +
+    // toasts with at least one button. The lines go in one text element, one per line.
+    val xml = """<toast scenario="reminder" activationType="protocol" launch="${escape(launch)}">""" +
         """<visual><binding template="ToastGeneric">""" +
-        """<text>${escape(title)}</text><text>${escape(body)}</text>""" +
+        """<text>${escape(title)}</text><text>${escape(lines.joinToString("\n"))}</text>""" +
         """</binding></visual>""" +
-        """<actions><action content="Open" activationType="protocol" arguments="${escape(link)}"/></actions>""" +
+        """<actions><action content="Close" activationType="system" arguments="dismiss"/></actions>""" +
         """</toast>"""
 
     val init = roInitialize.invokeWithArguments(RO_INIT_MULTITHREADED) as Int

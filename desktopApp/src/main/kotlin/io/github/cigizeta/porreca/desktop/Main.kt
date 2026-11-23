@@ -1,22 +1,148 @@
 package io.github.cigizeta.porreca.desktop
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.porreca.core.Porreca
+import io.github.cigizeta.porreca.core.checker.Checker
+import io.github.cigizeta.porreca.core.checker.Notifier
+import io.github.cigizeta.porreca.core.checker.notificationText
+import io.github.cigizeta.porreca.core.http.Http
+import io.github.cigizeta.porreca.core.store.desktopStore
+import io.github.cigizeta.porreca.desktop.toast.SCHEME
 import io.github.cigizeta.porreca.desktop.toast.registerIdentity
+import io.github.cigizeta.porreca.desktop.toast.registerScheme
 import io.github.cigizeta.porreca.desktop.toast.showToast
+import io.github.cigizeta.porreca.desktop.toast.unregisterAll
 import io.github.cigizeta.porreca.ui.App
+import io.github.cigizeta.porreca.ui.HelpItem
+import io.github.cigizeta.porreca.ui.Platform
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.concurrent.thread
+
+/** Where the database lives: data/ under `run` (set by the Gradle task), else %LOCALAPPDATA%\porreca. */
+private fun dataDir(): File =
+    System.getProperty("porreca.dataDir")?.let(::File)
+        ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), Porreca.NAME)
+
+/**
+ * The packaged porreca.exe, set by its jpackage launcher; null under `./gradlew :desktopApp:run`,
+ * which has no exe for the background task or the `porreca:` scheme to point at.
+ */
+private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
+
+/**
+ * A background check's new alerts as one toast, unless the porreca window is open: then they only
+ * show up there, marked new. Clicking the toast opens porreca's Events screen through the
+ * `porreca:` scheme; under `run`, without an exe, it opens the first alert's board instead.
+ */
+private val backgroundNotifier = Notifier { alerts ->
+    if (Instance.send(dataDir(), Instance.UPDATE)) return@Notifier
+    val (title, lines) = notificationText(alerts)
+    showToast(title, lines, if (exe != null) "$SCHEME:events" else alerts.first().link)
+}
+
+/** The window's own checks: no toast, the Events screen shows what is new. */
+private val silentNotifier = Notifier { }
+
+private val logTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")
+
+private fun localTimestamp(at: Long): String = logTime.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+
 
 fun main(args: Array<String>) {
-    // Temporary: proves WinRT toasts from a plain JVM before the --check code is written.
-    if (args.size == 2 && args[0] == "--toast-spike") {
-        registerIdentity()
-        showToast("Toast spike", "Click to open ${args[1]}", args[1])
-        return
-    }
-    application {
-        Window(onCloseRequest = ::exitApplication, title = Porreca.NAME) {
-            App()
+    when (args.firstOrNull()) {
+        "--uninstall" -> {
+            // No installer and no switch, so this is how the task and registry entries go.
+            ScheduledTask.delete()?.let(System.err::println)
+            runCatching { unregisterAll() }.onFailure { System.err.println(it.message) }
+            println("porreca: background task and registry entries removed; delete the folder to finish.")
+            return
+        }
+        "--check" -> {
+            // The background task: one check, one toast for its new alerts, exit. No window.
+            register()
+            val store = desktopStore(dataDir())
+            val http = Http(store)
+            try {
+                runBlocking { Checker(store, http, backgroundNotifier, System::currentTimeMillis).check() }
+            } finally {
+                http.close()
+            }
+            // An open window rereads the database: the new log line, any new events.
+            Instance.send(dataDir(), Instance.UPDATE)
+            return
         }
     }
+    // Anything else, including the `porreca:events` a toast click passes, opens the window.
+    val instance = Instance.acquire(dataDir()) ?: return
+    register()
+    exe?.let { path -> thread(isDaemon = true) { ScheduledTask.ensure(path) } }
+
+    val store = desktopStore(dataDir())
+    val http = Http(store)
+    val raises = MutableStateFlow(0)
+    val updates = MutableStateFlow(0)
+    // The window is not minimized: the 5-minute checks run.
+    val shown = MutableStateFlow(true)
+    instance.listen { message ->
+        when (message) {
+            Instance.RAISE -> raises.update { it + 1 }
+            Instance.UPDATE -> updates.update { it + 1 }
+        }
+    }
+
+    val platform = object : Platform {
+        override val store = store
+        override suspend fun checkNow() = Checker(store, http, silentNotifier, System::currentTimeMillis).check()
+        override fun timestamp(at: Long) = localTimestamp(at)
+        // A raise comes from a toast click or a second start: check and show Events.
+        override val opened = raises
+        override val showEvents = raises
+        override val refreshes = updates
+        override val visible = shown
+        override val help = emptyList<HelpItem>()
+    }
+    application {
+        val state = rememberWindowState()
+        Window(
+            onCloseRequest = {
+                http.close()
+                instance.close()
+                exitApplication()
+            },
+            state = state,
+            title = Porreca.NAME,
+        ) {
+            // Another porreca (a toast click, or a second start) asked this one to show itself.
+            val raised by raises.collectAsState()
+            LaunchedEffect(raised) {
+                if (raised > 0) {
+                    state.isMinimized = false
+                    window.toFront()
+                    window.requestFocus()
+                }
+            }
+            LaunchedEffect(state.isMinimized) { shown.value = !state.isMinimized }
+            App(platform)
+        }
+    }
+}
+
+/**
+ * The toast header and, for the packaged exe, the `porreca:` scheme. Cheap and harmless to repeat;
+ * doing it at every start repairs a removed key and follows a moved folder.
+ */
+private fun register() {
+    runCatching { registerIdentity() }
+    exe?.let { path -> runCatching { registerScheme(path) } }
 }

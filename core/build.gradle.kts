@@ -3,6 +3,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKmpLibrary)
+    alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.sqldelight)
+}
+
+sqldelight {
+    databases {
+        create("PorrecaDatabase") {
+            packageName.set("io.github.cigizeta.porreca.core.store")
+        }
+    }
 }
 
 // The version from gradle.properties, as a Kotlin constant, so the UI and the future User-Agent
@@ -43,9 +53,45 @@ kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(generateBuildVersion)
+            dependencies {
+                implementation(libs.kotlinx.serialization.json)
+                api(libs.kotlinx.coroutines.core)
+                api(libs.ktor.client.core)
+            }
+        }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.java)
+            api(libs.sqldelight.sqlite.driver)
+        }
+        androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
+            api(libs.sqldelight.android.driver)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+// The contract test reads the real broadcaster feeds, so it runs only when asked for by name;
+// the ordinary jvmTest, and so check, skips it and never touches the network.
+val contractTests = "*ContractTest"
+val jvmTest = tasks.named<Test>("jvmTest") {
+    filter { excludeTestsMatching(contractTests) }
+    // sqlite-jdbc loads its native library; Java 25 warns unless that is allowed.
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+tasks.register<Test>("contractTest") {
+    group = "verification"
+    description = "Runs the parsers on the live broadcaster feeds."
+    testClassesDirs = jvmTest.get().testClassesDirs
+    classpath = jvmTest.get().classpath
+    javaLauncher.set(jvmTest.flatMap { it.javaLauncher })
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    filter { includeTestsMatching(contractTests) }
+    testLogging { showStandardStreams = true }
+    // The feeds change without Gradle knowing: never up to date.
+    outputs.upToDateWhen { false }
 }

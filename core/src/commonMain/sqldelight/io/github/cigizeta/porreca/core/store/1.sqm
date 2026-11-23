@@ -1,0 +1,7 @@
+-- Version 1 to 2: the check log.
+CREATE TABLE check_log (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    line TEXT NOT NULL
+);

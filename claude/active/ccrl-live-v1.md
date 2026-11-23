@@ -92,9 +92,10 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
   has exited. The developer asked for an "Open" button too (a protocol-activated `<action>`). A
   plain toast leaves the screen after 5 seconds (it waits in the notification list), so toasts use
   `scenario="reminder"` and stay on screen until acted on, like Lichess's. Clicks (the developer,
-  2026-11-23): the "Open" button opens the board; a click on the toast's body only dismisses it
-  (the toast has no `launch`), verified. Android does the same: tapping the body dismisses, an
-  "Open" action opens the link.
+  2026-11-23, after seeing a Lichess notification): clicking the toast opens the board; a "Close"
+  button (`activationType="system"`, `dismiss`) dismisses it. An earlier variant (body dismisses,
+  "Open" button opens) worked but was dropped. On Android, tapping opens the link and a swipe
+  dismisses.
 - The database: `data/` from `run`, `%LOCALAPPDATA%\porreca` otherwise; the window and the task
   share it (SQLite handles two processes; each check is short).
 
@@ -102,8 +103,8 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
 
 - A periodic WorkManager job, hourly, network required; one check per run.
 - Opening the app runs a check.
-- Notification channel "Events"; an "Open" action opens the link (`PendingIntent` with
-  `ACTION_VIEW`); tapping the body only dismisses it, as on Windows.
+- Notification channel "Events"; tapping opens the link (`PendingIntent` with `ACTION_VIEW`),
+  a swipe dismisses it.
 - First launch asks `POST_NOTIFICATIONS` with one sentence of explanation. Settings explains and
   links to battery optimization and "pause app activity if unused".
 - `INTERNET` permission. Untested until the Android pass.
@@ -112,6 +113,13 @@ surrounding spaces; exact also ignores a trailing " 64-bit". "Fattorini" in cont
 
 - **Events:** running events of the watched engines (engine, event, source, link), then finished
   ones greyed; the source's state and the last check's time.
+- **Check log** (removed from the screen by the developer later on 2026-11-23, with "Check now":
+  checks are automatic; the checker still writes the log to the database), was in the Events
+  screen below the events, next to "Check now" (after a progress bar gave too little feedback
+  and a separate tab made no sense):
+  console style, one timestamped line per source per check, background checks included (the
+  checker writes them to the database), kept 7 days, newest at the bottom. It replaces the
+  sources' state line.
 - **Settings:** watch list (add, remove, contains or exact); background checks (Windows task on or
   off); notifications; the Android battery help.
 
@@ -138,6 +146,12 @@ Ktor client (core, content negotiation, kotlinx JSON; OkHttp and Java engines),
 kotlinx.serialization, kotlinx.coroutines, SQLDelight (plugin, Android driver, sqlite driver),
 AndroidX WorkManager, and whatever the toast spike settles on (JNA: Apache-2.0 or LGPL-2.1, both
 AGPL-compatible). NOTICE created with the first of them.
+
+Checked 2026-11-23 on Maven Central and Google Maven, newest stable of each, in
+`libs.versions.toml`: Ktor 3.6.1 (Apache-2.0), kotlinx.serialization 1.13.0 (Apache-2.0, built on
+Kotlin 2.4.10, released 12 days earlier), kotlinx.coroutines 1.11.0 (Apache-2.0), SQLDelight 2.4.1
+(Apache-2.0), WorkManager 2.12.0 (Apache-2.0, minSdk 24, below porreca's 31). The serialization
+plugin follows the Kotlin version. The toast spike needs no library (FFM).
 
 ## Tests (`commonTest`)
 
@@ -166,6 +180,83 @@ porreca's own code; fails on a shape change.
    "porreca" and its click opens the board.
 6. Disable background checks: the task is gone.
 7. `./gradlew :androidApp:assembleDebug :androidApp:lintDebug` pass.
+
+## Redesign after the first Windows run (the developer, 2026-11-23)
+
+The first packaged run showed three stacked toasts for one engine in three gauntlets. Changes:
+
+- **Background checks always on, no switch.** The packaged porreca.exe creates (or repairs) its
+  hourly task at every start; under `:desktopApp:run` there is no exe, so no task. Settings only
+  says that checks run about hourly. `porreca.exe --uninstall` removes the task and the registry
+  entries, since without an installer or switch nothing else would.
+- **One notification per check.** All new alerts of a check, across sources, go in one
+  notification: one alert reads "<engine> is playing in <event>", several "N new events" with up
+  to three lines and "and N more". Dedup is unchanged: one alert per (source, event, engine).
+- **Clicking the notification opens porreca**, not the board. Windows: porreca registers a
+  per-user `porreca:` URL scheme (HKCU, no admin rights) and the toast launches `porreca:events`;
+  Close dismisses. A second porreca (from the toast, or started twice) asks the running one to
+  come to the front and exits: a lock file and a loopback socket in the data directory. Android:
+  the notification opens the app.
+- **Events screen: new versus seen.** Alerts get a `seen` flag (migration 2). Events with unseen
+  alerts come first, marked "New"; then other running events; then finished ones greyed; the
+  check log stays below. Each event has an "Open on <source>" button that opens the board in the
+  default browser and marks the event seen; "Mark all seen" clears the rest.
+
+Two more (the developer, 2026-11-23):
+
+- **A check whenever porreca is opened:** at start, when the window is raised (toast click or
+  second start), and on Android when the app returns to the foreground; not again within a
+  minute of the last one, to stay polite.
+- **No notification while porreca is open:** the window's own checks are silent; a background
+  check that finds porreca open (Windows: its instance socket answers; Android: the activity is
+  resumed) records its alerts without notifying, then tells porreca to reread, so the new events
+  appear marked "New".
+
+## Events screen as a state (the developer, 2026-11-23)
+
+The Events screen shows the **current state of each watched engine**, not a list of events.
+Past games are not shown: results and history belong to the broadcaster (non-goals), and the
+check log keeps porreca's own history.
+
+Final (the developer, 2026-11-23): **one row per (running event, watched engine)**: engine and
+event, then "vs <opponent>" with "Watch on <source>" opening the game, or **"off the board"**
+(true between rounds, waiting for a pairing, or done while the event goes on) with "Open on
+<source>" opening the event. Playing rows first. Names differing only in case or " 64-bit" are
+one engine. Finished events are not shown. This replaces the two versions below. No "New"
+marker and no "Mark all seen" (the developer, 2026-11-23: porreca is not an inbox); the
+`alerts.seen` column stays unused.
+
+Earlier (the developer, 2026-11-23): the main list is the **games** of the watched engines at
+the last check (one row per board: players, event, "Watch on <source>"), with a scrollbar; under
+it, "Between games" lists watched engines in a running event but on no board (the In event state
+below). Idle engines are not listed. The per-engine states below were the first proposal:
+
+- **Playing:** on a board now; one line per board (CCRL runs several at once): opponent, event,
+  a button opening that board.
+- **In event:** in a running event (standings, or seen on a board earlier) but on no board now,
+  between games; a button opening the event. Kept because an engine in a gauntlet spends most
+  of its time between games, and a notification saying "is playing in X" must not lead to an
+  empty screen.
+- **Idle:** in no running event; no link.
+
+"New" marks an engine whose state became Playing or In event since the user last opened one of
+its links. "As of <timestamp>" shows the snapshot's age, or that the source was unavailable.
+The check log stays below, unchanged. Notifications and dedup stay per (source, event, engine).
+
+Checks, so the state is fresh while it is looked at, without reading move streams:
+
+| porreca | Checks |
+|---|---|
+| Closed | hourly background check; a notification for new events |
+| Open and visible | at opening, then every 5 minutes, and on "Check now"; no notifications |
+| Open but minimized, or in the background | hourly background checks only, silent; a fresh check on return |
+
+Five minutes because a CCRL blitz game lasts minutes, so Playing can be briefly wrong at a
+game's edges; In event covers the gaps. Lower only if it feels stale. One check is one
+`/broadcasts` (about 3 KB) and the occasional `/results`.
+
+Database: a `boards` table with the last snapshot of every board (source, port, white, black,
+event), replaced by each successful check.
 
 ## Decisions (the developer, 2026-11-22)
 
