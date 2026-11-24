@@ -30,8 +30,9 @@ tested on a phone.
 - **One notification per check:** "Fattorini 1.2 is playing in HobNobbing With Royalty", or "3 new
   events" when several start at once. Never two for the same engine in the same event. Clicking
   it opens alfiere; none is shown while alfiere is open, since its screen already says it.
-- **Sources:** CCRL's `ccrl.live` and Myracle Broadcast (`myracle.cc`); TCEC, Chess.com's CCC and
-  Lichess broadcasts later.
+- **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).
+  Not Chess.com's CCC: Chess.com's terms forbid automated access outside its public API, which
+  has no CCC data.
 - **In the background, with nothing left running:** about once an hour, on Android through the
   system's job scheduler and on Windows through Task Scheduler, also when alfiere is closed; every
   five minutes while alfiere is on screen.

@@ -57,8 +57,14 @@ alfiere, silence while open), left to happen on its own with the next real event
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
   test.
 - **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); TCEC done (tcec-v1.md,
-  `schedule.json` and `crosstable.json`, never `live.json`); next CCC (read chess.com's terms
-  before fetching anything), then Lichess.
+  `schedule.json` and `crosstable.json`, never `live.json`). Phase 2 is complete for now.
+- **CCC: not supported** (the developer, 2026-11-24). chess.com's terms forbid automated access
+  outside its Published-Data API without written permission (user agreement 2.B, 4.C, 4.D); the
+  API has no CCC data (checked 2026-11-24); CCC has no feed or relay outside chess.com. chess.com
+  is not to be asked. Revisit only if chess.com publishes CCC data openly.
+- **Lichess: postponed** (the developer, 2026-11-24): its broadcasts are mostly human events, and
+  finding an engine means reading every broadcast's players. Ask in the public announcement
+  whether anyone follows engine events there; build it when someone names a real one.
 - **TCEC, when its next event starts:** run `./gradlew :core:contractTest` and read its
   "unfinished:" lines, to confirm how a future game and a game in progress look in
   `schedule.json` (assumed: no `Result`, or `""`/`"*"`; a `Start` once started). Only finished
