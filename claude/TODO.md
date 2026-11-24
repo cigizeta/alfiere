@@ -105,18 +105,20 @@ alfiere, silence while open), left to happen on its own with the next real event
   whether anyone runs a node-tlcv server they would like alfiere to watch; build the Settings
   section (a list of URLs, stored in the database) when a real one comes with a request. The
   checker already takes a list of `TlcvServer`s, so the cost stays low.
-- **Windows releases as an MSI** (the developer, 2026-11-23): a bare alfiere.exe folder does not
-  fit software that installs a background task. Compose's `packageMsi` (jpackage plus WiX, a
-  build-time tool for whoever makes the release, not for users): per-user install without admin
-  rights (`perUserInstall`), a Start menu entry, an entry in Settings > Apps. To design then: the
-  uninstall must run `alfiere.exe --uninstall` before removing the files (a custom WiX action
-  through jpackage's resource directory), or the task and registry keys are left behind; release
-  builds use `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, not `data/`.
-- **Signing** (the developer, 2026-11-23): the first release is an **unsigned MSI on GitHub
-  Releases**, with its SHA-256 in the notes; no money is spent on signing, ever. Unsigned means
-  SmartScreen's "Windows protected your PC" (More info, Run anyway) on every new release, and an
-  outright block where Windows 11's Smart App Control is on (installer and the hourly
-  `--check` alike). The free way out, once the repository is public: SignPath Foundation's free
+- **Windows releases: a zipped folder, no MSI** (the developer, 2026-11-24; replaces the MSI
+  plan of 2026-11-23). alfiere is too unstable for an installer, and its users are hackers
+  themselves. A release is `createDistributable`'s folder (`alfiere.exe` plus its Java runtime),
+  zipped, with the README explaining: unzip anywhere, run `alfiere.exe` (it registers the
+  background task and toast identity itself), and `alfiere.exe --uninstall` before deleting the
+  folder. Release builds use `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, not `data/`.
+- **Toasts seen working** (the developer, 2026-11-24): background toasts appeared on real events
+  several times. Still to note when it happens: a click with alfiere closed opens it, and no
+  toast while it is open.
+- **Signing** (the developer, 2026-11-23, the format updated 2026-11-24): the first release is an
+  **unsigned zip on GitHub Releases**, with its SHA-256 in the notes; no money is spent on
+  signing, ever. Unsigned means SmartScreen's "Windows protected your PC" (More info, Run anyway)
+  on every new release, and an outright block where Windows 11's Smart App Control is on (the exe
+  and the hourly `--check` alike). The free way out, once the repository is public: SignPath Foundation's free
   signing for open source projects, built in CI from the public repository. The Microsoft Store
   would also sign for free, but no store is planned: only if the community asks for one.
 - **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). App stores only if the
