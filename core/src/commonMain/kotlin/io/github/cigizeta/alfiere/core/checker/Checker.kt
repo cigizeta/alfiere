@@ -7,6 +7,10 @@ import io.github.cigizeta.alfiere.core.sources.FormatException
 import io.github.cigizeta.alfiere.core.sources.ccrllive.detect
 import io.github.cigizeta.alfiere.core.sources.myracle.parseOverview
 import io.github.cigizeta.alfiere.core.sources.myracle.snapshot
+import io.github.cigizeta.alfiere.core.sources.tcec.parseCrosstable as parseTcecCrosstable
+import io.github.cigizeta.alfiere.core.sources.tcec.parseSchedule as parseTcecSchedule
+import io.github.cigizeta.alfiere.core.sources.tcec.snapshot as tcecSnapshot
+import io.github.cigizeta.alfiere.core.sources.tcec.viewerLink as tcecViewerLink
 import io.github.cigizeta.alfiere.core.sources.ccrllive.parseBroadcasts
 import io.github.cigizeta.alfiere.core.sources.ccrllive.parseResults
 import io.github.cigizeta.alfiere.core.sources.ccrllive.standingsToFetch
@@ -46,8 +50,15 @@ data class MyracleServer(override val id: String, override val baseUrl: String) 
     }
 }
 
+/** TCEC, read through its `schedule.json` and `crosstable.json`. */
+data class TcecServer(override val id: String, override val baseUrl: String) : Source {
+    companion object {
+        val TCEC = TcecServer("tcec-chess.com", "https://tcec-chess.com")
+    }
+}
+
 /** The sources alfiere checks. */
-val DEFAULT_SOURCES: List<Source> = listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE)
+val DEFAULT_SOURCES: List<Source> = listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE, TcecServer.TCEC)
 
 /** What one check found on one source. [line] is what the check log shows. */
 data class SourceReport(val source: String, val state: SourceState, val line: String)
@@ -72,6 +83,7 @@ class Checker(
                 when (server) {
                     is TlcvServer -> checkTlcv(server, watched, found)
                     is MyracleServer -> checkMyracle(server, watched, found)
+                    is TcecServer -> checkTcec(server, watched, found)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -157,6 +169,42 @@ class Checker(
         out += diff
 
         return SourceReport(server.id, SourceState.OK, logLine(snap.boards.size, overview.events.size, diff))
+    }
+
+    private suspend fun checkTcec(server: TcecServer, watched: List<WatchedEngine>, out: MutableList<StateChange>): SourceReport {
+        val now = clock()
+        val base = server.baseUrl.trimEnd('/')
+
+        // The schedule first: if it fails, the crosstable is not worth a request. Both are
+        // conditional, so an idle TCEC answers 304 twice. A 429 is a failure like any other.
+        val schedule = when (val r = http.get("$base/schedule.json")) {
+            is Fetched.Ok -> try {
+                parseTcecSchedule(r.body)
+            } catch (e: FormatException) {
+                return SourceReport(server.id, SourceState.FORMAT_CHANGED, "format changed? ${e.message}")
+            }
+            Fetched.NotFound -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (HTTP 404)")
+            is Fetched.Failed -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (${r.reason})")
+        }
+        val crosstable = when (val r = http.get("$base/crosstable.json")) {
+            is Fetched.Ok -> try {
+                parseTcecCrosstable(r.body)
+            } catch (e: FormatException) {
+                return SourceReport(server.id, SourceState.FORMAT_CHANGED, "format changed? ${e.message}")
+            }
+            Fetched.NotFound -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (HTTP 404)")
+            is Fetched.Failed -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (${r.reason})")
+        }
+
+        val before = stateOf(server.id, watched)
+        val snap = tcecSnapshot(server.id, base, schedule, crosstable, store.knownEvents(server.id), now)
+            ?: return SourceReport(server.id, SourceState.OK, "schedule and crosstable disagree (a new event?), state kept")
+        store.saveCheck(server.id, snap.boards, snap.events, { tcecViewerLink(base) }, emptyList(), now)
+        val diff = changes(before, stateOf(server.id, watched))
+        out += diff
+
+        val running = snap.events.values.count { it.finishedAt == null }
+        return SourceReport(server.id, SourceState.OK, logLine(snap.boards.size, running, diff))
     }
 }
 

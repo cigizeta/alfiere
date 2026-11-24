@@ -29,7 +29,7 @@ data class EngineState(
 /** One name per engine: boards and standings differ in case and in a trailing " 64-bit". */
 fun sameEngine(name: String): String = name.trim().lowercase().removeSuffix(" 64-bit").trimEnd()
 
-/** The state: one row per (running event, watched engine), playing ones first. */
+/** The state: one row per (running event, watched engine), by engine, playing first, then by event. */
 fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<WatchedEngine>): List<EngineState> =
     events.filter { !it.finished }.flatMap { e ->
         val eventBoards = boards.filter { it.source == e.source && it.event == e.name }

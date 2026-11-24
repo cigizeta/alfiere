@@ -136,7 +136,7 @@ engines are in which running event, and its viewer link.
 | ----- | ----- | ----- |
 | **`tlcv`** | `https://ccrl.live` and custom `node-tlcv` servers | HTTP JSON, no Socket.IO: `/broadcasts` (every board: `port`, `white`, `black`, `site` = the event), `/broadcasts/{port}/results` (`standings` with engine `name`s); viewer at `/{port}`. |
 | **`myracle`** | `https://myracle.cc` (`chessengines.stream` serves the same app; `xyzzy.me.uk` unverified) | HTTP JSON: `/api/overview` (`events[]`: `id`, `title`, `white`, `black`, `soon`, `idle`, `result`, `standings.gauntlets`, `standings.rows[].name`), the feed of its own Tours Overview page; viewer at `/#e={id}`. Never its `events?cid=` stream (moves; makes the client a visitor) nor its PGN downloads. Checked 2026-11-23. |
-| **`tcec`** | `https://tcec-chess.com` | Static feeds (`live.json`, `crosstable.json`, schedule) and a link to the TCEC viewer. |
+| **`tcec`** | `https://tcec-chess.com` | Static JSON, conditional requests (`Last-Modified`): `schedule.json` (per game: `White`, `Black`, `Result`, `Start`), `crosstable.json` (`Event`, `Order` = the engines); viewer at `/`, the only link. Never `live.json` (megabytes: every move, FEN and PV). Rate-limits (429). Checked 2026-11-24. |
 | **`ccc`** | `https://www.chess.com/computer-chess-championship` | Public static JSON (`live.json`, `schedule.json`) for events and pairings. |
 | **`lichess`** | Lichess Broadcast API (`lichess.org/api/broadcast`) and bot accounts | REST / NDJSON for community engine broadcasts and bot accounts' live games. |
 
