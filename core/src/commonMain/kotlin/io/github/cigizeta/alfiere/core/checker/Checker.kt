@@ -26,7 +26,7 @@ fun interface Notifier {
     fun notify(changes: List<StateChange>)
 }
 
-/** A source alfiere checks; [id] names it in events, and on the Events screen's buttons. */
+/** A source alfiere checks; [id] names it in events, and on the Radar screen's buttons. */
 sealed interface Source {
     val id: String
     val baseUrl: String

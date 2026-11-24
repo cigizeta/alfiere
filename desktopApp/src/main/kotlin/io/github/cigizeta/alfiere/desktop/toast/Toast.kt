@@ -31,7 +31,7 @@ private val roActivateInstance = combase.function("RoActivateInstance", INT, PTR
 /**
  * Shows one toast under alfiere's identity. Clicking it opens [launch] by protocol activation:
  * Windows handles it on its own, so it works after alfiere has exited; `alfiere:events` starts
- * alfiere on its Events screen. A "Close" button dismisses it.
+ * alfiere on its Radar screen. A "Close" button dismisses it.
  */
 fun showToast(title: String, lines: List<String>, launch: String) {
     // scenario="reminder" keeps the toast on screen until the user acts on it, so an alert that

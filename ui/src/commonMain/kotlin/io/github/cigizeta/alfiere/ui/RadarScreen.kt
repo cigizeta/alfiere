@@ -35,7 +35,7 @@ private val BUTTON_WIDTH = 210.dp
  * opening in the default browser. Past games are not kept: the broadcaster has them.
  */
 @Composable
-fun EventsScreen(platform: Platform, version: Int, checking: Boolean, onCheck: () -> Unit) {
+fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: () -> Unit) {
     val store = platform.store
     val uri = LocalUriHandler.current
 

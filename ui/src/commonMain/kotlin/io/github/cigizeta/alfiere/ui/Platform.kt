@@ -10,7 +10,7 @@ interface Platform {
 
     /**
      * Runs one check now (network, database, check log). It shows no notification: alfiere is
-     * open, and the Events screen shows what is new.
+     * open, and the Radar screen shows what is new.
      */
     suspend fun checkNow(): List<SourceReport>
 
@@ -32,8 +32,8 @@ interface Platform {
     /** Changes when a background check changed the database while alfiere was open. */
     val refreshes: StateFlow<Int>
 
-    /** Changes when the user arrives from a notification: the Events tab is shown. */
-    val showEvents: StateFlow<Int>
+    /** Changes when the user arrives from a notification: the Radar tab is shown. */
+    val showRadar: StateFlow<Int>
 
     /** Platform help in Settings: a sentence and, optionally, a button that opens a system page. */
     val help: List<HelpItem>

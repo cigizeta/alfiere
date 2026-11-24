@@ -21,9 +21,9 @@ import java.time.format.DateTimeFormatter
 class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    // Bumped at each return to the foreground (a check) and at each notification tap (Events tab).
+    // Bumped at each return to the foreground (a check) and at each notification tap (Radar tab).
     private val opened = MutableStateFlow(0)
-    private val showEvents = MutableStateFlow(0)
+    private val showRadar = MutableStateFlow(0)
     private var resumedOnce = false
 
     // Resumed: the 5-minute checks run.
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
             override fun timestamp(at: Long): String =
                 logTime.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
             override val refreshes = Radar.updates
-            override val showEvents = this@MainActivity.showEvents
+            override val showRadar = this@MainActivity.showRadar
             override val help = listOf(
                 HelpItem(
                     "alfiere needs notifications to tell you when a watched engine is playing.",
@@ -66,9 +66,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        // Tapping the notification while alfiere is open: show the Events tab (onResume checks).
+        // Tapping the notification while alfiere is open: show the Radar tab (onResume checks).
         super.onNewIntent(intent)
-        showEvents.update { it + 1 }
+        showRadar.update { it + 1 }
     }
 
     override fun onResume() {

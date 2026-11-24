@@ -6,7 +6,7 @@ import io.github.cigizeta.alfiere.core.store.BoardRow
 import io.github.cigizeta.alfiere.core.store.EventRow
 
 /**
- * One watched engine in one running event: the Events screen's row, and the unit of the state a
+ * One watched engine in one running event: the Radar screen's row, and the unit of the state a
  * check compares with the previous one. [opponents] is empty when the engine is off the board;
  * [link] is its game's board when playing, else the event's.
  */
@@ -54,7 +54,7 @@ fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<W
                     EngineState(e.source, e.name, name, opponents, games.first().link)
                 }
             }
-    }.sortedWith(compareBy({ !it.playing }, { it.event }, { it.engine }))
+    }.sortedWith(compareBy({ it.engine.lowercase() }, { !it.playing }, { it.event.lowercase() }, { it.engine }, { it.event }))
 
 /** A row that appeared, changed, or disappeared ([now] null: the event is over for it). */
 data class StateChange(val before: EngineState?, val now: EngineState?) {

@@ -45,7 +45,7 @@ object Radar {
 
     /**
      * One check. [background] checks notify, unless alfiere is on screen at that moment; the
-     * activity's own checks never do, since the Events screen shows what is new.
+     * activity's own checks never do, since the Radar screen shows what is new.
      */
     suspend fun check(context: Context, background: Boolean): List<SourceReport> {
         val store = store(context)
@@ -79,8 +79,7 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
 /**
  * A check's new alerts as one notification on the "Events" channel; tapping opens alfiere's
- * Events screen, where the new events are marked; a swipe dismisses. Each check's notification
- * replaces the previous one: the Events screen keeps every event new until opened.
+ * Radar screen; a swipe dismisses. Each check's notification replaces the previous one.
  */
 class AndroidNotifier(private val context: Context) : Notifier {
     override fun notify(changes: List<StateChange>) {

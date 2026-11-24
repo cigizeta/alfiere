@@ -28,7 +28,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/** The whole app, shared by Windows and Android: Events and Settings. */
+/** The whole app, shared by Windows and Android: Radar and Settings. */
 @Composable
 fun App(platform: Platform) {
     val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
@@ -41,9 +41,9 @@ fun App(platform: Platform) {
     val version = local + external
     var checking by remember { mutableStateOf(false) }
 
-    // Coming from a notification shows the Events screen, where the new events are.
-    val showEvents by platform.showEvents.collectAsState()
-    LaunchedEffect(showEvents) { if (showEvents > 0) tab = 0 }
+    // Coming from a notification shows the Radar screen, where the changes are.
+    val showRadar by platform.showRadar.collectAsState()
+    LaunchedEffect(showRadar) { if (showRadar > 0) tab = 0 }
 
     // The checks are automatic; the screens just reread the database after each.
     var lastCheck by remember { mutableStateOf<TimeMark?>(null) }
@@ -77,11 +77,11 @@ fun App(platform: Platform) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column {
                 PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Events") })
+                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Radar") })
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Settings") })
                 }
                 when (tab) {
-                    0 -> EventsScreen(platform, version, checking) { scope.launch { runCheck() } }
+                    0 -> RadarScreen(platform, version, checking) { scope.launch { runCheck() } }
                     else -> SettingsScreen(platform) { local++ }
                 }
             }

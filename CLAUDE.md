@@ -144,7 +144,7 @@ engines are in which running event, and its viewer link.
 
 Two screens, the same on both platforms:
 
-* **Events:** a state, as of the last check: one row per (running event, watched engine), either
+* **Radar:** a state, as of the last check: one row per (running event, watched engine), either
   "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
   event. Checks are automatic, plus "Check now" beside the snapshot's timestamp; no log on screen.
 * **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications, and the
@@ -152,7 +152,7 @@ Two screens, the same on both platforms:
   always on, with no switch (the developer, 2026-11-23).
 
 Every link opens the system browser. One notification per check, however many new events it
-found; it stays until acted on, clicking it opens alfiere's Events screen, and its "Close" button
+found; it stays until acted on, clicking it opens alfiere's Radar screen, and its "Close" button
 dismisses it (the developer, 2026-11-23). alfiere is not an inbox: nothing is marked new or seen.
 
 ## Repository Structure

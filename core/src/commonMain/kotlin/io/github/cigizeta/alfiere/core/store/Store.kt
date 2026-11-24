@@ -10,12 +10,12 @@ import io.github.cigizeta.alfiere.core.model.MatchMode
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.sources.ccrllive.KnownEvent
 
-/** A source's state after its last check, as the Events screen shows it. */
+/** A source's state after its last check, as the Radar screen shows it. */
 enum class SourceState { OK, UNAVAILABLE, FORMAT_CHANGED }
 
 data class SourceStatus(val source: String, val state: SourceState, val checkedAt: Long)
 
-/** An event for the Events screen. */
+/** An event for the Radar screen. */
 data class EventRow(
     val source: String,
     val name: String,

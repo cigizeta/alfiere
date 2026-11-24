@@ -53,7 +53,7 @@ private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { Fil
 
 /**
  * A background check's state changes as one toast, unless the alfiere window is open: then they
- * only show up there. Clicking the toast opens alfiere's Events screen through the `alfiere:`
+ * only show up there. Clicking the toast opens alfiere's Radar screen through the `alfiere:`
  * scheme; under `run`, without an exe, it opens the first change's board instead.
  */
 private val backgroundNotifier = Notifier { changes ->
@@ -62,7 +62,7 @@ private val backgroundNotifier = Notifier { changes ->
     showToast(title, lines, if (exe != null) "$SCHEME:events" else changes.first().link)
 }
 
-/** The window's own checks: no toast, the Events screen shows what is new. */
+/** The window's own checks: no toast, the Radar screen shows what is new. */
 private val silentNotifier = Notifier { }
 
 private val logTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")
@@ -126,9 +126,9 @@ fun main(args: Array<String>) {
         override val store = store
         override suspend fun checkNow() = Checker(store, http, silentNotifier, System::currentTimeMillis).check()
         override fun timestamp(at: Long) = localTimestamp(at)
-        // A raise comes from a toast click or a second start: check and show Events.
+        // A raise comes from a toast click or a second start: check and show Radar.
         override val opened = raises
-        override val showEvents = raises
+        override val showRadar = raises
         override val refreshes = updates
         override val visible = shown
         override val help = emptyList<HelpItem>()
