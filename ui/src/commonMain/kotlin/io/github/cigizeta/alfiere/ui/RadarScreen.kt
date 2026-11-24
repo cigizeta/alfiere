@@ -1,5 +1,7 @@
 package io.github.cigizeta.alfiere.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,11 +18,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.state.EngineState
@@ -91,15 +96,38 @@ private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PresenceDot(playing)
                 Text(r.engine, style = MaterialTheme.typography.titleMedium)
                 Text(r.event, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 r.status,
+                // Under the engine's name, past the dot.
+                modifier = Modifier.padding(start = DOT_SIZE + 8.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (playing) "Watch on ${r.source}" else "Open on ${r.source}") }
     }
+}
+
+private val DOT_SIZE = 10.dp
+
+// Material 3 has no green role, so the green is ours, one shade per theme for contrast.
+private val GREEN_LIGHT = Color(0xFF16A34A)
+private val GREEN_DARK = Color(0xFF4ADE80)
+
+/**
+ * Green when the engine is playing, as chat apps show who is online. Off the board the space
+ * stays empty, so the engine names stay aligned.
+ */
+@Composable
+private fun PresenceDot(playing: Boolean) {
+    val color = when {
+        !playing -> Color.Transparent
+        isSystemInDarkTheme() -> GREEN_DARK
+        else -> GREEN_LIGHT
+    }
+    Box(Modifier.size(DOT_SIZE).background(color, CircleShape))
 }
