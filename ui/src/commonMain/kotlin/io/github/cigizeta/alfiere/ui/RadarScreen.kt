@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.shape.CircleShape
@@ -108,7 +109,12 @@ private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
                 color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (playing) "Watch on ${r.source}" else "Open on ${r.source}") }
+        // A live game gets the louder button; the event page can wait. Neither as loud as "Check now".
+        if (playing) {
+            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text("Watch on ${r.source}") }
+        } else {
+            OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text("Open on ${r.source}") }
+        }
     }
 }
 
