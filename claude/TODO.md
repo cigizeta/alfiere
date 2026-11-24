@@ -56,8 +56,17 @@ alfiere, silence while open), left to happen on its own with the next real event
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
   test.
-- **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); next TCEC, CCC, Lichess.
-- **Events header with several sources** (the developer, 2026-11-23): one line, "Last
+- **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); TCEC done (tcec-v1.md,
+  `schedule.json` and `crosstable.json`, never `live.json`); next CCC (read chess.com's terms
+  before fetching anything), then Lichess.
+- **TCEC, when its next event starts:** run `./gradlew :core:contractTest` and read its
+  "unfinished:" lines, to confirm how a future game and a game in progress look in
+  `schedule.json` (assumed: no `Result`, or `""`/`"*"`; a `Start` once started). Only finished
+  games had been seen on 2026-11-24.
+- **Radar screen** (the developer, 2026-11-24): the Events tab renamed Radar; rows sorted by
+  engine, then playing before off the board, then event; a green dot for playing engines; a
+  filled tonal "Watch" button for live games, outlined "Open" for events. Done.
+- **Radar header with several sources** (the developer, 2026-11-23): one line, "Last
   checked at <timestamp>", naming only the unreachable sources; each row's button names its source. Done.
 - **Phase 3:** the Android pass on the phone.
 - **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
@@ -83,7 +92,8 @@ alfiere, silence while open), left to happen on its own with the next real event
 - **Tell the broadcasters, before announcing** (the developer, 2026-11-23): let each operator whose
   feed alfiere reads know what it reads, how often, and its `User-Agent`, so a change on either
   side is no surprise and they can object first. ccrl.live (`/broadcasts`, `/broadcasts/{port}/
-  results`), Myracle Broadcast (`/api/overview`), and every source added later.
+  results`), Myracle Broadcast (`/api/overview`), TCEC (`schedule.json`, `crosstable.json`), and
+  every source added later.
 - **Custom node-tlcv servers, postponed** (the developer, 2026-11-23): no server other than
   ccrl.live is known to test against, and nobody has asked. In the public announcement, ask
   whether anyone runs a node-tlcv server they would like alfiere to watch; build the Settings
