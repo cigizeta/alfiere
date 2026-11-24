@@ -31,7 +31,40 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (2026-11-23)
+## Resume here (2026-11-24)
+
+**Next session: the Android pass on the phone** (the developer, 2026-11-24). The developer uses
+alfiere themselves first, on Windows and the phone; the broadcasters are told only before the
+public announcement, not now.
+
+Done on 2026-11-24, all on branch `barnaba`, pushed or ready to commit:
+
+- **Radar screen:** the Events tab renamed Radar (`RadarScreen`, `showRadar`); rows by engine,
+  then playing first, then event; a green dot before playing engines, none off the board; a
+  filled tonal "Watch" button for live games, outlined "Open" otherwise.
+- **TCEC source** (tcec-v1.md): `schedule.json` plus `crosstable.json`, conditional requests,
+  never `live.json`. `check` and `contractTest` pass; TCEC shows nothing because the Cup final is
+  over.
+- **Sources settled:** CCC out (chess.com's terms), Lichess postponed; see Next.
+- **Releases:** an unsigned zip of `createDistributable`'s folder, no MSI.
+- **Toasts** seen working on Windows with real events.
+- After the folder rename, a stale build broke `assembleDebug` (classes under the old
+  `C:\dev\porreca` path): `./gradlew --stop` then `./gradlew clean` fixed it.
+
+For the phone pass, the commands:
+
+- `./gradlew :androidApp:installDebug`
+- `adb logcat --pid=$(adb shell pidof -s io.github.cigizeta.alfiere)`
+
+What to check, in order: (1) first start: the notification permission prompt, Radar filled from
+the sources; (2) Settings: watch list, the three help buttons each opening the right system page;
+(3) background: with alfiere closed, a real change gives one notification on the "Events"
+channel, a tap opens Radar, "Close" or a swipe dismisses it; WorkManager may take an hour or
+more for the first run; (4) no notification while alfiere is in the foreground; (5) icons:
+launcher, themed (monochrome), and above all whether the 24 dp notification icon is readable;
+(6) dark mode: the green dot and the Watch button.
+
+## Earlier (2026-11-23)
 
 **The rename to alfiere** (rename-v1.md, in `done/`): repository renamed on GitHub, old Windows
 identities uninstalled, folders moved, code, identities, README and CLAUDE.md swept. The older
@@ -55,7 +88,7 @@ alfiere, silence while open), left to happen on its own with the next real event
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
-  test.
+  test. Done on Windows; the phone pass is next.
 - **Phase 2:** Myracle done (myracle-v1.md, `/api/overview`); TCEC done (tcec-v1.md,
   `schedule.json` and `crosstable.json`, never `live.json`). Phase 2 is complete for now.
 - **CCC: not supported** (the developer, 2026-11-24). chess.com's terms forbid automated access
