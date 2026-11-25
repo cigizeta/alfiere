@@ -139,8 +139,13 @@ alfiere, silence while open), left to happen on its own with the next real event
   section (a list of URLs, stored in the database) when a real one comes with a request. The
   checker already takes a list of `TlcvServer`s, so the cost stays low.
 - **Windows releases: a zipped folder, no MSI** (the developer, 2026-11-24; replaces the MSI
-  plan of 2026-11-23). alfiere is too unstable for an installer, and its users are hackers
-  themselves. A release is `createDistributable`'s folder (`alfiere.exe` plus its Java runtime),
+  plan of 2026-11-23; the reason restated 2026-11-25). Compose's `packageMsi` cannot run
+  `alfiere.exe --uninstall` when alfiere is removed from Windows Settings, so an MSI would leave
+  the Task Scheduler task and the registry entries behind, a clean uninstall it promises but
+  cannot deliver; running it needs our own WiX build, which the developer rules out. A zip
+  promises no more than it does. Smart App Control is no argument either way: it blocks any
+  unsigned exe, and the audience (CCRL testers, engine developers running unsigned engines)
+  very likely has it off. A release is `createDistributable`'s folder (`alfiere.exe` plus its Java runtime),
   zipped, with the README explaining: unzip anywhere, run `alfiere.exe` (it registers the
   background task and toast identity itself), and `alfiere.exe --uninstall` before deleting the
   folder. Release builds use `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, not `data/`.
