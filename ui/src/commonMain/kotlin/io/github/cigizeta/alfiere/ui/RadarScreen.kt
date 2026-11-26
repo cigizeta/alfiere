@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.state.EngineState
 import io.github.cigizeta.alfiere.core.state.engineStates
@@ -55,10 +56,6 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
         // The same end padding as the list (room for its scrollbar), so every button lines up.
         Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                when {
-                    watched.isEmpty() -> Text("The watch list is empty: add engines in Settings.", style = MaterialTheme.typography.titleMedium)
-                    rows.isEmpty() -> Text("No watched engine is in a running event.", style = MaterialTheme.typography.titleMedium)
-                }
                 // One line however many sources: the last check's time, and only the failing
                 // sources named (each row's button already names its source).
                 val last = sources.maxOfOrNull { it.checkedAt }
@@ -73,6 +70,19 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
                 }
             }
             Button(enabled = !checking, onClick = onCheck, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (checking) "Checking..." else "Check now") }
+        }
+
+        // With nothing to list, the message stands alone in the middle of the window.
+        val empty = when {
+            watched.isEmpty() -> "The watch list is empty: add engines in Settings."
+            rows.isEmpty() -> "No watched engine is in a running event."
+            else -> null
+        }
+        if (empty != null) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(empty, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            }
+            return@Column
         }
 
         val list = rememberLazyListState()
