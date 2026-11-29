@@ -31,7 +31,49 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (2026-11-24)
+## Resume here (2026-11-29)
+
+**Next session runs on the second machine** (the developer, 2026-11-29). Read release-v2.md
+first, then msi-v1.md. Work stays on branch `barnaba`.
+
+Done on 2026-11-29 (committed and pushed, except this note and release-v2.md if not yet):
+
+- **Windows MSI** (msi-v1.md): per-user, our own WiX v7 source, dialogs, clean uninstall. Dev
+  builds have their own identity (`io.github.cigizeta.alfiere.dev`, "alfiere (dev)").
+- **Android, first pass on the phone:** a `.dev` debug build; edge to edge with readable system
+  bars; bottom navigation bar with drawn icons (bishop, gear); fixes for a check left stuck by
+  the permission prompt and for taps lost under the status bar; no help section; phones locked
+  to portrait at runtime, tablets free.
+- **Shared UI:** watch list matches substrings only (no exact mode); three-line rows (engine,
+  event, status) with the button top right, on both platforms; buttons show only the source and
+  are sized by measuring their labels; content at most 600 sp wide, centred, scrollbar at the
+  window's edge.
+
+**Where it stopped:** release-v2.md step 2, the Android signing key. Nothing written for the
+release build yet. The developer creates the key with `keytool` (only the public handle in the
+certificate's name), names it in `local.properties`, and backs it up outside the machine. Then
+Claude writes step 1 (release build type, signed APK task). Once the key is in place, debug
+builds use it too: uninstall "alfiere (dev)" from the phone once before the next `installDebug`.
+
+**Setting up the second machine** (nothing here is in Git):
+
+- Clone the repository; any Java 17+ starts `./gradlew`, which fetches JDK 25 itself.
+- Android SDK through Android Studio; `local.properties` with `sdk.dir`, and the key's four
+  lines once the key exists (one key, created once, copied between machines, never two).
+- `data/` starts empty there: a fresh watch list for the dev build.
+- WiX v7 and the .NET SDK only if building the MSI there.
+- **Tablet emulator:** the reason for this machine. CLAUDE.md still says "No emulator"; the
+  developer is to decide whether to allow one for large-screen checks only (proposed wording:
+  "No emulator for everyday work; a tablet emulator on a second machine, occasionally, only to
+  check large-screen layouts"). Then one tablet profile, both orientations: Radar, Settings,
+  notifications.
+
+**Still open before the release** (release-v2.md, step 4): phone background notification, none
+while open, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies
+and same-version reinstall; Add and Remove in Settings still a fixed 104 dp (measure them like
+the row buttons?); README status line outdated.
+
+## Earlier (2026-11-24)
 
 **Next session: the Android pass on the phone** (the developer, 2026-11-24). The developer uses
 alfiere themselves first, on Windows and the phone; the broadcasters are told only before the
@@ -86,6 +128,10 @@ alfiere, silence while open), left to happen on its own with the next real event
 `barnaba`.
 
 ## Next
+
+- **The first public release** (release-v2.md, the developer, 2026-11-29): `26.12.0` at the
+  earliest, an MSI and a signed APK on GitHub Releases, no store; tablets verified before it
+  ships; no deadline.
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
