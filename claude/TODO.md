@@ -58,8 +58,13 @@ builds use it too: uninstall "alfiere (dev)" from the phone once before the next
 **Setting up the second machine** (nothing here is in Git):
 
 - Clone the repository; any Java 17+ starts `./gradlew`, which fetches JDK 25 itself.
-- Android SDK through Android Studio; `local.properties` with `sdk.dir`, and the key's four
-  lines once the key exists (one key, created once, copied between machines, never two).
+- Android SDK through Android Studio. Then `local.properties` (gitignored, at the repository's
+  root) needs `sdk.dir=`, with forward slashes: Android Studio's default is the folder
+  `Android/Sdk` under `%LOCALAPPDATA%`. Claude may write this file (it asks first, like every
+  write): find the SDK there (it holds `platform-tools/`), write the line, and never quote the
+  resulting path in chat or in any committed file, since it contains the user name.
+- The key's four lines in `local.properties` once the key exists: one key, created once, copied
+  between machines, never two. The developer backs it up in a secure place (2026-11-29).
 - `data/` starts empty there: a fresh watch list for the dev build.
 - WiX v7 and the .NET SDK only if building the MSI there.
 - **Tablet emulator:** the reason for this machine. CLAUDE.md still says "No emulator"; the
