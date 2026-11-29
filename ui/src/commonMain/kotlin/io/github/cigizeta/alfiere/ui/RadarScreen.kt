@@ -161,31 +161,33 @@ private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
 }
 
 /**
- * One row on a phone, too narrow for one line: the engine with its dot, the event below it, then
- * the status with the button, as wide as its label, at the right. All text starts past the dot.
+ * One row on a phone, too narrow for one line: the engine with its dot, the event and the status
+ * stacked tight on the left (all text past the dot), the button at the right, level with the
+ * engine's name, so a long name or event that wraps only makes the row taller. The button is not
+ * on the status line: its 48 dp height would open a gap above the status.
  */
 @Composable
 private fun PhoneEngineItem(r: EngineState, buttonWidth: Dp, onOpen: () -> Unit) {
     val playing = r.playing
     val indent = Modifier.padding(start = DOT_SIZE + 8.dp)
-    Column(Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            PresenceDot(playing)
-            Text(r.engine, style = MaterialTheme.typography.titleMedium)
-        }
-        Text(r.event, indent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(indent.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PresenceDot(playing)
+                Text(r.engine, style = MaterialTheme.typography.titleMedium)
+            }
+            Text(r.event, indent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 r.status,
-                Modifier.weight(1f),
+                indent,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (playing) {
-                FilledTonalButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
-            } else {
-                OutlinedButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
-            }
+        }
+        if (playing) {
+            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
+        } else {
+            OutlinedButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
         }
     }
 }
