@@ -67,8 +67,8 @@ no announcement. release-v2.md is archived. Next: the open checks below.
   orientations: Radar, Settings, notifications. It does not block the release; Android is used
   by the developer alone, on the phone, as the debug installation.
 
-**Still open:** phone background notification, none
-while open, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies
+**Still open:** notifications-v1.md implemented, to verify (pop-ups on both platforms, open
+or not); phone background notification, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies
 and same-version reinstall; Add and Remove in Settings still a fixed 104 dp (measure them like
 the row buttons?); README status line outdated.
 

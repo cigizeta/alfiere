@@ -52,18 +52,15 @@ private fun dataDir(): File =
 private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
 
 /**
- * A background check's state changes as one toast, unless the alfiere window is open: then they
- * only show up there. Clicking the toast opens alfiere's Radar screen through the `alfiere:`
- * scheme; under `run`, without an exe, it opens the first change's board instead.
+ * A check's state changes as one toast, popping up whether the alfiere window is open or not:
+ * alfiere works through notifications. Clicking it opens alfiere's Radar screen through the
+ * `alfiere:` scheme, or raises an open window on Radar; under `run`, without an exe, it opens
+ * the first change's board instead.
  */
-private val backgroundNotifier = Notifier { changes ->
-    if (Instance.send(dataDir(), Instance.UPDATE)) return@Notifier
+private val toastNotifier = Notifier { changes ->
     val (title, lines) = notificationText(changes)
     showToast(title, lines, if (exe != null) "$SCHEME:events" else changes.first().link)
 }
-
-/** The window's own checks: no toast, the Radar screen shows what is new. */
-private val silentNotifier = Notifier { }
 
 private val logTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")
 
@@ -80,7 +77,7 @@ fun main(args: Array<String>) {
             return
         }
         "--check" -> {
-            // The background task: one check, one toast for its new alerts, exit. No window.
+            // The background task: one check, one toast for its changes, exit. No window of its own.
             // A failure must not escape: the exe's launcher would show "Failed to launch JVM" to
             // someone who never started alfiere. It goes to check-error.log in the data folder.
             try {
@@ -88,7 +85,7 @@ fun main(args: Array<String>) {
                 val store = desktopStore(dataDir())
                 val http = Http(store)
                 try {
-                    runBlocking { Checker(store, http, backgroundNotifier, System::currentTimeMillis).check() }
+                    runBlocking { Checker(store, http, toastNotifier, System::currentTimeMillis).check() }
                 } finally {
                     http.close()
                 }
@@ -124,7 +121,7 @@ fun main(args: Array<String>) {
 
     val platform = object : Platform {
         override val store = store
-        override suspend fun checkNow() = Checker(store, http, silentNotifier, System::currentTimeMillis).check()
+        override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check()
         override fun timestamp(at: Long) = localTimestamp(at)
         // A raise comes from a toast click or a second start: check and show Radar.
         override val opened = raises

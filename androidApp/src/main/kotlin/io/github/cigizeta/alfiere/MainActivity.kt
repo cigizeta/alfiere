@@ -84,14 +84,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Radar.foreground = true
         visible.value = true
         // The first resume follows onCreate, whose start already runs a check.
         if (resumedOnce) opened.update { it + 1 } else resumedOnce = true
     }
 
     override fun onPause() {
-        Radar.foreground = false
         visible.value = false
         super.onPause()
     }

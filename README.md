@@ -30,8 +30,8 @@ Windows and Android. There are no releases and no support: if you want it, build
   with a button to watch the game) or off the board between games, with a button to the event.
 - **One notification per change:** when a check finds something different from the previous one
   (an engine starting an event, a new game, an event ending), one notification lists what
-  changed, however many things did. Nothing already notified is notified again. Clicking it
-  opens alfiere; none is shown while alfiere is open, since its screen already says it.
+  changed, however many things did, popping up whether alfiere is open or not. Nothing already
+  notified is notified again. Clicking it opens alfiere on its Radar screen.
 - **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).
   Not Chess.com's CCC: Chess.com's terms forbid automated access outside its public API, which
   has no CCC data.

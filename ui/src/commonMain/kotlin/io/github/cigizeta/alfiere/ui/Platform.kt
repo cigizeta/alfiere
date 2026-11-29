@@ -9,8 +9,8 @@ interface Platform {
     val store: Store
 
     /**
-     * Runs one check now (network, database, check log). It shows no notification: alfiere is
-     * open, and the Radar screen shows what is new.
+     * Runs one check now (network, database, check log). Its changes pop up a notification like a
+     * background check's: alfiere works through notifications, open or not.
      */
     suspend fun checkNow(): List<SourceReport>
 

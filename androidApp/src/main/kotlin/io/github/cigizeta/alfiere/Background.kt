@@ -27,7 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.TimeUnit
 
-private const val CHANNEL = "events"
+/**
+ * The "Events" channel, high importance so its notifications pop up. Android never raises an
+ * existing channel's importance, so it has a new id; [OLD_CHANNEL], the default-importance one
+ * before it, is deleted.
+ */
+private const val CHANNEL = "events-popup"
+private const val OLD_CHANNEL = "events"
 private const val WORK = "alfiere-check"
 
 /** One store per process: the activity and the worker share it. */
@@ -37,21 +43,18 @@ object Radar {
     fun store(context: Context): Store =
         store ?: synchronized(this) { store ?: androidStore(context).also { store = it } }
 
-    /** True while alfiere's activity is on screen: checks then notify nothing. */
-    @Volatile var foreground: Boolean = false
-
     /** Bumped after each background check, so an open activity rereads the database. */
     val updates = MutableStateFlow(0)
 
     /**
-     * One check. [background] checks notify, unless alfiere is on screen at that moment; the
-     * activity's own checks never do, since the Radar screen shows what is new.
+     * One check. Every check notifies its changes, the activity's own included: alfiere works
+     * through notifications, open or not. [background] marks the worker's, which an open
+     * activity is told about.
      */
     suspend fun check(context: Context, background: Boolean): List<SourceReport> {
         val store = store(context)
         val http = Http(store)
-        val app = context.applicationContext
-        val notifier = Notifier { changes -> if (background && !foreground) AndroidNotifier(app).notify(changes) }
+        val notifier = AndroidNotifier(context.applicationContext)
         return try {
             Checker(store, http, notifier, System::currentTimeMillis).check()
         } finally {
@@ -78,14 +81,16 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 }
 
 /**
- * A check's new alerts as one notification on the "Events" channel; tapping opens alfiere's
- * Radar screen; a swipe dismisses. Each check's notification replaces the previous one.
+ * A check's changes as one notification on the "Events" channel, popping up from the top;
+ * tapping opens alfiere's Radar screen (or shows it, if open); a swipe dismisses. Each check's
+ * notification replaces the previous one.
  */
 class AndroidNotifier(private val context: Context) : Notifier {
     override fun notify(changes: List<StateChange>) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Events", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.deleteNotificationChannel(OLD_CHANNEL)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Events", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
             context,
             0,
