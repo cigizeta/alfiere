@@ -19,8 +19,8 @@
 are playing in an event, and sends you to the broadcaster's own viewer to follow it. It is a
 native app for Windows and Android, written in Kotlin with Compose Multiplatform.
 
-**Status:** early development. `ccrl.live` works on Windows; the Android app is built but not yet
-tested on a phone.
+**Status:** a personal tool, written for its author's own use and shared as it is. It works on
+Windows and Android. There are no releases and no support: if you want it, build it yourself.
 
 ## What it does
 
@@ -28,9 +28,10 @@ tested on a phone.
   version, "Fattorini 1.2" only that one (and any name containing it).
 - **What they are doing now:** one row per engine and event, either playing ("vs" the opponent,
   with a button to watch the game) or off the board between games, with a button to the event.
-- **One notification per check:** "Fattorini 1.2 is playing in HobNobbing With Royalty", or "3 new
-  events" when several start at once. Never two for the same engine in the same event. Clicking
-  it opens alfiere; none is shown while alfiere is open, since its screen already says it.
+- **One notification per change:** when a check finds something different from the previous one
+  (an engine starting an event, a new game, an event ending), one notification lists what
+  changed, however many things did. Nothing already notified is notified again. Clicking it
+  opens alfiere; none is shown while alfiere is open, since its screen already says it.
 - **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).
   Not Chess.com's CCC: Chess.com's terms forbid automated access outside its public API, which
   has no CCC data.
@@ -122,4 +123,4 @@ License for more details: the full text is in `LICENSE`.
 As an additional term under section 7(e) of the license, no right is granted to use the name
 "alfiere" or its logo (the files in `logo/`) for a modified version. Forks are welcome, under
 another name and without the logo: the apps' names, their icons and the `User-Agent` they send
-included. Unmodified copies of this repository and of its releases may of course keep both.
+included. Unmodified copies of this repository may of course keep both.
