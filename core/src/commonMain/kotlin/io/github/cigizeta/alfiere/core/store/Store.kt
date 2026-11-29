@@ -12,7 +12,8 @@ import io.github.cigizeta.alfiere.core.sources.ccrllive.KnownEvent
 /** A source's state after its last check, as the Radar screen shows it. */
 enum class SourceState { OK, UNAVAILABLE, FORMAT_CHANGED }
 
-data class SourceStatus(val source: String, val state: SourceState, val checkedAt: Long)
+/** [pausedUntil]: the source pushed back (429 or 503), and is not read before that time. */
+data class SourceStatus(val source: String, val state: SourceState, val checkedAt: Long, val pausedUntil: Long? = null)
 
 /** An event for the Radar screen. */
 data class EventRow(
@@ -99,16 +100,24 @@ class Store(driver: SqlDriver) : HttpCache {
             val fresh = alerts.filter { a ->
                 q.insertAlert(a.key.source, a.key.event, a.key.watched, a.engine, a.link, now).value > 0
             }
-            q.upsertSource(source, SourceState.OK.name, now)
+            // A successful check ends any pause.
+            q.upsertSource(source, SourceState.OK.name, now, null)
             fresh
         }
 
     // Sources.
 
-    fun setSource(source: String, state: SourceState, now: Long) = q.upsertSource(source, state.name, now)
+    fun setSource(source: String, state: SourceState, now: Long, pausedUntil: Long? = null) =
+        q.upsertSource(source, state.name, now, pausedUntil)
 
     fun sources(): List<SourceStatus> =
-        q.selectSources().executeAsList().map { SourceStatus(it.source, SourceState.valueOf(it.state), it.checked_at) }
+        q.selectSources().executeAsList().map {
+            SourceStatus(it.source, SourceState.valueOf(it.state), it.checked_at, it.paused_until)
+        }
+
+    /** Until when [source] is paused, or null if it is not. */
+    fun pausedUntil(source: String, now: Long): Long? =
+        sources().find { it.source == source }?.pausedUntil?.takeIf { it > now }
 
     // Check log.
 

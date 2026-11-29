@@ -1,0 +1,58 @@
+# notifications-v1: notifications pop up, even with alfiere open
+
+Agreed with the developer on 2026-11-29.
+
+## The basis
+
+alfiere is not an app that stays open. It works through notifications: one pops up, the
+developer clicks it, alfiere opens on Radar, the developer acts (opens the game or the event)
+and closes alfiere. The notification is the main interface.
+
+## What is wrong today
+
+- **Android never pops up:** the "Events" channel is `IMPORTANCE_DEFAULT`, which gives only a
+  status bar icon and a sound. A pop-up (heads-up) needs `IMPORTANCE_HIGH`.
+- **Android is silent while open:** the notifier fires only for background checks with alfiere
+  not in the foreground (`background && !foreground` in `Background.kt`).
+- **Windows is silent while open:** the window's own checks use `silentNotifier`, and a
+  `--check` that finds the window open hands it the update and shows no toast. Toasts do pop up
+  otherwise (`scenario="reminder"`, they stay until acted on).
+
+## Decisions
+
+- **Every check that finds a change notifies**, whether alfiere is open or not, on both
+  platforms. "Notify changes only" stays: a state the previous check already had never
+  notifies.
+- **Clicking** opens Radar, or brings an open alfiere to the front on Radar, as today.
+- **Android channel:** `IMPORTANCE_HIGH`, still named "Events". Android never raises the
+  importance of an existing channel, so the channel gets a new id (`events-popup`); the old
+  `events` channel is deleted at startup, so Settings lists only one.
+- **Windows Do Not Disturb or Focus** can keep a toast in the Notification Center without
+  popping it up. That is Windows' choice, not alfiere's; nothing in code.
+
+## Steps
+
+1. **Android** (`androidApp/.../Background.kt`, `MainActivity.kt`):
+   - The channel: new id, `IMPORTANCE_HIGH`, name "Events"; `deleteNotificationChannel("events")`
+     where the channel is created.
+   - The notifier: drop the `background && !foreground` condition; foreground checks notify too.
+   - `Radar.foreground` stays only if something else still reads it; otherwise removed.
+2. **Windows** (`desktopApp/.../Main.kt`):
+   - The window's checks (`checkNow`) use the toast notifier; `silentNotifier` removed.
+   - `backgroundNotifier`: send `Instance.UPDATE` to an open window and show the toast as well,
+     instead of returning after the send.
+   - A toast click with the window open: raises it on Radar (already the case through the
+     `alfiere:` scheme and `Instance`; to verify).
+3. **Docs:** CLAUDE.md (User Interfaces: "it stays until acted on"; nothing says silent while
+   open, check again), README ("none is shown while alfiere is open" removed), and the comments
+   in `Main.kt`, `Background.kt`, `Platform.kt` that describe silence while open.
+4. **Tests:** none of this is in `core/`, so `./gradlew check` only guards against breakage.
+
+## Verification
+
+- Windows, dev build: with the window open, a check that finds a real change (a watched engine
+  starting or ending a game) pops up a toast; adding an engine to the watch list is no change,
+  since both sides of the comparison use the current list; clicking it brings the window to Radar. With
+  the window closed, the hourly task still pops one up.
+- Phone, `installDebug`: the same with alfiere open and closed; the notification slides down
+  from the top; Settings, Notifications lists one "Events" channel.

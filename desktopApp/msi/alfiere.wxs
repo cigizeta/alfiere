@@ -26,7 +26,7 @@
 
     <!--
       The dialogs, from WiX's UI extension: Welcome, Ready, progress, Finish with "Launch
-      alfiere", which matters because the hourly task is created when alfiere first starts. No
+      alfiere", which matters because the background task is created when alfiere first starts. No
       license page: the AGPL asks nothing of someone who only runs alfiere, and an "I accept"
       would misrepresent it. No folder choice: the per-user location is fixed. Removal and repair
       from Windows Settings get the standard maintenance dialogs.
@@ -112,7 +112,7 @@
 
     <!--
       On a real removal, not the old product's removal during an upgrade, alfiere removes what it
-      registered itself (the hourly task, the URL scheme, the AUMID key) before its files go.
+      registered itself (the background task, the URL scheme, the AUMID key) before its files go.
       A failure is ignored: a task left behind would only fail to start a missing exe.
     -->
     <CustomAction

@@ -35,9 +35,10 @@ Windows and Android. There are no releases and no support: if you want it, build
 - **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).
   Not Chess.com's CCC: Chess.com's terms forbid automated access outside its public API, which
   has no CCC data.
-- **In the background, with nothing left running:** about once an hour, on Android through the
+- **In the background, with nothing left running:** every 15 minutes, on Android through the
   system's job scheduler and on Windows through Task Scheduler, also when alfiere is closed; every
-  five minutes while alfiere is on screen.
+  five minutes while alfiere is on screen. A broadcaster that asks alfiere to slow down (HTTP 429
+  or 503) is left alone for as long as it asks.
 
 alfiere is a radar, not a viewer: it shows no board, follows no single game and saves nothing, and leaves watching to the
 broadcasters who do the work of running the events. It is for computer chess alone, sends no

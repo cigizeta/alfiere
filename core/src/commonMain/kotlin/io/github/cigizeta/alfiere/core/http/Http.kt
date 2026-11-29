@@ -19,7 +19,11 @@ internal expect fun defaultEngine(): HttpClientEngine
 sealed interface Fetched {
     data class Ok(val body: String) : Fetched
     data object NotFound : Fetched
-    data class Failed(val reason: String) : Fetched
+    /**
+     * [pushback]: the server asked to be left alone (429 or 503), for as long as [retryAfter],
+     * its raw `Retry-After` header, says. The checker pauses the source.
+     */
+    data class Failed(val reason: String, val pushback: Boolean = false, val retryAfter: String? = null) : Fetched
 }
 
 /** Validators and body remembered for a URL, so a request can be conditional. */
@@ -59,6 +63,8 @@ class Http(private val cache: HttpCache, engine: HttpClientEngine = defaultEngin
                     if (etag != null || lastModified != null) cache.put(url, Cached(etag, lastModified, body))
                     Fetched.Ok(body)
                 }
+                response.status == HttpStatusCode.TooManyRequests || response.status == HttpStatusCode.ServiceUnavailable ->
+                    Fetched.Failed("HTTP ${response.status.value}", pushback = true, retryAfter = response.headers[HttpHeaders.RetryAfter])
                 else -> Fetched.Failed("HTTP ${response.status.value}")
             }
         } catch (e: CancellationException) {

@@ -99,8 +99,8 @@ fun App(platform: Platform) {
         val last = lastCheck
         if (last == null || last.elapsedNow() >= 1.minutes) scope.launch { runCheck() }
     }
-    // While alfiere is on screen, a check every 5 minutes; hidden, only the hourly background
-    // checks run. One /broadcasts request is about 3 KB.
+    // While alfiere is on screen, a check every 5 minutes; hidden, only the 15-minute
+    // background checks run. One /broadcasts request is about 3 KB.
     val visible by platform.visible.collectAsState()
     LaunchedEffect(visible) {
         while (visible) {

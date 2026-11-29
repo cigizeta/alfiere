@@ -2,6 +2,7 @@ package io.github.cigizeta.alfiere.core.checker
 
 import io.github.cigizeta.alfiere.core.http.Fetched
 import io.github.cigizeta.alfiere.core.http.Http
+import io.github.cigizeta.alfiere.core.http.pauseUntil
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.sources.FormatException
 import io.github.cigizeta.alfiere.core.sources.ccrllive.detect
@@ -60,14 +61,22 @@ data class TcecServer(override val id: String, override val baseUrl: String) : S
 /** The sources alfiere checks. */
 val DEFAULT_SOURCES: List<Source> = listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE, TcecServer.TCEC)
 
-/** What one check found on one source. [line] is what the check log shows. */
-data class SourceReport(val source: String, val state: SourceState, val line: String)
+/**
+ * What one check found on one source. [line] is what the check log shows; [pausedUntil] is set
+ * while the source is paused after a pushback.
+ */
+data class SourceReport(val source: String, val state: SourceState, val line: String, val pausedUntil: Long? = null)
+
+/** A source answered 429 or 503: its check stops, nothing saved, and it is paused until [until]. */
+private class PushedBack(val until: Long, val reason: String) : Exception(reason)
 
 /**
  * One check, end to end: every source is read and saved, and the state (one row per running event
  * and watched engine) is compared with the previous check's; any difference goes to the notifier.
  * Each source writes one line to the check log. A source that fails is marked and skipped, its
- * state kept; the others go on.
+ * state kept; the others go on. A source that pushes back (429 or 503) is also paused, until its
+ * `Retry-After`: no check reads it before then, "Check now" included, since a pause asked is a
+ * pause honored.
  */
 class Checker(
     private val store: Store,
@@ -79,7 +88,10 @@ class Checker(
         val watched = store.watched()
         val found = mutableListOf<StateChange>()
         val reports = servers.map { server ->
-            val report = try {
+            val paused = store.pausedUntil(server.id, clock())
+            val report = if (paused != null) {
+                SourceReport(server.id, SourceState.UNAVAILABLE, "paused for ${minutesUntil(paused)}", paused)
+            } else try {
                 when (server) {
                     is TlcvServer -> checkTlcv(server, watched, found)
                     is MyracleServer -> checkMyracle(server, watched, found)
@@ -87,10 +99,12 @@ class Checker(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: PushedBack) {
+                SourceReport(server.id, SourceState.UNAVAILABLE, "${e.reason}, paused for ${minutesUntil(e.until)}", e.until)
             } catch (e: Exception) {
                 SourceReport(server.id, SourceState.UNAVAILABLE, "error: ${e.message ?: e::class.simpleName}")
             }
-            if (report.state != SourceState.OK) store.setSource(server.id, report.state, clock())
+            if (report.state != SourceState.OK) store.setSource(server.id, report.state, clock(), report.pausedUntil)
             store.log(server.id, report.line, clock())
             report
         }
@@ -99,6 +113,15 @@ class Checker(
         if (found.isNotEmpty()) runCatching { notifier.notify(found) }
         return reports
     }
+
+    /** A GET that turns a pushback into [PushedBack], so the source's check stops at once. */
+    private suspend fun get(url: String): Fetched {
+        val r = http.get(url)
+        if (r is Fetched.Failed && r.pushback) throw PushedBack(pauseUntil(r.retryAfter, clock()), r.reason)
+        return r
+    }
+
+    private fun minutesUntil(at: Long): String = "${(at - clock() + 59_999) / 60_000} min"
 
     /** The state of one source, with the current watch list on both sides of a comparison. */
     private fun stateOf(source: String, watched: List<WatchedEngine>) =
@@ -112,7 +135,7 @@ class Checker(
         val now = clock()
         val base = server.baseUrl.trimEnd('/')
 
-        val boards = when (val r = http.get("$base/broadcasts")) {
+        val boards = when (val r = get("$base/broadcasts")) {
             is Fetched.Ok -> try {
                 parseBroadcasts(r.body)
             } catch (e: FormatException) {
@@ -124,7 +147,7 @@ class Checker(
 
         val known = store.knownEvents(server.id)
         val standings = standingsToFetch(boards, known, now).mapValues { (_, port) ->
-            when (val r = http.get("$base/broadcasts/$port/results")) {
+            when (val r = get("$base/broadcasts/$port/results")) {
                 is Fetched.Ok -> try {
                     parseResults(r.body)
                 } catch (_: FormatException) {
@@ -150,7 +173,7 @@ class Checker(
         val now = clock()
         val base = server.baseUrl.trimEnd('/')
 
-        val overview = when (val r = http.get("$base/api/overview")) {
+        val overview = when (val r = get("$base/api/overview")) {
             is Fetched.Ok -> try {
                 parseOverview(r.body)
             } catch (e: FormatException) {
@@ -176,8 +199,8 @@ class Checker(
         val base = server.baseUrl.trimEnd('/')
 
         // The schedule first: if it fails, the crosstable is not worth a request. Both are
-        // conditional, so an idle TCEC answers 304 twice. A 429 is a failure like any other.
-        val schedule = when (val r = http.get("$base/schedule.json")) {
+        // conditional, so an idle TCEC answers 304 twice. A 429 on either pauses TCEC.
+        val schedule = when (val r = get("$base/schedule.json")) {
             is Fetched.Ok -> try {
                 parseTcecSchedule(r.body)
             } catch (e: FormatException) {
@@ -186,7 +209,7 @@ class Checker(
             Fetched.NotFound -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (HTTP 404)")
             is Fetched.Failed -> return SourceReport(server.id, SourceState.UNAVAILABLE, "unavailable (${r.reason})")
         }
-        val crosstable = when (val r = http.get("$base/crosstable.json")) {
+        val crosstable = when (val r = get("$base/crosstable.json")) {
             is Fetched.Ok -> try {
                 parseTcecCrosstable(r.body)
             } catch (e: FormatException) {

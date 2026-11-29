@@ -49,9 +49,10 @@ broadcasters' games inside alfiere would compete with them.
 3. **Sources:** CCRL's `ccrl.live`, Myracle Broadcast and TCEC; custom `node-tlcv` servers and
    Lichess broadcasts when someone asks. Not Chess.com's CCC (the developer, 2026-11-24): its
    terms forbid automated access outside its public API, which has no CCC data.
-4. **Slow background checks, about hourly, nothing resident:** a WorkManager job on Android, a
-   Task Scheduler task (`alfiere.exe --check`) on Windows. An alert hours late still serves the
-   goal.
+4. **Background checks every 15 minutes, nothing resident** (the developer, 2026-11-29): a
+   WorkManager job on Android (its minimum; Doze may space it further), a Task Scheduler task
+   (`alfiere.exe --check`) on Windows. Fair for a tool with one user; no schedule-based polling,
+   since the feeds publish no future start times and a wrong guess misses an event.
 
 ### Explicit Non-Goals
 
@@ -244,9 +245,10 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    Platform-specific pieces (HTTP engine, database driver, notifier, background job)
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
 3. **Be polite to community servers:** always send an identifying `User-Agent` (`alfiere/<version>`),
-   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (about
-   hourly in the background, every 5 minutes while alfiere is on screen), and never read move
-   streams.
+   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (every
+   15 minutes in the background, every 5 minutes while alfiere is on screen), never read move
+   streams, and honor pushback: a `429` or `503` pauses that source until its `Retry-After`
+   (1 hour without one, clamped to 15 minutes..24 hours), for every check, "Check now" included.
 4. **Notify changes only:** never notify a state the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.

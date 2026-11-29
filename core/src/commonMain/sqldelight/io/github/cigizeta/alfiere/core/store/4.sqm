@@ -1,0 +1,2 @@
+-- Version 4 to 5: a source that answered 429 or 503 is left alone until paused_until.
+ALTER TABLE sources ADD COLUMN paused_until INTEGER;

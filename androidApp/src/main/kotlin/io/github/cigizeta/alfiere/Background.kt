@@ -63,18 +63,22 @@ object Radar {
         }
     }
 
-    /** The hourly job; KEEP leaves an already scheduled one alone. */
+    /**
+     * The background job, every 15 minutes (WorkManager's minimum; Doze may still space the runs
+     * further). UPDATE changes an already scheduled job's interval, an older hourly one included,
+     * without restarting its period.
+     */
     fun schedule(context: Context) {
-        val request = PeriodicWorkRequestBuilder<CheckWorker>(1, TimeUnit.HOURS)
+        val request = PeriodicWorkRequestBuilder<CheckWorker>(15, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 }
 
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        // A failing source is recorded by the checker itself; the next hourly run tries again.
+        // A failing source is recorded by the checker itself; the next run tries again.
         runCatching { Radar.check(applicationContext, background = true) }
         return Result.success()
     }
