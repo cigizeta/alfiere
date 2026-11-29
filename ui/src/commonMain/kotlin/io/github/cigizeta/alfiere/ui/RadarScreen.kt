@@ -41,9 +41,6 @@ import io.github.cigizeta.alfiere.core.state.EngineState
 import io.github.cigizeta.alfiere.core.state.engineStates
 import io.github.cigizeta.alfiere.core.store.SourceState
 
-/** One width for every button of the screen, so they form a column. */
-private val BUTTON_WIDTH = 210.dp
-
 /**
  * The watched engines in running events, as a state as of the last check: playing (with the
  * opponent, a button opening the game) or off the board (a button opening the event), each
@@ -60,9 +57,14 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
     // The same state the checker compares between checks.
     val rows = remember(version) { engineStates(store.allEvents(), boards, watched) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The same end padding as the list (room for its scrollbar), so every button lines up.
-        Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // The same width and end padding as each row (room for the scrollbar when narrow), so
+        // "Check now" and the row buttons share one right edge.
+        Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 // One line however many sources: the last check's time, and only the failing
                 // sources named (each row's button already names its source).
@@ -77,11 +79,12 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
                     )
                 }
             }
-            // On a phone, as wide as its label, so the timestamp beside it keeps one line.
+            // As wide as its label, so the timestamp beside it keeps its line on a phone; its
+            // right edge lines up with the row buttons below.
             Button(
                 enabled = !checking,
                 onClick = onCheck,
-                modifier = if (platform.phoneLayout) Modifier.padding(start = 12.dp) else Modifier.width(BUTTON_WIDTH),
+                modifier = Modifier.padding(start = 12.dp),
             ) { Text(if (checking) "Checking..." else "Check now") }
         }
 
@@ -98,7 +101,7 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
             return@Column
         }
 
-        // On a phone the row buttons share one width, so they form a column: the widest source
+        // The row buttons share one width, so they form a column: the widest source
         // label among the rows, measured in the current font and font size, plus the button's
         // padding. It follows the user's font scale, which a fixed width could not.
         val measurer = rememberTextMeasurer()
@@ -113,13 +116,16 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
 
         val list = rememberLazyListState()
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            // The list spans the window, so its scrollbar sits at the edge; only the rows are
+            // limited and centred.
             LazyColumn(
                 state = list,
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 8.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 16.dp),
             ) {
                 items(rows, key = { it.key }) { r ->
-                    if (platform.phoneLayout) PhoneEngineItem(r, buttonWidth) { uri.openUri(r.link) } else EngineItem(r) { uri.openUri(r.link) }
+                    EngineItem(r, buttonWidth, Modifier.contentWidth().padding(end = 12.dp)) { uri.openUri(r.link) }
                 }
             }
             ListScrollbar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
@@ -127,50 +133,20 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
     }
 }
 
-@Composable
-private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
-    val playing = r.playing
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PresenceDot(playing)
-                Text(r.engine, style = MaterialTheme.typography.titleMedium)
-                Text(r.event, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(
-                r.status,
-                // Under the engine's name, past the dot.
-                modifier = Modifier.padding(start = DOT_SIZE + 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // A live game gets the louder button; the event page can wait. Neither as loud as "Check now".
-        // The label is only the broadcaster (the developer, 2026-11-29): the button's style says
-        // whether it opens a game or an event.
-        if (playing) {
-            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(r.source) }
-        } else {
-            OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(r.source) }
-        }
-    }
-}
-
 /**
- * One row on a phone, too narrow for one line: the engine with its dot, the event and the status
- * stacked tight on the left (all text past the dot), the button at the right, level with the
- * engine's name, so a long name or event that wraps only makes the row taller. The button is not
- * on the status line: its 48 dp height would open a gap above the status.
+ * One row, the same on every platform (the developer, 2026-11-29): the engine with its dot, the
+ * event and the status each on its own line, stacked tight on the left (all text past the dot);
+ * the button at the right, level with the engine's name, so a long name or event that wraps only
+ * makes the row taller. The button is not on the status line: its 48 dp height would open a gap
+ * above the status. A live game gets the louder button; the event page can wait; neither is as
+ * loud as "Check now". The label is only the broadcaster: the button's style says whether it
+ * opens a game or an event.
  */
 @Composable
-private fun PhoneEngineItem(r: EngineState, buttonWidth: Dp, onOpen: () -> Unit) {
+private fun EngineItem(r: EngineState, buttonWidth: Dp, modifier: Modifier, onOpen: () -> Unit) {
     val playing = r.playing
     val indent = Modifier.padding(start = DOT_SIZE + 8.dp)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PresenceDot(playing)

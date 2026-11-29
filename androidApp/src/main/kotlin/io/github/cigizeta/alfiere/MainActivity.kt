@@ -2,6 +2,7 @@ package io.github.cigizeta.alfiere
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,6 +31,15 @@ class MainActivity : ComponentActivity() {
     private val visible = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Phones portrait only (the developer, 2026-11-29): in landscape the bars and the header
+        // leave room for about two rows. Tablets and unfolded foldables (smallest width 600 dp
+        // and up) rotate freely: they are tall enough either way, and the shared UI's content
+        // width limit keeps them tidy. Decided here, not in the manifest, because a manifest lock
+        // also binds tablets before Android 16. A foldable unfolding is a configuration change,
+        // which recreates the activity and so decides again.
+        requestedOrientation =
+            if (resources.configuration.smallestScreenWidthDp < 600) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         // alfiere draws behind the status and navigation bars (Android 15 and later always do);
         // this makes their icons dark on the light theme and light on the dark one, following the
         // system's dark mode as the app's colours do. Without it the clock was white on white.

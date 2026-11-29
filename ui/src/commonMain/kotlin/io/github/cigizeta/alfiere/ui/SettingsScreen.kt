@@ -50,17 +50,20 @@ fun SettingsScreen(platform: Platform, onChanged: () -> Unit) {
         onChanged()
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Watch list", style = MaterialTheme.typography.titleLarge)
+    Column(
+        Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("Watch list", Modifier.contentWidth(), style = MaterialTheme.typography.titleLarge)
 
         // One field and Add, on one line on every platform: an entry matches any engine whose
-        // name contains it, so typing the full name is how to narrow it.
-        // The same end padding as the list (room for its scrollbar), and one width for Add and
-        // every Remove, so the buttons form a column.
-        // The newer, state-based text field: only it can keep the label on the border.
+        // name contains it, so typing the full name is how to narrow it. The same width and end
+        // padding as each list row, and one width for Add and every Remove, so the buttons form
+        // a column. The newer, state-based text field: only it can keep the label on the border.
         val name = rememberTextFieldState()
         Row(
-            Modifier.padding(end = 12.dp),
+            Modifier.contentWidth().padding(end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -86,9 +89,11 @@ fun SettingsScreen(platform: Platform, onChanged: () -> Unit) {
 
         val list = rememberLazyListState()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(state = list, modifier = Modifier.fillMaxWidth().padding(end = 12.dp)) {
+            // The list spans the window, so its scrollbar sits at the edge; only the rows are
+            // limited and centred.
+            LazyColumn(state = list, modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 items(watched, key = { it.key() }) { entry ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(entry.name, Modifier.weight(1f))
                         TextButton(onClick = { store.unwatch(entry); changed() }, Modifier.width(LIST_BUTTON_WIDTH)) { Text("Remove") }
                     }

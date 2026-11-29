@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -36,6 +40,20 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+
+/**
+ * The widest the screens' content gets, centred: in a wide window the row buttons stay near
+ * their text, and the empty space becomes margins. Each screen applies it to its header and to
+ * each list row, never to the list itself, so the scrollbar stays at the window's edge. A phone
+ * is narrower, so it changes nothing there. In sp, not dp, so it grows with the user's font
+ * scale (600 dp at the normal size, 780 dp at 130%) and always holds about the same text.
+ */
+private val CONTENT_WIDTH = 600.sp
+
+/** At most [CONTENT_WIDTH] wide, filling the width below it; centred by the parent's alignment. */
+@Composable
+internal fun Modifier.contentWidth(): Modifier =
+    widthIn(max = with(LocalDensity.current) { CONTENT_WIDTH.toDp() }).fillMaxWidth()
 
 /** The whole app, shared by Windows and Android: Radar and Settings. */
 @Composable

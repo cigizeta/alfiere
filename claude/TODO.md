@@ -109,6 +109,10 @@ alfiere, silence while open), left to happen on its own with the next real event
 - **Radar header with several sources** (the developer, 2026-11-23): one line, "Last
   checked at <timestamp>", naming only the unreachable sources; each row's button names its source. Done.
 - **Phase 3:** the Android pass on the phone.
+- **Tablets, unverified** (the developer, 2026-11-29): phones are locked to portrait at runtime
+  (smallest width under 600 dp); tablets and unfolded foldables rotate freely, relying on the
+  600 sp content width limit, checked only on Windows at similar widths. Check once with a tablet
+  emulator on the second machine, if the developer allows an emulator for that.
 - **Upcoming events, maybe later:** CCRL's discussion board has working phpBB Atom feeds (forum 7,
   CCRL Public; per-topic feeds) with participants and schedules in Graham Banks' event threads;
   TCEC and CCC publish schedules. Knowing an event before it starts would come from there.

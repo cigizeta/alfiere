@@ -158,7 +158,9 @@ engines are in which running event, and its viewer link.
 
 ## User Interfaces
 
-Two screens, the same on both platforms:
+Two screens, the same on both platforms. Phones are portrait only; tablets and unfolded
+foldables rotate freely (the developer, 2026-11-29). Content is at most 600 sp wide, centred, so
+wide windows and tablets keep the buttons near their text:
 
 * **Radar:** a state, as of the last check: one row per (running event, watched engine), either
   "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
