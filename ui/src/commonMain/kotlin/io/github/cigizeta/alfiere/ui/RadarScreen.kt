@@ -69,7 +69,12 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
                     )
                 }
             }
-            Button(enabled = !checking, onClick = onCheck, modifier = Modifier.width(BUTTON_WIDTH)) { Text(if (checking) "Checking..." else "Check now") }
+            // On a phone, as wide as its label, so the timestamp beside it keeps one line.
+            Button(
+                enabled = !checking,
+                onClick = onCheck,
+                modifier = if (platform.phoneLayout) Modifier.padding(start = 12.dp) else Modifier.width(BUTTON_WIDTH),
+            ) { Text(if (checking) "Checking..." else "Check now") }
         }
 
         // With nothing to list, the message stands alone in the middle of the window.

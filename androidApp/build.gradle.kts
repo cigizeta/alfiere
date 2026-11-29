@@ -36,6 +36,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.version.toString()
         versionCode = calYear.toInt() * 10000 + calMonth.toInt() * 100 + calRelease.toInt()
+        manifestPlaceholders["appLabel"] = "alfiere"
     }
 
     signingConfigs {
@@ -50,7 +51,12 @@ android {
     }
 
     buildTypes {
+        // A debug build is its own app, as on Windows: its own id, data and notifications, and
+        // the name "alfiere (dev)" in the launcher, the notifications and Settings, so it can sit
+        // beside a release and is never mistaken for one.
         debug {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "alfiere (dev)"
             if (hasPersonalKey) signingConfig = signingConfigs.getByName("personal")
         }
     }

@@ -26,7 +26,10 @@ interface Platform {
      */
     val visible: StateFlow<Boolean>
 
-    /** [at] as a local timestamp for the check log, such as "2026-11-23 09:42:07 CET". */
+    /**
+     * [at] as a local timestamp for the Radar screen's "Last checked at", such as
+     * "2026-11-23 09:42:07 CET" on Windows or "08:05" for today on a phone.
+     */
     fun timestamp(at: Long): String
 
     /** Changes when a background check changed the database while alfiere was open. */
@@ -37,6 +40,13 @@ interface Platform {
 
     /** Platform help in Settings: a sentence and, optionally, a button that opens a system page. */
     val help: List<HelpItem>
+
+    /**
+     * The phone's layout: Radar and Settings in a bottom navigation bar, as phone apps have them,
+     * and buttons as wide as their labels. Otherwise (Windows) tabs at the top and buttons of one
+     * width, lined up in a column.
+     */
+    val phoneLayout: Boolean get() = false
 }
 
 class HelpItem(val text: String, val action: String? = null, val run: (() -> Unit)? = null)

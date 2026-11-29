@@ -54,7 +54,8 @@ Done on 2026-11-24, all on branch `barnaba`, pushed or ready to commit:
 For the phone pass, the commands:
 
 - `./gradlew :androidApp:installDebug`
-- `adb logcat --pid=$(adb shell pidof -s io.github.cigizeta.alfiere)`
+- `adb logcat --pid=$(adb shell pidof -s io.github.cigizeta.alfiere.dev)` (the debug build's id,
+  since 2026-11-29)
 
 What to check, in order: (1) first start: the notification permission prompt, Radar filled from
 the sources; (2) Settings: watch list, the three help buttons each opening the right system page;
