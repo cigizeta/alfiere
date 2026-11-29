@@ -24,6 +24,11 @@ dependencies {
 // backslashes as escapes (C:\dev\x\data became the relative C:devxdata). Java accepts either.
 val devDataDir: String = rootProject.layout.projectDirectory.dir("data").asFile.absolutePath.replace('\\', '/')
 
+// A release build (`-Palfiere.release`) drops the dev properties: no data/ folder, and the
+// release's own identity (AppUserModelID, URL scheme, task) instead of the dev one. Its folder is
+// build/release, never the dev build's build/compose/binaries, so neither overwrites the other.
+val release: Boolean = providers.gradleProperty("alfiere.release").isPresent
+
 // The raster icons, rendered from logo/'s small SVGs at build time, never committed:
 // alfiere.ico (the exe, and the toast through the app's resources) and the window's PNGs.
 val logoDir = rootProject.layout.projectDirectory.dir("logo")
@@ -59,10 +64,12 @@ compose.desktop {
         mainClass = "io.github.cigizeta.alfiere.desktop.MainKt"
         // Skiko, Compose's renderer, loads native code; Java 25 warns unless that is allowed, and
         // a future release will refuse.
-        jvmArgs += listOf("--enable-native-access=ALL-UNNAMED", "-Dalfiere.dataDir=$devDataDir")
+        jvmArgs += "--enable-native-access=ALL-UNNAMED"
+        if (!release) jvmArgs += listOf("-Dalfiere.dataDir=$devDataDir", "-Dalfiere.channel=dev")
 
         nativeDistributions {
             packageName = "alfiere"
+            outputBaseDir.set(layout.buildDirectory.dir(if (release) "release" else "compose/binaries"))
             // The bundled runtime holds only the Java modules listed here and Compose's own:
             // java.sql for the SQLite driver, java.net.http for Ktor's Java engine. `run` uses
             // the full JDK, so a missing module shows up only in the packaged app.
@@ -70,7 +77,7 @@ compose.desktop {
             packageVersion = project.version.toString()
             // Written into alfiere.exe's version resource, which Windows shows as the header of
             // the app's notifications.
-            description = "alfiere"
+            description = if (release) "alfiere" else "alfiere (dev)"
             appResourcesRootDir.set(appResources)
             windows {
                 iconFile.set(iconsDir.map { it.file("alfiere.ico") })
@@ -82,3 +89,35 @@ compose.desktop {
 // Every task that packages or runs the app needs the icons first.
 tasks.matching { it.name.startsWith("prepareAppResources") || it.name == "createDistributable" || it.name == "run" }
     .configureEach { dependsOn(generateIcons, copyAppResources) }
+
+// The release MSI, from our own WiX source (msi/alfiere.wxs) rather than Compose's packageMsi,
+// which cannot run `alfiere.exe --uninstall` when alfiere is removed. Needs WiX v7 on PATH
+// (`dotnet tool install --global wix`), only for whoever builds a release, with its EULA
+// accepted once by that person (`wix eula accept wix7`); the build never accepts it for them.
+val msiVersion = project.version.toString()
+val releaseAppDir = layout.buildDirectory.dir("release/main/app/alfiere")
+val msiFile = layout.buildDirectory.file("release/msi/alfiere-$msiVersion.msi")
+val wxsFile = layout.projectDirectory.file("msi/alfiere.wxs")
+tasks.register<Exec>("packageReleaseMsi") {
+    description = "Builds the release MSI with WiX; run with -Palfiere.release."
+    group = "distribution"
+    dependsOn("createDistributable")
+    inputs.file(wxsFile)
+    inputs.dir(releaseAppDir)
+    outputs.file(msiFile)
+    val isRelease = release
+    doFirst {
+        if (!isRelease) throw GradleException("packageReleaseMsi needs -Palfiere.release: a dev build must never become an MSI.")
+    }
+    commandLine(
+        "wix.exe", "build",
+        "-arch", "x64",
+        // The installer's dialogs; added once with `wix extension add -g WixToolset.UI.wixext/<wix version>`.
+        "-ext", "WixToolset.UI.wixext",
+        "-d", "Version=$msiVersion",
+        "-d", "SourceDir=${releaseAppDir.get().asFile.absolutePath}",
+        "-d", "Icon=${iconsDir.get().file("alfiere.ico").asFile.absolutePath}",
+        "-o", msiFile.get().asFile.absolutePath,
+        wxsFile.asFile.absolutePath,
+    )
+}

@@ -60,14 +60,26 @@ or, for a folder with `alfiere.exe` and its own Java runtime, which runs without
 ```
 
 The folder is `desktopApp/build/compose/binaries/main/app/alfiere`. Only `alfiere.exe` checks in
-the background: when started, it creates a Task Scheduler task named `io.github.cigizeta.alfiere`
-for your user (no administrator rights) and registers its notifications and its links under the
-same name in your part of the registry. While alfiere is in development, both ways keep their data in the repository's `data/`
-folder. To remove the task and the registry entries before deleting alfiere:
+the background: when started, it creates a Task Scheduler task named
+`io.github.cigizeta.alfiere.dev` for your user (no administrator rights) and registers its
+notifications and its links under the same name in your part of the registry. Both ways are
+development builds: they keep their data in the repository's `data/` folder, and their window and
+notifications read "alfiere (dev)", so they never mix with an installed alfiere.
+
+For the installer, a per-user MSI (no administrator rights, removed cleanly from Windows
+Settings), you also need [WiX](https://wixtoolset.org) v7, installed with the .NET SDK's
+`dotnet tool install --global wix`. WiX v7 asks you to accept its Open Source Maintenance Fee
+EULA once (`wix eula accept wix7`); read it first, it is free for most open source use. The
+installer's dialogs need WiX's UI extension, added once with
+`wix extension add -g WixToolset.UI.wixext/7.0.1` (the version matching `wix --version`). Then:
 
 ```bash
-./desktopApp/build/compose/binaries/main/app/alfiere/alfiere.exe --uninstall
+./gradlew -Palfiere.release :desktopApp:packageReleaseMsi
 ```
+
+The MSI is in `desktopApp/build/release/msi`. It installs alfiere into
+`%LOCALAPPDATA%\Programs\alfiere`, with a Start menu entry; the installed alfiere keeps its data
+in `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, which uninstalling leaves in place.
 
 On Android (version 12 or later), you also need the Android SDK (Android Studio's SDK Manager
 installs it) and USB debugging turned on in the phone's developer options. With the phone

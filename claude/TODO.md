@@ -138,7 +138,13 @@ alfiere, silence while open), left to happen on its own with the next real event
   whether anyone runs a node-tlcv server they would like alfiere to watch; build the Settings
   section (a list of URLs, stored in the database) when a real one comes with a request. The
   checker already takes a list of `TlcvServer`s, so the cost stays low.
-- **Windows releases: a zipped folder, no MSI** (the developer, 2026-11-24; replaces the MSI
+- **Windows releases: a per-user MSI from our own WiX source** (msi-v1.md, the developer,
+  2026-11-29), replacing the zip below; with it, the dev build gets its own identity
+  (`io.github.cigizeta.alfiere.dev`, "alfiere (dev)"). Windows built and installed with dialogs,
+  uninstall clean (2026-11-29); still to see per msi-v1.md: the two toasts side by side with a
+  real event. Android's `.dev` debug id comes with the phone pass. Maybe later: the dialogs'
+  banners drawn from the logo instead of WiX's stock ones.
+- **Superseded by msi-v1.md: a zipped folder, no MSI** (the developer, 2026-11-24; replaces the MSI
   plan of 2026-11-23; the reason restated 2026-11-25). Compose's `packageMsi` cannot run
   `alfiere.exe --uninstall` when alfiere is removed from Windows Settings, so an MSI would leave
   the Task Scheduler task and the registry entries behind, a clean uninstall it promises but

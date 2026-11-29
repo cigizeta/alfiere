@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import io.github.cigizeta.alfiere.core.Alfiere
 import io.github.cigizeta.alfiere.core.checker.Checker
 import io.github.cigizeta.alfiere.core.checker.Notifier
 import io.github.cigizeta.alfiere.core.state.notificationText
@@ -40,6 +39,8 @@ import kotlin.concurrent.thread
  * Where the database lives: the repository's data/ in development builds (set by the build), else
  * %LOCALAPPDATA%\io.github.cigizeta.alfiere. AppData folders are first come, first served, so the
  * release folder carries alfiere's reverse-domain identity, not a name another app could pick.
+ * APP_ID is the channel's, so a dev build started without the property still keeps its data
+ * apart from the release's.
  */
 private fun dataDir(): File =
     System.getProperty("alfiere.dataDir")?.let(::File)
@@ -73,10 +74,10 @@ private fun localTimestamp(at: Long): String = logTime.format(Instant.ofEpochMil
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
         "--uninstall" -> {
-            // No installer and no switch, so this is how the task and registry entries go.
+            // Run by the MSI when alfiere is removed (not during an upgrade), before its files
+            // go: the task and the registry entries alfiere wrote itself. The data folder stays.
             ScheduledTask.delete()?.let(System.err::println)
             runCatching { unregisterAll() }.onFailure { System.err.println(it.message) }
-            println("alfiere: background task and registry entries removed; delete the folder to finish.")
             return
         }
         "--check" -> {
@@ -145,7 +146,7 @@ fun main(args: Array<String>) {
                 exitApplication()
             },
             state = state,
-            title = Alfiere.NAME,
+            title = Channel.name,
         ) {
             // Another alfiere (a toast click, or a second start) asked this one to show itself.
             val raised by raises.collectAsState()

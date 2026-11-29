@@ -1,23 +1,25 @@
 package io.github.cigizeta.alfiere.desktop.toast
 
+import io.github.cigizeta.alfiere.desktop.Channel
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 
 /**
- * alfiere's AppUserModelID. Registered per user under HKCU, so no installer and no admin rights
- * are needed; Windows reads the toast header ("alfiere") from this key.
+ * alfiere's AppUserModelID, the release's or the dev build's. Registered per user under HKCU, so
+ * no admin rights are needed; Windows reads the toast header ("alfiere" or "alfiere (dev)") from
+ * this key. The MSI also writes it, so that uninstalling removes it.
  */
-const val APP_ID = "io.github.cigizeta.alfiere"
+val APP_ID: String = Channel.id
 
 /**
  * The URL scheme a toast click launches, so Windows starts alfiere.exe even when it is closed.
  * Schemes are global and the last program to register one wins, so it is alfiere's
  * reverse-domain identity, not "alfiere"; nobody ever reads it.
  */
-const val SCHEME = APP_ID
+val SCHEME: String = APP_ID
 
-private const val IDENTITY_KEY = "Software\\Classes\\AppUserModelId\\$APP_ID"
-private const val SCHEME_KEY = "Software\\Classes\\$SCHEME"
+private val IDENTITY_KEY = "Software\\Classes\\AppUserModelId\\$APP_ID"
+private val SCHEME_KEY = "Software\\Classes\\$SCHEME"
 
 // HKEY_CURRENT_USER is the predefined handle 0x80000001, sign-extended to 64 bits.
 private val HKEY_CURRENT_USER: MemorySegment = MemorySegment.ofAddress(0xFFFFFFFF80000001UL.toLong())
@@ -38,7 +40,7 @@ private val regDeleteTree = advapi32.function("RegDeleteTreeW", INT, PTR, PTR)
  * alfiere.ico among the app's resources) that Windows shows on alfiere's toasts.
  */
 fun registerIdentity(icon: String?) {
-    val values = mutableMapOf<String?, String>("DisplayName" to "alfiere")
+    val values = mutableMapOf<String?, String>("DisplayName" to Channel.name)
     if (icon != null) values["IconUri"] = icon
     writeKey(IDENTITY_KEY, values)
 }

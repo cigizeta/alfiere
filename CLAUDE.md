@@ -84,8 +84,21 @@ broadcasters' games inside alfiere would compete with them.
 * **Planned libraries:** Ktor client (HTTP), kotlinx.serialization, kotlinx.coroutines,
   SQLDelight with SQLite, AndroidX WorkManager.
 * **Notifications:** on Android one channel, "Events"; on Windows real WinRT toasts, with
-  alfiere's own AppUserModelID registered per user (no installer, no admin rights), so the header
-  reads "alfiere" and a click opens the link after alfiere has exited. A Windows service was
+  alfiere's own AppUserModelID registered per user (no admin rights), so the header reads
+  "alfiere" and a click opens the link after alfiere has exited.
+* **Release and dev identities** (the developer, 2026-11-29): the installed release is
+  `io.github.cigizeta.alfiere`, named "alfiere"; every dev build (`run`, `createDistributable`)
+  is `io.github.cigizeta.alfiere.dev`, named "alfiere (dev)", for its AUMID, URL scheme, task
+  and window title, set by the JVM property `alfiere.channel=dev`. Only `-Palfiere.release`
+  builds a release. On Android, the same split comes with the phone pass (debug
+  `applicationIdSuffix = ".dev"`).
+* **Windows releases: a per-user MSI** from our own WiX v7 source (`desktopApp/msi/alfiere.wxs`,
+  `./gradlew -Palfiere.release :desktopApp:packageReleaseMsi`), not Compose's `packageMsi`,
+  which cannot run `alfiere.exe --uninstall` on removal. Installs into
+  `%LOCALAPPDATA%\Programs\alfiere`, one top-level Start menu shortcut (no folder), unsigned;
+  uninstall keeps the data folder. WiX is needed only to build a release; each builder accepts
+  its OSMF EULA once on their own machine (`wix eula accept wix7`), never the build on their
+  behalf. A Windows service was
   rejected: services run in session 0 and cannot notify. `core/` decides that an alert is due and
   each app module's notifier shows it.
 
@@ -120,6 +133,7 @@ broadcasters' games inside alfiere would compete with them.
 * Run the Windows app: `./gradlew :desktopApp:run`
 * Run the tests: `./gradlew check`
 * Self-contained Windows folder (app plus Java runtime): `./gradlew :desktopApp:createDistributable`
+* Release MSI (needs WiX v7): `./gradlew -Palfiere.release :desktopApp:packageReleaseMsi`
 * Build the Android app: `./gradlew :androidApp:assembleDebug`
 * Install it on the connected phone: `./gradlew :androidApp:installDebug`
 
