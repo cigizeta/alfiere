@@ -63,11 +63,9 @@ step 1 (README) and step 2 (open checks).
   resulting path in chat or in any committed file, since it contains the user name.
 - `data/` starts empty there: a fresh watch list for the dev build.
 - WiX v7 and the .NET SDK only if building the MSI there.
-- **Tablet emulator:** the reason for this machine. CLAUDE.md still says "No emulator"; the
-  developer is to decide whether to allow one for large-screen checks only (proposed wording:
-  "No emulator for everyday work; a tablet emulator on a second machine, occasionally, only to
-  check large-screen layouts"). Then one tablet profile, both orientations: Radar, Settings,
-  notifications.
+- **Tablet emulator, sanity only** (the developer, 2026-11-29): one tablet profile, both
+  orientations: Radar, Settings, notifications. It does not block the release; Android is used
+  by the developer alone, on the phone, as the debug installation.
 
 **Still open before the release** (release-v2.md, step 4): phone background notification, none
 while open, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies

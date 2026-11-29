@@ -6,10 +6,10 @@ Agreed with the developer on 2026-11-29. Supersedes the release notes scattered 
 ## Goal
 
 A GitHub release, `26.12.0` at the earliest (any December change bumps the version), from which
-people install alfiere on Windows without any store and without building it. Android phones and
-tablets are still supported, but only by building from source (the developer, 2026-11-29: no
-release APK). No deadline (the developer, 2026-11-29): it ships when everything below is
-verified, tablets included.
+people install alfiere on Windows without any store and without building it. Android is the
+developer's own: in practice only they use it, on their phone, as the debug installation (the
+developer, 2026-11-29: no release APK). Anyone else can build it from source, unsupported. No
+deadline (the developer, 2026-11-29): it ships when everything below is verified.
 
 ## What the release contains
 
@@ -31,8 +31,8 @@ at most 600 sp wide).
   "alfiere (dev)") is what Android users install. The optional personal key in
   `local.properties` stays as it is.
 - **Signing:** Windows unsigned, as before (SmartScreen: "More info", "Run anyway").
-- **Tablets block the release** (the developer, 2026-11-29): they must be verified, with a tablet
-  emulator on the second machine, since no tablet is at hand.
+- **Tablets: a sanity check only** (the developer, 2026-11-29): a tablet emulator on the second
+  machine, once, both orientations; it does not block the release.
 - **No store** of any kind, as CLAUDE.md says.
 
 ## Steps
@@ -45,7 +45,8 @@ at most 600 sp wide).
      icons (launcher, themed, notification), dark mode, the keyboard over the Settings field.
    - Windows (msi-v1.md): toasts from release and dev side by side; same-version reinstall keeps
      the task; a fresh MSI with the current UI.
-   - Tablet: emulator, both orientations; Radar, Settings, notifications.
+   - Tablet (sanity only, not blocking): emulator, both orientations; Radar, Settings,
+     notifications.
 3. **Going public** (TODO.md): tell the broadcasters what alfiere reads; make the repository
    public (a release on a private repository is invisible); restore CI's push and pull request
    triggers.
@@ -56,5 +57,4 @@ at most 600 sp wide).
 ## Verification of the release itself
 
 On a clean Windows user account: download from the release page, check the SHA-256, install, add
-an engine, see Radar fill, wait for one background notification. On the phone, from a fresh
-clone: `installDebug`, then the same.
+an engine, see Radar fill, wait for one background notification.

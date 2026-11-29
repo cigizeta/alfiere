@@ -112,7 +112,10 @@ broadcasters' games inside alfiere would compete with them.
   optional and occasional (installing the SDK, a breakpoint debugger).
 * **Android SDK:** installed through Android Studio's SDK Manager or the command-line tools;
   `local.properties` (gitignored) names it, and `platform-tools` on `PATH` gives `adb`.
-* **No emulator.** Android runs on a real phone, over USB or ADB over Wi-Fi, with `adb logcat`.
+* **No emulator for everyday work.** Android runs on a real phone, over USB or ADB over Wi-Fi,
+  with `adb logcat`; a tablet emulator on a second machine only for a sanity check of
+  large-screen layouts (the developer, 2026-11-29). In practice Android is the developer's own,
+  installed as the debug build; releases ship no APK.
 * **Testing order** (the developer, 2026-11-22): every phase writes the code for both platforms
   but is verified on Windows; the phone gets one dedicated pass at the end.
 * **CI on demand** (the developer, 2026-11-22): `ci.yml` runs only when started by hand
