@@ -49,11 +49,9 @@ Done on 2026-11-29 (committed and pushed, except this note and release-v2.md if 
   are sized by measuring their labels; content at most 600 sp wide, centred, scrollbar at the
   window's edge.
 
-**Where it stopped:** release-v2.md step 2, the Android signing key. Nothing written for the
-release build yet. The developer creates the key with `keytool` (only the public handle in the
-certificate's name), names it in `local.properties`, and backs it up outside the machine. Then
-Claude writes step 1 (release build type, signed APK task). Once the key is in place, debug
-builds use it too: uninstall "alfiere (dev)" from the phone once before the next `installDebug`.
+**Where it stopped:** no release APK after all (the developer, 2026-11-29): the release is the
+MSI only, and Android users build from source. No signing key to create. Next: release-v2.md
+step 1 (README) and step 2 (open checks).
 
 **Setting up the second machine** (nothing here is in Git):
 
@@ -63,8 +61,6 @@ builds use it too: uninstall "alfiere (dev)" from the phone once before the next
   `Android/Sdk` under `%LOCALAPPDATA%`. Claude may write this file (it asks first, like every
   write): find the SDK there (it holds `platform-tools/`), write the line, and never quote the
   resulting path in chat or in any committed file, since it contains the user name.
-- The key's four lines in `local.properties` once the key exists: one key, created once, copied
-  between machines, never two. The developer backs it up in a secure place (2026-11-29).
 - `data/` starts empty there: a fresh watch list for the dev build.
 - WiX v7 and the .NET SDK only if building the MSI there.
 - **Tablet emulator:** the reason for this machine. CLAUDE.md still says "No emulator"; the
@@ -135,7 +131,7 @@ alfiere, silence while open), left to happen on its own with the next real event
 ## Next
 
 - **The first public release** (release-v2.md, the developer, 2026-11-29): `26.12.0` at the
-  earliest, an MSI and a signed APK on GitHub Releases, no store; tablets verified before it
+  earliest, an MSI on GitHub Releases, no APK (Android built from source), no store; tablets verified before it
   ships; no deadline.
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
