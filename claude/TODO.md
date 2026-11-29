@@ -130,7 +130,8 @@ alfiere, silence while open), left to happen on its own with the next real event
 
 - **No releases** (the developer, 2026-11-29): alfiere is for the developer alone; squash merges
   to `main`, the repository public as-is. The older items below about releases, announcements
-  and testers are superseded.
+  and testers are superseded. Windows is almost done; once alfiere stabilizes, the developer's
+  PCs run only the MSI build, dev builds stay for development.
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
