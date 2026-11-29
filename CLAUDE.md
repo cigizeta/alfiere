@@ -26,12 +26,10 @@ the board to others.
   program could also claim (an AppData folder, a Task Scheduler task, a URL scheme, a registry
   key, an AppUserModelID) is `io.github.cigizeta.alfiere`, since Windows resolves no name
   conflicts; "alfiere" stays for what people read (window title, toast header, Start menu).
-* **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
-  then public, announced on the CCRL forum and TalkChess, for people who clone and build it. No app
-  stores planned (the developer, 2026-11-23): alfiere relies on shaky interfaces of other software,
-  and store review would delay the fixes their breakages need; one only if the community welcomes
-  or asks for it, and not before. Early testers are CCRL
-  testers and engine developers, never friends and family.
+* **Audience: the developer alone** (the developer, 2026-11-29). The repository goes public as-is,
+  for whoever wants to clone and build it, but alfiere is not a product: no releases, no
+  announcement, no support, no app stores. Work lands on `main` by squash merges only. Wording in
+  docs and the README never promises anything to other users.
 
 ### Core Goals
 
@@ -114,8 +112,7 @@ broadcasters' games inside alfiere would compete with them.
   `local.properties` (gitignored) names it, and `platform-tools` on `PATH` gives `adb`.
 * **No emulator for everyday work.** Android runs on a real phone, over USB or ADB over Wi-Fi,
   with `adb logcat`; a tablet emulator on a second machine only for a sanity check of
-  large-screen layouts (the developer, 2026-11-29). In practice Android is the developer's own,
-  installed as the debug build; releases ship no APK.
+  large-screen layouts (the developer, 2026-11-29). Android is installed as the debug build.
 * **Testing order** (the developer, 2026-11-22): every phase writes the code for both platforms
   but is verified on Windows; the phone gets one dedicated pass at the end.
 * **CI on demand** (the developer, 2026-11-22): `ci.yml` runs only when started by hand

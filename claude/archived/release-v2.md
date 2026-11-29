@@ -1,5 +1,10 @@
 # release-v2: the first public release, with no store
 
+Superseded, see CLAUDE.md (Audience): no releases at all (the developer, 2026-11-29). alfiere is
+for the developer alone; work lands on `main` by squash merges, and the repository goes public
+as-is. The open checks below (phone, Windows toasts, tablet sanity) still stand, tracked in
+TODO.md.
+
 Agreed with the developer on 2026-11-29. Supersedes the release notes scattered in TODO.md
 (zip, then MSI); release-v1.md stays archived.
 

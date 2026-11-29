@@ -49,9 +49,9 @@ Done on 2026-11-29 (committed and pushed, except this note and release-v2.md if 
   are sized by measuring their labels; content at most 600 sp wide, centred, scrollbar at the
   window's edge.
 
-**Where it stopped:** no release APK after all (the developer, 2026-11-29): the release is the
-MSI only, and Android users build from source. No signing key to create. Next: release-v2.md
-step 1 (README) and step 2 (open checks).
+**Where it stopped:** no releases at all (the developer, 2026-11-29): alfiere is for the
+developer alone, work lands on `main` by squash merges, the repository goes public as-is, with
+no announcement. release-v2.md is archived. Next: the open checks below.
 
 **Setting up the second machine** (nothing here is in Git):
 
@@ -67,7 +67,7 @@ step 1 (README) and step 2 (open checks).
   orientations: Radar, Settings, notifications. It does not block the release; Android is used
   by the developer alone, on the phone, as the debug installation.
 
-**Still open before the release** (release-v2.md, step 4): phone background notification, none
+**Still open:** phone background notification, none
 while open, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies
 and same-version reinstall; Add and Remove in Settings still a fixed 104 dp (measure them like
 the row buttons?); README status line outdated.
@@ -128,9 +128,9 @@ alfiere, silence while open), left to happen on its own with the next real event
 
 ## Next
 
-- **The first public release** (release-v2.md, the developer, 2026-11-29): `26.12.0` at the
-  earliest, an MSI on GitHub Releases, no APK (Android built from source), no store; tablets verified before it
-  ships; no deadline.
+- **No releases** (the developer, 2026-11-29): alfiere is for the developer alone; squash merges
+  to `main`, the repository public as-is. The older items below about releases, announcements
+  and testers are superseded.
 
 - **Phase 1** (ccrl-live-v1.md): ccrl.live events: adapter, watch list, detection and dedup,
   Events and Settings screens, Android job, Windows toast spike then toasts and task, contract
