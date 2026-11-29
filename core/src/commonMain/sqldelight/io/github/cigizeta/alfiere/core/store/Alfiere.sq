@@ -2,7 +2,9 @@
 -- (N.sqm upgrades version N to N+1), so an existing database, and the alert history that prevents
 -- repeated alerts, survives updates.
 
--- The watch list. key is the normalized name (trimmed, lowercase), unique.
+-- The watch list. key is the normalized name (trimmed, lowercase), unique. Every entry matches
+-- as a substring; mode is left from an exact mode removed on 2026-11-29, written as CONTAINS and
+-- never read, kept so that no database needs a migration.
 CREATE TABLE watched_engines (
     key TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,

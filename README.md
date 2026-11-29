@@ -24,7 +24,8 @@ tested on a phone.
 
 ## What it does
 
-- **Your watch list:** the engines you follow, by exact name or part of it.
+- **Your watch list:** the engines you follow, by name or part of it: "Fattorini" finds every
+  version, "Fattorini 1.2" only that one (and any name containing it).
 - **What they are doing now:** one row per engine and event, either playing ("vs" the opponent,
   with a button to watch the game) or off the board between games, with a button to the event.
 - **One notification per check:** "Fattorini 1.2 is playing in HobNobbing With Royalty", or "3 new

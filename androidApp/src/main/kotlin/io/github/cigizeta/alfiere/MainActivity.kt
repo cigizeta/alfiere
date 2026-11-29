@@ -3,15 +3,12 @@ package io.github.cigizeta.alfiere
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import io.github.cigizeta.alfiere.ui.App
-import io.github.cigizeta.alfiere.ui.HelpItem
 import io.github.cigizeta.alfiere.ui.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -65,20 +62,6 @@ class MainActivity : ComponentActivity() {
             override val refreshes = Radar.updates
             override val showRadar = this@MainActivity.showRadar
             override val phoneLayout = true
-            override val help = listOf(
-                HelpItem(
-                    "alfiere needs notifications to tell you when a watched engine is playing.",
-                    "Notification settings",
-                ) { open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) },
-                HelpItem(
-                    "If alerts come very late, let alfiere run without battery optimization.",
-                    "Battery optimization",
-                ) { open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) },
-                HelpItem(
-                    "If alfiere stops checking after weeks unopened, turn off \"Pause app activity if unused\".",
-                    "App info",
-                ) { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) },
-            )
         }
         setContent { App(platform) }
     }
@@ -101,9 +84,5 @@ class MainActivity : ComponentActivity() {
         Radar.foreground = false
         visible.value = false
         super.onPause()
-    }
-
-    private fun open(intent: Intent) {
-        runCatching { startActivity(intent) }
     }
 }

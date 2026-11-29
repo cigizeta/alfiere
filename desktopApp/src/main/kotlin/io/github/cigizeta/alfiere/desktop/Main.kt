@@ -24,7 +24,6 @@ import io.github.cigizeta.alfiere.desktop.toast.registerScheme
 import io.github.cigizeta.alfiere.desktop.toast.showToast
 import io.github.cigizeta.alfiere.desktop.toast.unregisterAll
 import io.github.cigizeta.alfiere.ui.App
-import io.github.cigizeta.alfiere.ui.HelpItem
 import io.github.cigizeta.alfiere.ui.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -132,7 +131,6 @@ fun main(args: Array<String>) {
         override val showRadar = raises
         override val refreshes = updates
         override val visible = shown
-        override val help = emptyList<HelpItem>()
     }
     application {
         val state = rememberWindowState()

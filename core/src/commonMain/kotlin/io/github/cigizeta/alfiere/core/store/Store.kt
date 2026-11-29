@@ -6,7 +6,6 @@ import io.github.cigizeta.alfiere.core.http.HttpCache
 import io.github.cigizeta.alfiere.core.matching.key
 import io.github.cigizeta.alfiere.core.model.Alert
 import io.github.cigizeta.alfiere.core.model.AlertKey
-import io.github.cigizeta.alfiere.core.model.MatchMode
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.sources.ccrllive.KnownEvent
 
@@ -48,9 +47,10 @@ class Store(driver: SqlDriver) : HttpCache {
     // Watch list.
 
     fun watched(): List<WatchedEngine> =
-        q.selectWatched().executeAsList().map { WatchedEngine(it.name, MatchMode.valueOf(it.mode)) }
+        q.selectWatched().executeAsList().map { WatchedEngine(it.name) }
 
-    fun watch(entry: WatchedEngine) = q.upsertWatched(entry.key(), entry.name.trim(), entry.mode.name)
+    // The mode column outlived the exact mode; it is always CONTAINS (see Alfiere.sq).
+    fun watch(entry: WatchedEngine) = q.upsertWatched(entry.key(), entry.name.trim(), "CONTAINS")
 
     fun unwatch(entry: WatchedEngine) = q.deleteWatched(entry.key())
 

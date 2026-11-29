@@ -58,7 +58,7 @@ For the phone pass, the commands:
   since 2026-11-29)
 
 What to check, in order: (1) first start: the notification permission prompt, Radar filled from
-the sources; (2) Settings: watch list, the three help buttons each opening the right system page;
+the sources; (2) Settings: watch list (the help section was removed, the developer, 2026-11-29);
 (3) background: with alfiere closed, a real change gives one notification on the "Events"
 channel, a tap opens Radar, "Close" or a swipe dismisses it; WorkManager may take an hour or
 more for the first run; (4) no notification while alfiere is in the foreground; (5) icons:

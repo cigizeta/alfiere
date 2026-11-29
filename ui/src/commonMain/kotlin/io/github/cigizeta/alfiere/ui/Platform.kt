@@ -38,9 +38,6 @@ interface Platform {
     /** Changes when the user arrives from a notification: the Radar tab is shown. */
     val showRadar: StateFlow<Int>
 
-    /** Platform help in Settings: a sentence and, optionally, a button that opens a system page. */
-    val help: List<HelpItem>
-
     /**
      * The phone's layout: Radar and Settings in a bottom navigation bar, as phone apps have them,
      * and buttons as wide as their labels. Otherwise (Windows) tabs at the top and buttons of one
@@ -48,5 +45,3 @@ interface Platform {
      */
     val phoneLayout: Boolean get() = false
 }
-
-class HelpItem(val text: String, val action: String? = null, val run: (() -> Unit)? = null)

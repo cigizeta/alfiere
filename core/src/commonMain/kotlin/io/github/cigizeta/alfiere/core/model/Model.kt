@@ -1,10 +1,11 @@
 package io.github.cigizeta.alfiere.core.model
 
-/** How a watched name is compared with the names a broadcaster shows. */
-enum class MatchMode { CONTAINS, EXACT }
-
-/** One entry of the user's watch list. */
-data class WatchedEngine(val name: String, val mode: MatchMode = MatchMode.CONTAINS)
+/**
+ * One entry of the user's watch list, matched as a substring of the names a broadcaster shows
+ * (the developer, 2026-11-29: an exact mode could only miss events, as when a new version
+ * appears, and typing the full name already narrows a substring).
+ */
+data class WatchedEngine(val name: String)
 
 /**
  * The identity of an alert: at most one per (source, event, watched entry), ever. The watched

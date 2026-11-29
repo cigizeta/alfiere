@@ -27,7 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.state.EngineState
 import io.github.cigizeta.alfiere.core.state.engineStates
@@ -90,11 +98,28 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
             return@Column
         }
 
+        // On a phone the row buttons share one width, so they form a column: the widest source
+        // label among the rows, measured in the current font and font size, plus the button's
+        // padding. It follows the user's font scale, which a fixed width could not.
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelLarge
+        val density = LocalDensity.current
+        val direction = LocalLayoutDirection.current
+        val buttonWidth = remember(rows, labelStyle, density, direction) {
+            val widest = rows.maxOf { measurer.measure(it.source, labelStyle, maxLines = 1).size.width }
+            val padding = ButtonDefaults.ContentPadding
+            with(density) { widest.toDp() } + padding.calculateStartPadding(direction) + padding.calculateEndPadding(direction)
+        }
+
         val list = rememberLazyListState()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(state = list, modifier = Modifier.fillMaxWidth().padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                state = list,
+                modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 8.dp),
+            ) {
                 items(rows, key = { it.key }) { r ->
-                    EngineItem(r) { uri.openUri(r.link) }
+                    if (platform.phoneLayout) PhoneEngineItem(r, buttonWidth) { uri.openUri(r.link) } else EngineItem(r) { uri.openUri(r.link) }
                 }
             }
             ListScrollbar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
@@ -125,12 +150,53 @@ private fun EngineItem(r: EngineState, onOpen: () -> Unit) {
             )
         }
         // A live game gets the louder button; the event page can wait. Neither as loud as "Check now".
+        // The label is only the broadcaster (the developer, 2026-11-29): the button's style says
+        // whether it opens a game or an event.
         if (playing) {
-            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text("Watch on ${r.source}") }
+            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(r.source) }
         } else {
-            OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text("Open on ${r.source}") }
+            OutlinedButton(onClick = onOpen, modifier = Modifier.width(BUTTON_WIDTH)) { Text(r.source) }
         }
     }
+}
+
+/**
+ * One row on a phone, too narrow for one line: the engine with its dot, the event below it, then
+ * the status with the button, as wide as its label, at the right. All text starts past the dot.
+ */
+@Composable
+private fun PhoneEngineItem(r: EngineState, buttonWidth: Dp, onOpen: () -> Unit) {
+    val playing = r.playing
+    val indent = Modifier.padding(start = DOT_SIZE + 8.dp)
+    Column(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PresenceDot(playing)
+            Text(r.engine, style = MaterialTheme.typography.titleMedium)
+        }
+        Text(r.event, indent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(indent.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                r.status,
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (playing) {
+                FilledTonalButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
+            } else {
+                OutlinedButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
+            }
+        }
+    }
+}
+
+/**
+ * A source on a button, on one line. Its width is measured to fit, so the "..." is only a guard
+ * against a rounding pixel, never the normal case.
+ */
+@Composable
+private fun SourceLabel(source: String) {
+    Text(source, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 private val DOT_SIZE = 10.dp

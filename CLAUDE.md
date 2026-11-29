@@ -40,7 +40,9 @@ Once the user knows an event is running, they follow it on the broadcaster's sit
 alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
 broadcasters' games inside alfiere would compete with them.
 
-1. **Watch list:** the user's list of engine names (exact or substring).
+1. **Watch list:** the user's list of engine names, each matched as a case-insensitive substring
+   (the developer, 2026-11-29: no exact mode; it could only miss events, and the full name
+   already narrows a substring).
 2. **A notification when the state changes** (the developer, 2026-11-23): the state is one row per
    (running event, watched engine), playing or off the board; a background check whose state
    differs from the previous check's (a row appearing, disappearing or changing) shows one
@@ -161,8 +163,8 @@ Two screens, the same on both platforms:
 * **Radar:** a state, as of the last check: one row per (running event, watched engine), either
   "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
   event. Checks are automatic, plus "Check now" beside the snapshot's timestamp; no log on screen.
-* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications, and the
-  Android help (battery optimization, "pause app activity if unused"). Background checks are
+* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications. No help
+  text on any platform (the developer, 2026-11-29). Background checks are
   always on, with no switch (the developer, 2026-11-23).
 
 Every link opens the system browser. One notification per check, however many new events it

@@ -1,6 +1,5 @@
 package io.github.cigizeta.alfiere.core.matching
 
-import io.github.cigizeta.alfiere.core.model.MatchMode
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,23 +7,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class MatchingTest {
-    private val contains = WatchedEngine("Testengine")
-    private val exact = WatchedEngine("Testengine 1.2", MatchMode.EXACT)
+    private val entry = WatchedEngine("Testengine")
 
     @Test
-    fun containsIgnoresCaseAndSpaces() {
-        assertTrue(contains.matches("Testengine 1.2"))
-        assertTrue(contains.matches("TESTENGINE 1.2 64-BIT"))
+    fun substringIgnoresCaseAndSpaces() {
+        assertTrue(entry.matches("Testengine 1.2"))
+        assertTrue(entry.matches("TESTENGINE 1.2 64-BIT"))
         assertTrue(WatchedEngine("  testengine ").matches("Testengine 1.2"))
-        assertFalse(contains.matches("Otherengine 3"))
+        assertFalse(entry.matches("Otherengine 3"))
     }
 
     @Test
-    fun exactIgnoresCaseSpacesAnd64Bit() {
-        assertTrue(exact.matches("Testengine 1.2"))
-        assertTrue(exact.matches(" TESTENGINE 1.2 64-BIT "))
-        assertFalse(exact.matches("Testengine 1.21"))
-        assertFalse(exact.matches("Testengine 1"))
+    fun fullNameStillFindsLaterVersionsAndSuffixes() {
+        val full = WatchedEngine("Testengine 1.2")
+        assertTrue(full.matches("Testengine 1.2"))
+        assertTrue(full.matches(" TESTENGINE 1.2 64-BIT "))
+        assertTrue(full.matches("Testengine 1.21"))
+        assertFalse(full.matches("Testengine 1.3"))
     }
 
     @Test
