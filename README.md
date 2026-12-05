@@ -9,10 +9,6 @@
 
 # alfiere
 
-<a href="LICENSE"><img src="https://img.shields.io/github/license/cigizeta/alfiere?color=009E73&style=for-the-badge" alt="License"></a>
-
-<br>
-
 </div>
 
 **alfiere** is a radar for computer chess engines: it tells you when the engines you follow
