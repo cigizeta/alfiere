@@ -34,12 +34,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /**
  * The widest the screens' content gets, centred: in a wide window the row buttons stay near
@@ -72,40 +68,19 @@ fun App(platform: Platform) {
     val showRadar by platform.showRadar.collectAsState()
     LaunchedEffect(showRadar) { if (showRadar > 0) tab = 0 }
 
-    // The checks are automatic; the screens just reread the database after each.
-    var lastCheck by remember { mutableStateOf<TimeMark?>(null) }
-    // A check can be cancelled midway (alfiere hidden during the 5-minute loop's check), so
-    // `checking` is reset in a finally: left true, it would block every later check and leave
-    // "Check now" disabled for good.
+    // Checks run every 15 minutes in the background, or when "Check now" asks; never on opening
+    // alfiere nor on a timer while it is on screen (the developer, 2026-12-05): a notification's
+    // click follows a check by minutes at most, and the broadcasters get no extra requests. The
+    // screens reread the database after each check, the background's included (refreshes).
+    // `checking` is reset in a finally: left true, it would leave "Check now" disabled for good.
     suspend fun runCheck() {
         if (checking) return
         checking = true
         try {
             withContext(Dispatchers.Default) { runCatching { platform.checkNow() } }
-            lastCheck = TimeSource.Monotonic.markNow()
             local++
         } finally {
             checking = false
-        }
-    }
-
-    // Opening alfiere runs a check: at start (the effect's first run) and at each reopening,
-    // but not again within a minute, to stay polite to the servers. "Check now" always checks.
-    // The check runs in the screen's scope, not the effect's: a reopening restarts the effect,
-    // and on Android one comes right after the start, when the notification permission prompt
-    // closes; it must not cancel the start's check, which is nearly done.
-    val opened by platform.opened.collectAsState()
-    LaunchedEffect(opened) {
-        val last = lastCheck
-        if (last == null || last.elapsedNow() >= 1.minutes) scope.launch { runCheck() }
-    }
-    // While alfiere is on screen, a check every 5 minutes; hidden, only the 15-minute
-    // background checks run. One /broadcasts request is about 3 KB.
-    val visible by platform.visible.collectAsState()
-    LaunchedEffect(visible) {
-        while (visible) {
-            delay(5.minutes)
-            runCheck()
         }
     }
 

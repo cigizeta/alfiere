@@ -9,22 +9,10 @@ interface Platform {
     val store: Store
 
     /**
-     * Runs one check now (network, database, check log). Its changes pop up a notification like a
-     * background check's: alfiere works through notifications, open or not.
+     * Runs one check now (network, database, check log), for "Check now". A new game pops up a
+     * notification like a background check's: alfiere works through notifications, open or not.
      */
     suspend fun checkNow(): List<SourceReport>
-
-    /**
-     * Changes each time alfiere is opened after the start: the window raised, the app back in the
-     * foreground. Each change, and the start, runs a check.
-     */
-    val opened: StateFlow<Int>
-
-    /**
-     * Whether alfiere is on screen: the window not minimized, the app in the foreground. While it
-     * is, a check runs every 5 minutes, so the games shown stay fresh.
-     */
-    val visible: StateFlow<Boolean>
 
     /**
      * [at] as a local timestamp for the Radar screen's "Last checked at", such as

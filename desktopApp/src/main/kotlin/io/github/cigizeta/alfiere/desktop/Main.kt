@@ -144,8 +144,6 @@ fun main(args: Array<String>) {
     val http = Http(store)
     val raises = MutableStateFlow(0)
     val updates = MutableStateFlow(0)
-    // The window is not minimized: the 5-minute checks run.
-    val shown = MutableStateFlow(true)
     instance.listen { message ->
         when (message) {
             Instance.RAISE -> raises.update { it + 1 }
@@ -157,11 +155,9 @@ fun main(args: Array<String>) {
         override val store = store
         override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check()
         override fun timestamp(at: Long) = localTimestamp(at)
-        // A raise comes from a toast click or a second start: check and show Radar.
-        override val opened = raises
+        // A raise comes from a toast click or a second start: show Radar, without a check.
         override val showRadar = raises
         override val refreshes = updates
-        override val visible = shown
     }
     application {
         val state = rememberWindowState()
@@ -186,7 +182,6 @@ fun main(args: Array<String>) {
                     window.requestFocus()
                 }
             }
-            LaunchedEffect(state.isMinimized) { shown.value = !state.isMinimized }
             App(platform)
         }
     }

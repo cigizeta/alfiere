@@ -31,13 +31,8 @@ class MainActivity : ComponentActivity() {
         askBatteryOnce()
     }
 
-    // Bumped at each return to the foreground (a check) and at each notification tap (Radar tab).
-    private val opened = MutableStateFlow(0)
+    // Bumped at each notification tap: the Radar tab is shown.
     private val showRadar = MutableStateFlow(0)
-    private var resumedOnce = false
-
-    // Resumed: the 5-minute checks run.
-    private val visible = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Phones portrait only (the developer, 2026-11-29): in landscape the bars and the header
@@ -73,8 +68,6 @@ class MainActivity : ComponentActivity() {
         val platform = object : Platform {
             override val store = Radar.store(context)
             override suspend fun checkNow() = Radar.check(context, background = false)
-            override val opened = this@MainActivity.opened
-            override val visible = this@MainActivity.visible
             override fun timestamp(at: Long): String {
                 val time = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
                 val today = time.toLocalDate() == LocalDate.now(time.zone)
@@ -106,20 +99,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        // Tapping the notification while alfiere is open: show the Radar tab (onResume checks).
+        // Tapping the notification while alfiere is open: show the Radar tab.
         super.onNewIntent(intent)
         showRadar.update { it + 1 }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        visible.value = true
-        // The first resume follows onCreate, whose start already runs a check.
-        if (resumedOnce) opened.update { it + 1 } else resumedOnce = true
-    }
-
-    override fun onPause() {
-        visible.value = false
-        super.onPause()
     }
 }

@@ -56,6 +56,8 @@ broadcasters' games inside alfiere would compete with them.
    since the feeds publish no future start times and a wrong guess misses an event. Checks go on
    with the screen off (the developer, 2026-12-05): the Windows task runs on battery and catches
    up after sleep without waking the PC; Android asks once for the battery optimisation exemption.
+   **No other checks** (the developer, 2026-12-05): none on opening alfiere or clicking its
+   notification, none on a timer while it is on screen; only "Check now" adds one.
 
 ### Explicit Non-Goals
 
@@ -169,7 +171,8 @@ wide windows and tablets keep the buttons near their text:
 
 * **Radar:** a state, as of the last check: one row per (running event, watched engine), either
   "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
-  event. Checks are automatic, plus "Check now" beside the snapshot's timestamp; no log on screen.
+  event. Checks run in the background, plus "Check now" beside the snapshot's timestamp; no log
+  on screen.
 * **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications. No help
   text on any platform (the developer, 2026-11-29). Background checks are
   always on, with no switch (the developer, 2026-11-23).
@@ -256,7 +259,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
 3. **Be polite to community servers:** always send an identifying `User-Agent` (`alfiere/<version>`),
    honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (every
-   15 minutes in the background, every 5 minutes while alfiere is on screen), never read move
+   15 minutes in the background, otherwise only on "Check now"), never read move
    streams, and honor pushback: a `429` or `503` pauses that source until its `Retry-After`
    (1 hour without one, clamped to 15 minutes..24 hours), for every check, "Check now" included.
 4. **Notify new games only:** never pop up for a game the previous check already had.
