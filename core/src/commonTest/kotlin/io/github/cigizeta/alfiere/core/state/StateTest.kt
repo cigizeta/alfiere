@@ -1,0 +1,35 @@
+package io.github.cigizeta.alfiere.core.state
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class StateTest {
+    private fun row(engine: String, vararg opponents: String) =
+        EngineState("ccrl.live", "Test Cup", engine, opponents.toList(), "https://ccrl.live/16001")
+
+    @Test
+    fun noChange() {
+        assertTrue(changes(listOf(row("Alpha", "Beta")), listOf(row("Alpha", "Beta"))).isEmpty())
+    }
+
+    @Test
+    fun spellingAndOrderDoNotCount() {
+        val before = listOf(row("Alpha", "Beta 2.0", "Gamma"))
+        val now = listOf(row("ALPHA 64-BIT", "Gamma", "BETA 2.0 64-BIT"))
+        assertTrue(changes(before, now).isEmpty())
+    }
+
+    @Test
+    fun appearedChangedAndGone() {
+        val before = listOf(row("Alpha", "Beta"), row("Delta"))
+        val now = listOf(row("Alpha"), row("Epsilon", "Zeta"))
+        val c = changes(before, now).associate { it.engine to it.status }
+        assertEquals(mapOf("Alpha" to "off the board", "Epsilon" to "vs Zeta", "Delta" to "event over"), c)
+    }
+
+    @Test
+    fun newOpponentIsAChange() {
+        assertEquals(1, changes(listOf(row("Alpha", "Beta")), listOf(row("Alpha", "Gamma"))).size)
+    }
+}

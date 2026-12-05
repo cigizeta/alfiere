@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  alfiere's notification icon: ic_launcher_monochrome.xml's one-colour bishop head at 24 dp, which
+  Android tints. The head spans 24.8 units of the logo's 45-unit drawing box, outline included;
+  scaled by 0.887 around its centre (22.5, 15.8) it fills 22 of the 24 dp.
+
+  Copyright (C) 2026 Calogero Zarba. AGPL-3.0-or-later, with an additional term under its section
+  7(e): not to be used for a modified version of alfiere. See the README's License section.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <group
+        android:scaleX="0.887"
+        android:scaleY="0.887"
+        android:translateX="-7.96"
+        android:translateY="-2.01">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.2"
+            android:strokeLineJoin="round"
+            android:pathData="M 19.5 7 A 3 3 0 1 1 25.5 7 A 3 3 0 1 1 19.5 7 Z
+                M 22.5 10 C 24.375 11 25.906 12.25 27.086 13.64 L 22.5 20 L 29.563 18.125 C 30.5 21.25 30 24.5 28 27 L 17 27 C 13 22 15 14 22.5 10 Z" />
+    </group>
+</vector>

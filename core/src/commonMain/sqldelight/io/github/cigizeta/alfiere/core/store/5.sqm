@@ -1,0 +1,3 @@
+-- Version 5 to 6: which game each board holds, so a check tells a new game from a continuing one.
+ALTER TABLE boards ADD COLUMN game TEXT NOT NULL DEFAULT '';
+ALTER TABLE boards ADD COLUMN plies INTEGER;

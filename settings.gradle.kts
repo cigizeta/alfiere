@@ -1,4 +1,4 @@
-rootProject.name = "porreca"
+rootProject.name = "alfiere"
 
 pluginManagement {
     repositories {
@@ -22,4 +22,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core", ":ui", ":androidApp", ":desktopApp")
+include(":core", ":ui", ":androidApp", ":desktopApp", ":iconGen")

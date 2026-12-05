@@ -1,0 +1,11 @@
+-- Version 3 to 4: the last snapshot of every board, for the games list.
+CREATE TABLE boards (
+    source TEXT NOT NULL,
+    port INTEGER NOT NULL,
+    white TEXT NOT NULL,
+    black TEXT NOT NULL,
+    event TEXT NOT NULL,
+    link TEXT NOT NULL,
+    seen_at INTEGER NOT NULL,
+    PRIMARY KEY (source, port)
+);

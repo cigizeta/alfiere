@@ -20,22 +20,23 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.isFile) file.inputStream().use { load(it) }
 }
-val keystorePath: String? = localProperties.getProperty("porreca.keystore")
-val keystorePassword: String? = localProperties.getProperty("porreca.keystore.password")
-val keyAlias: String? = localProperties.getProperty("porreca.key.alias")
-val keyPassword: String? = localProperties.getProperty("porreca.key.password")
+val keystorePath: String? = localProperties.getProperty("alfiere.keystore")
+val keystorePassword: String? = localProperties.getProperty("alfiere.keystore.password")
+val keyAlias: String? = localProperties.getProperty("alfiere.key.alias")
+val keyPassword: String? = localProperties.getProperty("alfiere.key.password")
 val hasPersonalKey = listOf(keystorePath, keystorePassword, keyAlias, keyPassword).all { it != null }
 
 android {
-    namespace = "io.github.cigizeta.porreca"
+    namespace = "io.github.cigizeta.alfiere"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "io.github.cigizeta.porreca"
+        applicationId = "io.github.cigizeta.alfiere"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.version.toString()
         versionCode = calYear.toInt() * 10000 + calMonth.toInt() * 100 + calRelease.toInt()
+        manifestPlaceholders["appLabel"] = "alfiere"
     }
 
     signingConfigs {
@@ -50,7 +51,12 @@ android {
     }
 
     buildTypes {
+        // A debug build is its own app, as on Windows: its own id, data and notifications, and
+        // the name "alfiere (dev)" in the launcher, the notifications and Settings, so it can sit
+        // beside a release and is never mistaken for one.
         debug {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "alfiere (dev)"
             if (hasPersonalKey) signingConfig = signingConfigs.getByName("personal")
         }
     }
@@ -71,4 +77,5 @@ kotlin {
 dependencies {
     implementation(project(":ui"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.work.runtime)
 }

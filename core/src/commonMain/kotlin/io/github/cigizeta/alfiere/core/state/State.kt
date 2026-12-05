@@ -1,0 +1,83 @@
+package io.github.cigizeta.alfiere.core.state
+
+import io.github.cigizeta.alfiere.core.matching.matches
+import io.github.cigizeta.alfiere.core.model.WatchedEngine
+import io.github.cigizeta.alfiere.core.store.BoardRow
+import io.github.cigizeta.alfiere.core.store.EventRow
+
+/**
+ * One watched engine in one running event: the Radar screen's row, and the unit of the state a
+ * check compares with the previous one. [opponents] is empty when the engine is off the board;
+ * [link] is its game's board when playing, else the event's.
+ */
+data class EngineState(
+    val source: String,
+    val event: String,
+    val engine: String,
+    val opponents: List<String>,
+    val link: String,
+) {
+    val playing: Boolean get() = opponents.isNotEmpty()
+
+    /** The row's identity across checks: the same engine in the same event. */
+    val key: Triple<String, String, String> get() = Triple(source, event, sameEngine(engine))
+
+    /** "vs X" or "off the board". */
+    val status: String get() = if (playing) opponents.joinToString(", ") { "vs $it" } else "off the board"
+}
+
+/** One name per engine: boards and standings differ in case and in a trailing " 64-bit". */
+fun sameEngine(name: String): String = name.trim().lowercase().removeSuffix(" 64-bit").trimEnd()
+
+/** The state: one row per (running event, watched engine), by engine, playing first, then by event. */
+fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<WatchedEngine>): List<EngineState> =
+    events.filter { !it.finished }.flatMap { e ->
+        val eventBoards = boards.filter { it.source == e.source && it.event == e.name }
+        val onBoards = boards.filter { it.source == e.source }.flatMap { listOf(it.white, it.black) }.toSet()
+        // An engine's name as the event writes it. Boards carry the name the engine reports in its
+        // game headers ("Coda 0.9.5"); standings carry CCRL's own ("CODA 0.9.5 64-BIT"), the
+        // precise one. So a spelling found in the event but on no board, a standings name, wins.
+        fun canonical(name: String): String {
+            val spellings = e.engines.filter { sameEngine(it) == sameEngine(name) }
+            return spellings.filter { it !in onBoards }.maxByOrNull { it.length } ?: name
+        }
+        e.engines
+            .filter { name -> watched.any { it.matches(name) } }
+            .groupBy(::sameEngine)
+            .map { (key, spellings) ->
+                val games = eventBoards.filter { sameEngine(it.white) == key || sameEngine(it.black) == key }
+                val name = canonical(spellings.first())
+                if (games.isEmpty()) {
+                    EngineState(e.source, e.name, name, emptyList(), e.link)
+                } else {
+                    val opponents = games.map { canonical(if (sameEngine(it.white) == key) it.black else it.white) }
+                    EngineState(e.source, e.name, name, opponents, games.first().link)
+                }
+            }
+    }.sortedWith(compareBy({ it.engine.lowercase() }, { !it.playing }, { it.event.lowercase() }, { it.engine }, { it.event }))
+
+/**
+ * A row that appeared, changed, or disappeared ([now] null: the event is over for it). Written to
+ * the check log only: notifications follow games (Games.kt), not rows.
+ */
+data class StateChange(val before: EngineState?, val now: EngineState?) {
+    private val row: EngineState get() = now ?: before!!
+    val engine: String get() = row.engine
+    val event: String get() = row.event
+    val link: String get() = row.link
+
+    /** What the row is now: "vs X", "off the board", or "event over". */
+    val status: String get() = now?.status ?: "event over"
+}
+
+/** The rows that differ between two states; opponents' order does not count. */
+fun changes(before: List<EngineState>, now: List<EngineState>): List<StateChange> {
+    val old = before.associateBy { it.key }
+    val new = now.associateBy { it.key }
+    val appearedOrChanged = now.filter { n ->
+        val o = old[n.key]
+        o == null || o.opponents.map(::sameEngine).toSet() != n.opponents.map(::sameEngine).toSet()
+    }.map { StateChange(old[it.key], it) }
+    val gone = before.filter { it.key !in new }.map { StateChange(it, null) }
+    return appearedOrChanged + gone
+}

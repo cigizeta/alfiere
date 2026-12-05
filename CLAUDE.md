@@ -2,45 +2,70 @@
 
 ## Project Overview
 
-**`porreca`** is an open-source radar for live **computer chess engine** games: it finds when watched
+**`alfiere`** is an open-source radar for live **computer chess engine** games: it finds when watched
 engines play, on any of the engine broadcasters, and sends the user to the official viewer. It is a
 native app for **Windows** and **Android**, written in Kotlin with Compose Multiplatform. It was
 first built to follow the author's engine, **Fattorini**.
 
-Named after Italian International Master, author, and long-time *Scacco!* editor **Giorgio Porreca**
-(1927-1988).
+**alfiere** is Italian for the chess bishop (the developer, 2026-11-23; renamed from "porreca"
+before going public). A bishop sees only the squares of its own colour and misses nothing on them;
+alfiere watches only the engines on the user's list, often just their own, and leaves the rest of
+the board to others.
 
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
-  2026-11-21): no right is granted to use the name "porreca" or its logo for a modified version. The
+  2026-11-21): no right is granted to use the name "alfiere" or its logo for a modified version. The
   wording lives in the README's License section; the logo files' comments point to it.
 * **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month, and
   `N` counting releases within the month from 0. Written once, as `version` in `gradle.properties`;
   the Android `versionCode` is computed from it (`YY * 10000 + M * 100 + N`), so `N` stays below
   100 and the version only grows. Started at `26.11.0`; the first change in a new month bumps to
   `YY.M.0`.
-* **Name:** `porreca`, all lowercase, for the repository, the apps, the package names and the
+* **Name:** `alfiere`, all lowercase, for the repository, the apps, the package names and the
   notifications. Use it in `User-Agent` headers.
-* **Audience, in stages** (the developer, 2026-11-22): first the developer alone, until satisfied;
-  then public, announced on the CCRL forum and TalkChess, for people who clone and build it; app
-  stores (Google Play, Microsoft Store) only if the community welcomes it. Early testers are CCRL
-  testers and engine developers, never friends and family.
+* **Technical names are reverse-domain** (the developer, 2026-11-23): anything global another
+  program could also claim (an AppData folder, a Task Scheduler task, a URL scheme, a registry
+  key, an AppUserModelID) is `io.github.cigizeta.alfiere`, since Windows resolves no name
+  conflicts; "alfiere" stays for what people read (window title, toast header, Start menu).
+* **Audience: the developer alone** (the developer, 2026-11-29). The repository goes public as-is,
+  for whoever wants to clone and build it, but alfiere is not a product: no releases, no
+  announcement, no support, no app stores. Work lands on `main` by squash merges only. Wording in
+  docs and the README never promises anything to other users.
 
 ### Core Goals
 
-porreca is a **radar, not a viewer** (the developer, 2026-11-22). The feeds it reads can change at
-any time, and showing the broadcasters' games inside porreca would compete with them.
+**The minimal goal: never miss a game a watched engine plays**, within the pace of the checks
+(the developer, 2026-11-22, from events to games on 2026-12-05). Once the user knows a game is
+on, they follow it on the broadcaster's site themselves.
+alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
+broadcasters' games inside alfiere would compete with them.
 
-1. **Watch list:** the user's list of engine names (exact or substring).
-2. **Live sources:** `ccrl.live` and custom `node-tlcv` servers, TCEC, Chess.com CCC, Lichess
-   (community engine broadcasts and bot accounts' live games), Myracle Broadcast instances.
-3. **Alerts**, each linking to the official viewer: a watched engine enters an event; a game with
-   it starts; that game ends, with the result.
-4. **Exactly one alert per event**, deduplicated in SQLite, also across app restarts.
-5. **Background checks on Android** while the app is closed, through periodic WorkManager jobs.
+1. **Watch list:** the user's list of engine names, each matched as a case-insensitive substring
+   (the developer, 2026-11-29: no exact mode; it could only miss events, and the full name
+   already narrows a substring).
+2. **A notification when a watched engine starts a new game** (the developer, 2026-12-05;
+   before, on every state change): a game is its source, its event and which game of the event
+   it is, so a renamed event is a new event. Nothing else notifies: not a game ending, not an
+   engine off the board, not an event starting or ending. Missed games (shorter than the gap
+   between checks) are tolerated. The previous games survive restarts (SQLite).
+3. **Sources:** CCRL's `ccrl.live`, Myracle Broadcast and TCEC; custom `node-tlcv` servers and
+   Lichess broadcasts when someone asks. Not Chess.com's CCC (the developer, 2026-11-24): its
+   terms forbid automated access outside its public API, which has no CCC data.
+4. **Background checks every 15 minutes, nothing resident** (the developer, 2026-11-29): a
+   WorkManager job on Android (its minimum; Doze may space it further), a Task Scheduler task
+   (`alfiere.exe --check`) on Windows. Fair for a tool with one user; no schedule-based polling,
+   since the feeds publish no future start times and a wrong guess misses an event. Checks go on
+   with the screen off (the developer, 2026-12-05): the Windows task runs on battery and catches
+   up after sleep without waking the PC; Android asks once for the battery optimisation exemption.
+   **No other checks** (the developer, 2026-12-05): none on opening alfiere or clicking its
+   notification, none on a timer while it is on screen; only "Check now" (on Android, pulling
+   the Radar down) adds one.
 
 ### Explicit Non-Goals
 
 * **No human chess.** Computer chess engines and engine tournaments only.
+* **No ETAs or schedules, and no fast polling for blitz** (the developer, 2026-11-22; per-game
+  notifications came on 2026-12-05): predicting games needs schedules found only in hand-written
+  forum posts, and a game shorter than the gap between checks is let go.
 * **No embedded board**, move list, clocks or engine telemetry (depth, score, PV): viewing happens
   on the broadcaster's site.
 * **No PGN download or archiving.**
@@ -64,11 +89,25 @@ any time, and showing the broadcasters' games inside porreca would compete with 
   resolver downloads that JDK when missing. Any Java 17+ only starts `./gradlew`. The Android
   target compiles to `jvmTarget = 17`, since Android's dexer does not accept Java 25 class files.
 * **Planned libraries:** Ktor client (HTTP), kotlinx.serialization, kotlinx.coroutines,
-  `socket.io-client-java` (for `node-tlcv`, behind an interface in the platform source sets),
   SQLDelight with SQLite, AndroidX WorkManager.
-* **Notifications:** Android notification channels (Events, Games, Results); on Windows the
-  Compose tray API, whose notification header must read "porreca" in a distributable build.
-  `core/` decides that an alert is due and each app module's notifier shows it.
+* **Notifications:** on Android one channel, "Events"; on Windows real WinRT toasts, with
+  alfiere's own AppUserModelID registered per user (no admin rights), so the header reads
+  "alfiere" and a click opens the link after alfiere has exited.
+* **Release and dev identities** (the developer, 2026-11-29): the installed release is
+  `io.github.cigizeta.alfiere`, named "alfiere"; every dev build (`run`, `createDistributable`)
+  is `io.github.cigizeta.alfiere.dev`, named "alfiere (dev)", for its AUMID, URL scheme, task
+  and window title, set by the JVM property `alfiere.channel=dev`. Only `-Palfiere.release`
+  builds a release. On Android, the same split comes with the phone pass (debug
+  `applicationIdSuffix = ".dev"`).
+* **Windows releases: a per-user MSI** from our own WiX v7 source (`desktopApp/msi/alfiere.wxs`,
+  `./gradlew -Palfiere.release :desktopApp:packageReleaseMsi`), not Compose's `packageMsi`,
+  which cannot run `alfiere.exe --uninstall` on removal. Installs into
+  `%LOCALAPPDATA%\Programs\alfiere`, one top-level Start menu shortcut (no folder), unsigned;
+  uninstall keeps the data folder. WiX is needed only to build a release; each builder accepts
+  its OSMF EULA once on their own machine (`wix eula accept wix7`), never the build on their
+  behalf. A Windows service was
+  rejected: services run in session 0 and cannot notify. `core/` decides that an alert is due and
+  each app module's notifier shows it.
 
 ## Development Environment
 
@@ -78,7 +117,9 @@ any time, and showing the broadcasters' games inside porreca would compete with 
   optional and occasional (installing the SDK, a breakpoint debugger).
 * **Android SDK:** installed through Android Studio's SDK Manager or the command-line tools;
   `local.properties` (gitignored) names it, and `platform-tools` on `PATH` gives `adb`.
-* **No emulator.** Android runs on a real phone, over USB or ADB over Wi-Fi, with `adb logcat`.
+* **No emulator for everyday work.** Android runs on a real phone, over USB or ADB over Wi-Fi,
+  with `adb logcat`; a tablet emulator on a second machine only for a sanity check of
+  large-screen layouts (the developer, 2026-11-29). Android is installed as the debug build.
 * **Testing order** (the developer, 2026-11-22): every phase writes the code for both platforms
   but is verified on Windows; the phone gets one dedicated pass at the end.
 * **CI on demand** (the developer, 2026-11-22): `ci.yml` runs only when started by hand
@@ -90,54 +131,72 @@ any time, and showing the broadcasters' games inside porreca would compete with 
   `.exe` on Windows.
 * Line endings are governed by `.gitattributes`: shell scripts and `gradlew` always LF, `*.bat`,
   `*.cmd`, `*.ps1` always CRLF, every other text file stored LF and checked out with native endings.
-* Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`:
-  `./gradlew :desktopApp:run` points the app there. Committed example configs hold placeholders
-  only.
+* Developer-local data (SQLite database, real config) lives in the repository's gitignored `data/`.
+  **During development every build uses it**, `./gradlew :desktopApp:run` and the packaged
+  alfiere.exe alike (and so the background task): one database, never `%LOCALAPPDATA%` (the
+  developer, 2026-11-23). `%LOCALAPPDATA%\io.github.cigizeta.alfiere` is for releases only. Committed example configs
+  hold placeholders only.
 
 ## Build and Run
 
 * Run the Windows app: `./gradlew :desktopApp:run`
+* Show the toast with sample games, for layout work: `./gradlew :desktopApp:sampleToast`
 * Run the tests: `./gradlew check`
 * Self-contained Windows folder (app plus Java runtime): `./gradlew :desktopApp:createDistributable`
+* Release MSI (needs WiX v7): `./gradlew -Palfiere.release :desktopApp:packageReleaseMsi`
 * Build the Android app: `./gradlew :androidApp:assembleDebug`
 * Install it on the connected phone: `./gradlew :androidApp:installDebug`
 
-Android signing: an optional personal key named in `local.properties` (`porreca.keystore`,
-`porreca.keystore.password`, `porreca.key.alias`, `porreca.key.password`), else the debug key. An
+Android signing: an optional personal key named in `local.properties` (`alfiere.keystore`,
+`alfiere.keystore.password`, `alfiere.key.alias`, `alfiere.key.password`), else the debug key. An
 update installs only over an app signed with the same key. Keys are never committed.
 
 ## Target Data Sources & Adapters
 
 Every engine broadcaster exposes machine-readable endpoints. Adapters must **never** scrape live
-viewer HTML/DOM layouts, and read only what the radar needs: events, pairings, results, viewer
-links.
+viewer HTML/DOM layouts, nor hand-written forum posts, and read only what the radar needs: which
+engines are in which running event, and its viewer link.
 
 | Adapter | Target Platforms / Endpoints | Protocol & Purpose |
 | ----- | ----- | ----- |
-| **`tlcv`** | `http://ccrl.live` (ports `16061`-`16070`) and custom `node-tlcv` URLs | Socket.IO / HTTP: current pairing, result, official viewer link. |
-| **`myracle`** | `https://myracle.cc` (`chessengines.stream`), `https://xyzzy.me.uk`, and custom Myracle Broadcast instances | Myracle Broadcast JSON/SSE: tournaments, pairings, results. Hosts and feeds unverified. |
-| **`tcec`** | `https://tcec-chess.com` | Static feeds (`live.json`, `crosstable.json`, schedule) and a link to the TCEC viewer. |
-| **`ccc`** | `https://www.chess.com/computer-chess-championship` | Public static JSON (`live.json`, `schedule.json`) for events and pairings. |
-| **`lichess`** | Lichess Broadcast API (`lichess.org/api/broadcast`) and bot accounts | REST / NDJSON for community engine broadcasts and bot accounts' live games. |
+| **`tlcv`** | `https://ccrl.live` and custom `node-tlcv` servers | HTTP JSON, no Socket.IO: `/broadcasts` (every board: `port`, `white`, `black`, `site` = the event), `/broadcasts/{port}/results` (`standings` with engine `name`s); viewer at `/{port}`. |
+| **`myracle`** | `https://myracle.cc` (`chessengines.stream` serves the same app; `xyzzy.me.uk` unverified) | HTTP JSON: `/api/overview` (`events[]`: `id`, `title`, `white`, `black`, `soon`, `idle`, `result`, `standings.gauntlets`, `standings.rows[].name`), the feed of its own Tours Overview page; viewer at `/#e={id}`. Never its `events?cid=` stream (moves; makes the client a visitor) nor its PGN downloads. Checked 2026-11-23. |
+| **`tcec`** | `https://tcec-chess.com` | Static JSON, conditional requests (`Last-Modified`): `schedule.json` (per game: `White`, `Black`, `Result`, `Start`), `crosstable.json` (`Event`, `Order` = the engines); viewer at `/`, the only link. Never `live.json` (megabytes: every move, FEN and PV). Rate-limits (429). Checked 2026-11-24. |
+| **`lichess`** (postponed) | Lichess Broadcast API (`lichess.org/api/broadcast`) | REST / NDJSON for community engine broadcasts; built only when someone names a real one. Not bot accounts: their games are casual, around the clock, per game. |
 
 ## User Interfaces
 
-Three screens, the same on both platforms (bottom navigation on the phone, a navigation rail on
-Windows):
+Two screens, the same on both platforms. Phones are portrait only; tablets and unfolded
+foldables rotate freely (the developer, 2026-11-29). Content is at most 600 sp wide, centred, so
+wide windows and tablets keep the buttons near their text:
 
-* **Home:** the watched engines (playing now: opponent, event, source, "Open viewer"; events
-  entered) and the broadcaster directory (each source up, down or "format changed?", its current
-  event, a link).
-* **Alerts:** the history of event entries, game starts and results, each with its link.
-* **Settings:** watched engines, source toggles, custom `node-tlcv` / Myracle URLs, check
-  intervals, notifications, battery-optimization help on Android.
+* **Radar:** a state, as of the last check: one row per (running event, watched engine), either
+  "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
+  event. Above the rows, one line per source (the developer, 2026-12-05): "checked at",
+  "unreachable at" or "format changed at" a time (the last two in the error colour), "paused
+  until" a time, or "not checked yet". Checks run in the background, plus one on request:
+  "Check now" beside those lines on Windows, pulling the list down on Android (no button there; the developer,
+  2026-12-05). No log on screen.
+* **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications. No help
+  text on any platform (the developer, 2026-11-29). Background checks are
+  always on, with no switch (the developer, 2026-11-23).
 
-Every link opens the system browser; tapping a notification opens its link.
+Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
+replacing the previous one: titled "Engines playing now", it lists the games watched engines
+play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
+a watched one first), at most two, then "and N more" (on Windows the toast's attribution line,
+since its body stops at four lines). A new game found by an automatic check pops it up; one
+found by a check the user asked for ("Check now", a pull) updates it without a pop-up, since the
+answer is on the Radar already (the developer, 2026-12-05); games ending update
+it silently, and it is removed when none is left, so it never promises a game that is over. A
+dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
+opens alfiere's Radar screen, and its "Close" button dismisses it. alfiere is not an inbox:
+nothing is marked new or seen.
 
 ## Repository Structure
 
 ```
-porreca/
+alfiere/
 ├── settings.gradle.kts
 ├── build.gradle.kts
 ├── gradle.properties            # version = YY.M.N, Gradle settings
@@ -152,72 +211,72 @@ porreca/
 ├── logo/
 │   └── logo-{light,dark}-{large,small}.svg
 ├── .github/workflows/ci.yml     # Windows runner: tests, desktop and Android builds
-├── core/                        # KMP library, no UI: models, adapters, matching, dedup
+├── core/                        # KMP library, no UI: models, adapters, matching, state
 │   └── src/{commonMain,commonTest,androidMain,jvmMain}/
 ├── ui/                          # Compose Multiplatform library: theme, screens, App()
 │   └── src/{commonMain,androidMain,jvmMain}/
 ├── androidApp/                  # Android application: MainActivity, WorkManager, notifier
-└── desktopApp/                  # Windows application: main(), window, tray, notifier
+├── desktopApp/                  # Windows application: main(), window, --check, toasts, task
+└── iconGen/                     # build-time tool: renders logo/ into alfiere.ico and PNGs
 ```
 
 Android Gradle Plugin 9 requires the Android app in its own module (`com.android.application`,
 AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.library`. Package
-`io.github.cigizeta.porreca`.
+`io.github.cigizeta.alfiere`.
 
 ## Visual Identity & Logo (`logo/`)
 
 * **Files:** four plain SVGs, `logo/logo-{theme}-{size}.svg` (`light` or `dark`, `large` or
   `small`). Light and dark share the drawing exactly; only the `<style>` block differs. No `@media`
   inside any file: switching happens outside (the README's `<picture>`, the apps' theme). Light is
-  the default wherever the theme is unknown. Large is for 200 px and up; small (two thick pins per
-  side, thicker outlines, fewer details) for app icons and anything under about 100 px.
+  the default wherever the theme is unknown. Large is for 200 px and up; small (the same drawing with
+  a heavier outline) for app icons and anything under about 100 px.
 * **Format:** pure, deterministic vector SVG, `viewBox="16 16 224 224"`. Never use raster images or
   system-dependent `<text>` glyphs for pieces. App icons (Android adaptive icon, Windows `.ico`)
   are derived from the small SVGs.
-* **Concept:** two opposing engines playing a match, with no board and no broadcast arcs:
-  * **Left microchip** (`76x76` IC package with pins): dark slate body (`#1e293b`), emerald border
-    (`#10b981`), containing the **Cburnett White Bishop** (`#f8fafc`).
-  * **Right microchip** (`76x76` IC package with pins): light slate body (`#f8fafc`), containing
-    the **Cburnett Black Knight** (`#0f172a`).
-  * **Layout:** both chips sit side by side on a rounded badge (`rx="44"`: `#0f172a` dark, `#f1f5f9`
-    light) with an `18px` center gap between the inner pins (`x=119` and `x=137`). The chips keep
-    their colours in both themes; only the badge, pins and the light chip's border change.
-* **Attribution:** the piece paths come from the **Cburnett** set by Colin M.L. Burnett
-  (`GPL-2.0-or-later` / `CC-BY-SA-3.0`, compatible with `AGPL-3.0-or-later`). Keep the `<metadata>`
-  attribution block in every logo file and credit the set in `README.md`. Do not replace these
-  vectors with proprietary or non-free artwork.
+* **Concept** (the developer, 2026-11-23): **the head of a bishop**, its ball and its mitre with
+  an open diagonal slit, white (`#f8fafc`) with one outline (`#0f172a` light, `#94a3b8` dark), on
+  a transparent background, filling the square's height. Small and large differ only in the
+  outline's weight. Drawn by hand for alfiere on a 45-unit box, tied to no piece set or font. A
+  nod to Marco Girolamo Vida, Bishop of Alba, whose *Scacchia Ludus* (1527) sang of chess.
+* **Why a head, and nothing else:** the logo must read at 16 px (title bar, taskbar). A whole
+  piece, a scene (radar, target, antenna) or any detail inside a shape blurs into something else
+  at that size; the earlier two-chip logo (deleted, still in Git history) did. One bold shape,
+  cropped to its distinctive part, as a horse-head icon is only the head.
+* **Never** proprietary or non-free artwork; any third-party drawing needs a licence compatible
+  with `AGPL-3.0-or-later` and its credit in the README.
 
 ## Licensing & Dependency Hygiene
 
-* Source files carry no license header (the developer, 2026-11-21): porreca is a solo project, and
+* Source files carry no license header (the developer, 2026-11-21): alfiere is a solo project, and
   `LICENSE` and the README's License section license it as a whole.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.
-* Nothing that would block an app store later: no Google Play Services, no proprietary libraries.
-* Preserve the Cburnett attribution in the `logo/` files. Never rely on external image or font
-  CDNs.
+* No Google Play Services, no proprietary libraries.
+* Never rely on external image or font CDNs.
 
 ## Engineering Conventions
 
 1. **Safety and approval:** never change repository configuration without explicit confirmation
    (see *No autonomous writes* below).
-2. **Modularity:** feed parsers (`core/.../adapters`), matching and dedup (`core/`) and rendering
+2. **Modularity:** feed parsers (`core/.../adapters`), matching and state (`core/`) and rendering
    (`ui/`, the app modules) stay strictly decoupled, so a new broadcaster touches no UI code.
-   Platform-specific pieces (HTTP engine, Socket.IO, database driver, notifier, background job)
+   Platform-specific pieces (HTTP engine, database driver, notifier, background job)
    sit behind interfaces in `androidMain`, `jvmMain` or the app modules.
-3. **Be polite to community servers:** always send an identifying `User-Agent` (`porreca/<version>`),
-   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), and read pairings, never
-   move streams.
-4. **Strict deduplication:** never alert twice for the same event entry `(source_id, event,
-   engine)`, live pairing `(source_id, round, white, black)` or result `(source_id, round, white,
-   black, result)`.
+3. **Be polite to community servers:** always send an identifying `User-Agent` (`alfiere/<version>`),
+   honor HTTP caching (`ETag`, `If-Modified-Since`, `304 Not Modified`), check slowly (every
+   15 minutes in the background, otherwise only on "Check now"), never read move
+   streams, and honor pushback: a `429` or `503` pauses that source until its `Retry-After`
+   (1 hour without one, clamped to 15 minutes..24 hours), for every check, "Check now" included.
+4. **Notify new games only:** never pop up for a game the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.
 6. **Inspect live wire formats before writing parsers:** check the current payloads of each
    broadcaster before finalizing its adapter.
 7. **Broadcasters break:** each adapter fails alone (its source shows "unavailable", no crash, no
-   false alert), and a scheduled contract-test workflow runs the parsers on the real feeds daily.
-8. **Testing:** unit tests in `commonTest` for feed parsing, engine matching, deduplication and
+   false alert), and a contract test (`./gradlew :core:contractTest`, run by hand while CI is on
+   demand) runs the parsers on the real feeds.
+8. **Testing:** unit tests in `commonTest` for feed parsing, engine matching, state changes and
    edge cases: disconnections, partial payloads, renamed events.
 
 ## Never Leak Secrets or Sensitive Information
