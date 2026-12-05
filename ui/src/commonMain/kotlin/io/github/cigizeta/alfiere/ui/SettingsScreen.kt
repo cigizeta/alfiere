@@ -15,7 +15,10 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,12 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.matching.key
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
-
-/** Add and Remove share it, so they line up; wide enough for "Remove" with Material's padding. */
-private val LIST_BUTTON_WIDTH = 104.dp
 
 /**
  * The watch list: the form to add an entry, then the entries, scrolling with a scrollbar when
@@ -57,6 +60,19 @@ fun SettingsScreen(platform: Platform, onChanged: () -> Unit) {
     ) {
         Text("Watch list", Modifier.contentWidth(), style = MaterialTheme.typography.titleLarge)
 
+        // Add and every Remove share one width, so they form a column: the wider label, measured
+        // in the current font and font size, plus a button's padding, as the Radar's buttons are.
+        // It follows the user's font scale, which a fixed width could not.
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelLarge
+        val density = LocalDensity.current
+        val direction = LocalLayoutDirection.current
+        val buttonWidth = remember(labelStyle, density, direction) {
+            val widest = listOf("Add", "Remove").maxOf { measurer.measure(it, labelStyle, maxLines = 1).size.width }
+            val padding = ButtonDefaults.ContentPadding
+            with(density) { widest.toDp() } + padding.calculateStartPadding(direction) + padding.calculateEndPadding(direction)
+        }
+
         // One field and Add, on one line on every platform: an entry matches any engine whose
         // name contains it, so typing the full name is how to narrow it. The same width and end
         // padding as each list row, and one width for Add and every Remove, so the buttons form
@@ -77,7 +93,7 @@ fun SettingsScreen(platform: Platform, onChanged: () -> Unit) {
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
             Button(
-                modifier = Modifier.width(LIST_BUTTON_WIDTH),
+                modifier = Modifier.width(buttonWidth),
                 enabled = name.text.isNotBlank(),
                 onClick = {
                     store.watch(WatchedEngine(name.text.toString()))
@@ -95,7 +111,7 @@ fun SettingsScreen(platform: Platform, onChanged: () -> Unit) {
                 items(watched, key = { it.key() }) { entry ->
                     Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(entry.name, Modifier.weight(1f))
-                        TextButton(onClick = { store.unwatch(entry); changed() }, Modifier.width(LIST_BUTTON_WIDTH)) { Text("Remove") }
+                        TextButton(onClick = { store.unwatch(entry); changed() }, Modifier.width(buttonWidth)) { Text("Remove") }
                     }
                 }
             }

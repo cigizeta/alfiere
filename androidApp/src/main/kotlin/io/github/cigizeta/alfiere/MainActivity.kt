@@ -1,10 +1,10 @@
 package io.github.cigizeta.alfiere
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -12,6 +12,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import io.github.cigizeta.alfiere.ui.App
 import io.github.cigizeta.alfiere.ui.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,17 +91,17 @@ class MainActivity : ComponentActivity() {
      * With the screen off, Doze defers the background checks to maintenance windows an hour and
      * more apart, so an event could start and end unseen. An exemption from battery optimisation
      * keeps them close to every 15 minutes. Asked once: a refusal is remembered, and the user can
-     * still change it in the system's settings.
+     * still change it in the system's settings. Lint's BatteryLife warns of a Google Play policy;
+     * alfiere is not on Google Play.
      */
+    @SuppressLint("BatteryLife")
     private fun askBatteryOnce() {
         val prefs = getSharedPreferences("prompts", MODE_PRIVATE)
         if (prefs.getBoolean("battery-asked", false)) return
         if (getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return
-        prefs.edit().putBoolean("battery-asked", true).apply()
+        prefs.edit { putBoolean("battery-asked", true) }
         runCatching {
-            startActivity(
-                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")),
-            )
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()))
         }
     }
 

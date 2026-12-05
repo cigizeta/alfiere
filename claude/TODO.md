@@ -58,9 +58,8 @@ Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew ch
 - The two open questions in games-v1.md (watch-list additions, the click) keep their defaults
   until the developer says otherwise.
 
-**Housekeeping:** plans finished but still in `active/` (logo-v2, icons-v1 for Windows,
-myracle-v1, tcec-v1, msi-v1) can move to `done/` once the developer agrees; TODO's "Next"
-still lists releases, announcements and testers, superseded on 2026-11-29.
+**Housekeeping:** logo-v2, myracle-v1, tcec-v1 and msi-v1 moved to `done/`; icons-v1 stays
+in `active/` until the phone pass checks its Android icons.
 
 ## Earlier (2026-11-29)
 
@@ -101,8 +100,8 @@ no announcement. release-v2.md is archived. Next: the open checks below.
 **Still open:** polling-v1.md implemented (15-minute background checks, Retry-After pause),
 to verify; notifications-v1.md implemented, to verify (pop-ups on both platforms, open
 or not); phone background notification, icons, dark mode, keyboard over the Settings field; Windows toasts from both copies
-and same-version reinstall; Add and Remove in Settings still a fixed 104 dp (measure them like
-the row buttons?); README status line outdated.
+and same-version reinstall. Add and Remove in Settings now measured like the Radar's buttons
+(2026-12-05): to look at on Windows and the phone.
 
 ## Earlier (2026-11-24)
 
@@ -175,8 +174,8 @@ alfiere, silence while open), left to happen on its own with the next real event
   API has no CCC data (checked 2026-11-24); CCC has no feed or relay outside chess.com. chess.com
   is not to be asked. Revisit only if chess.com publishes CCC data openly.
 - **Lichess: postponed** (the developer, 2026-11-24): its broadcasts are mostly human events, and
-  finding an engine means reading every broadcast's players. Ask in the public announcement
-  whether anyone follows engine events there; build it when someone names a real one.
+  finding an engine means reading every broadcast's players. Build it if a real engine event
+  there is ever worth following.
 - **TCEC, when its next event starts:** run `./gradlew :core:contractTest` and read its
   "unfinished:" lines, to confirm how a future game and a game in progress look in
   `schedule.json` (assumed: no `Result`, or `""`/`"*"`; a `Start` once started). Only finished
@@ -204,50 +203,24 @@ alfiere, silence while open), left to happen on its own with the next real event
   `contractTest`, `createDistributable`, then a run.
 - **Contract-test workflow:** scheduled in Actions once the repository is public; until then
   `./gradlew :core:contractTest` by hand.
-- **Android pass:** one dedicated test pass on the phone, before going public.
+- **Android pass:** one dedicated test pass on the phone.
 - **Myracle's other hosts:** `myracle.cc` verified 2026-11-23 (Myracle Broadcast, run by a CCRL
   tester, showing games from Martin Sedlak's Myracle GUI). `chessengines.stream` serves the same
   app, maybe the same data: add it only if someone needs it. `xyzzy.me.uk` was down: unverified.
 - **NOTICE:** third-party credits, once dependencies bring their own.
-- **Going public:** restore CI's push and pull request triggers in `ci.yml`; announce on the CCRL forum and TalkChess; early testers are CCRL testers and
-  engine developers.
-- **Tell the broadcasters, before announcing** (the developer, 2026-11-23): let each operator whose
-  feed alfiere reads know what it reads, how often, and its `User-Agent`, so a change on either
-  side is no surprise and they can object first. ccrl.live (`/broadcasts`, `/broadcasts/{port}/
-  results`), Myracle Broadcast (`/api/overview`), TCEC (`schedule.json`, `crosstable.json`), and
-  every source added later.
+- **Going public:** restore CI's push and pull request triggers in `ci.yml`. No announcement.
 - **Custom node-tlcv servers, postponed** (the developer, 2026-11-23): no server other than
-  ccrl.live is known to test against, and nobody has asked. In the public announcement, ask
-  whether anyone runs a node-tlcv server they would like alfiere to watch; build the Settings
-  section (a list of URLs, stored in the database) when a real one comes with a request. The
-  checker already takes a list of `TlcvServer`s, so the cost stays low.
-- **Windows releases: a per-user MSI from our own WiX source** (msi-v1.md, the developer,
-  2026-11-29), replacing the zip below; with it, the dev build gets its own identity
-  (`io.github.cigizeta.alfiere.dev`, "alfiere (dev)"). Windows built and installed with dialogs,
-  uninstall clean (2026-11-29); still to see per msi-v1.md: the two toasts side by side with a
-  real event. Android's `.dev` debug id comes with the phone pass. Maybe later: the dialogs'
-  banners drawn from the logo instead of WiX's stock ones.
-- **Superseded by msi-v1.md: a zipped folder, no MSI** (the developer, 2026-11-24; replaces the MSI
-  plan of 2026-11-23; the reason restated 2026-11-25). Compose's `packageMsi` cannot run
-  `alfiere.exe --uninstall` when alfiere is removed from Windows Settings, so an MSI would leave
-  the Task Scheduler task and the registry entries behind, a clean uninstall it promises but
-  cannot deliver; running it needs our own WiX build, which the developer rules out. A zip
-  promises no more than it does. Smart App Control is no argument either way: it blocks any
-  unsigned exe, and the audience (CCRL testers, engine developers running unsigned engines)
-  very likely has it off. A release is `createDistributable`'s folder (`alfiere.exe` plus its Java runtime),
-  zipped, with the README explaining: unzip anywhere, run `alfiere.exe` (it registers the
-  background task and toast identity itself), and `alfiere.exe --uninstall` before deleting the
-  folder. Release builds use `%LOCALAPPDATA%\io.github.cigizeta.alfiere`, not `data/`.
+  ccrl.live is known to test against. Build the Settings section (a list of URLs, stored in the
+  database) if a real one is ever wanted. The checker already takes a list of `TlcvServer`s, so
+  the cost stays low.
+- **The Windows MSI** (msi-v1.md, the developer, 2026-11-29): the build the developer's PCs run
+  once alfiere stabilizes; dev builds have their own identity (`io.github.cigizeta.alfiere.dev`,
+  "alfiere (dev)"). Built, installed and uninstalled cleanly on 2026-11-29; still to see: the
+  two copies' toasts side by side with a real game. Maybe later: the dialogs' banners drawn
+  from the logo instead of WiX's stock ones.
 - **Toasts seen working** (the developer, 2026-11-24): background toasts appeared on real events
-  several times. Still to note when it happens: a click with alfiere closed opens it, and no
-  toast while it is open.
-- **Signing** (the developer, 2026-11-23, the format updated 2026-11-24): the first release is an
-  **unsigned zip on GitHub Releases**, with its SHA-256 in the notes; no money is spent on
-  signing, ever. Unsigned means SmartScreen's "Windows protected your PC" (More info, Run anyway)
-  on every new release, and an outright block where Windows 11's Smart App Control is on (the exe
-  and the hourly `--check` alike). The free way out, once the repository is public: SignPath Foundation's free
-  signing for open source projects, built in CI from the public repository. The Microsoft Store
-  would also sign for free, but no store is planned: only if the community asks for one.
-- **Later, maybe:** GitHub Releases (phase 4 of native-rewrite.md). App stores only if the
-  community welcomes or asks for them (the developer, 2026-11-23); alfiere relies on shaky
-  interfaces of other software, so store review would slow its fixes.
+  several times. Still to note when it happens: a click with alfiere closed opens it.
+- **Superseded on 2026-11-29 by "No releases"** (kept in Git history): the zipped-folder release,
+  telling the broadcasters before an announcement, the announcement on the CCRL forum and
+  TalkChess with CCRL testers as early testers, unsigned GitHub Releases and free signing
+  through SignPath, app stores.
