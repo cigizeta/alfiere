@@ -3,7 +3,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark-large.svg">
-    <img src="logo/logo-light-large.svg" alt="alfiere's logo: the head of a white chess bishop, its mitre cut by a diagonal slit" width="240">
+    <img src="logo/logo-light-large.svg" alt="alfiere's logo: the head of a white chess bishop, its mitre cut by a diagonal slit" width="160">
   </picture>
 </p>
 
