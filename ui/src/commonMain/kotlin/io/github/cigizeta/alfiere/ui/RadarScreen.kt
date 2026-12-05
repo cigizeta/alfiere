@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +48,7 @@ import io.github.cigizeta.alfiere.core.store.SourceState
  * opponent, a button opening the game) or off the board (a button opening the event), each
  * opening in the default browser. Past games are not kept: the broadcaster has them.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: () -> Unit) {
     val store = platform.store
@@ -63,7 +66,8 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The same width and end padding as each row (room for the scrollbar when narrow), so
-        // "Check now" and the row buttons share one right edge.
+        // "Check now" and the row buttons share one right edge. On a phone the line holds the
+        // timestamp alone.
         Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 // One line however many sources: the last check's time, and only the failing
@@ -79,57 +83,77 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
                     )
                 }
             }
-            // As wide as its label, so the timestamp beside it keeps its line on a phone; its
-            // right edge lines up with the row buttons below.
-            Button(
-                enabled = !checking,
-                onClick = onCheck,
-                modifier = Modifier.padding(start = 12.dp),
-            ) { Text(if (checking) "Checking..." else "Check now") }
-        }
-
-        // With nothing to list, the message stands alone in the middle of the window.
-        val empty = when {
-            watched.isEmpty() -> "The watch list is empty: add engines in Settings."
-            rows.isEmpty() -> "No watched engine is in a running event."
-            else -> null
-        }
-        if (empty != null) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(empty, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            // Windows only: a phone pulls the list down instead (the developer, 2026-12-05). As
+            // wide as its label; its right edge lines up with the row buttons below.
+            if (!platform.phoneLayout) {
+                Button(
+                    enabled = !checking,
+                    onClick = onCheck,
+                    modifier = Modifier.padding(start = 12.dp),
+                ) { Text(if (checking) "Checking..." else "Check now") }
             }
-            return@Column
         }
 
-        // The row buttons share one width, so they form a column: the widest source
-        // label among the rows, measured in the current font and font size, plus the button's
-        // padding. It follows the user's font scale, which a fixed width could not.
-        val measurer = rememberTextMeasurer()
-        val labelStyle = MaterialTheme.typography.labelLarge
-        val density = LocalDensity.current
-        val direction = LocalLayoutDirection.current
-        val buttonWidth = remember(rows, labelStyle, density, direction) {
-            val widest = rows.maxOf { measurer.measure(it.source, labelStyle, maxLines = 1).size.width }
-            val padding = ButtonDefaults.ContentPadding
-            with(density) { widest.toDp() } + padding.calculateStartPadding(direction) + padding.calculateEndPadding(direction)
+        val body = Modifier.weight(1f).fillMaxWidth()
+        if (platform.phoneLayout) {
+            // Android's own gesture for a check: pull the list down. It needs something that
+            // scrolls, so the empty message is a one-item list too.
+            PullToRefreshBox(isRefreshing = checking, onRefresh = onCheck, modifier = body) {
+                RadarBody(platform, watched.isEmpty(), rows) { uri.openUri(it) }
+            }
+        } else {
+            Box(body) { RadarBody(platform, watched.isEmpty(), rows) { uri.openUri(it) } }
         }
+    }
+}
 
-        val list = rememberLazyListState()
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            // The list spans the window, so its scrollbar sits at the edge; only the rows are
-            // limited and centred.
-            LazyColumn(
-                state = list,
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 16.dp),
-            ) {
-                items(rows, key = { it.key }) { r ->
-                    EngineItem(r, buttonWidth, Modifier.contentWidth().padding(end = 12.dp)) { uri.openUri(r.link) }
+/** The rows, or a message standing alone in the middle when there are none. */
+@Composable
+private fun RadarBody(platform: Platform, noWatchList: Boolean, rows: List<EngineState>, open: (String) -> Unit) {
+    val empty = when {
+        noWatchList -> "The watch list is empty: add engines in Settings."
+        rows.isEmpty() -> "No watched engine is in a running event."
+        else -> null
+    }
+    if (empty != null) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(empty, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
-            ListScrollbar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
         }
+        return
+    }
+
+    // The row buttons share one width, so they form a column: the widest source
+    // label among the rows, measured in the current font and font size, plus the button's
+    // padding. It follows the user's font scale, which a fixed width could not.
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val buttonWidth = remember(rows, labelStyle, density, direction) {
+        val widest = rows.maxOf { measurer.measure(it.source, labelStyle, maxLines = 1).size.width }
+        val padding = ButtonDefaults.ContentPadding
+        with(density) { widest.toDp() } + padding.calculateStartPadding(direction) + padding.calculateEndPadding(direction)
+    }
+
+    val list = rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+        // The list spans the window, so its scrollbar sits at the edge; only the rows are
+        // limited and centred.
+        LazyColumn(
+            state = list,
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 16.dp),
+        ) {
+            items(rows, key = { it.key }) { r ->
+                EngineItem(r, buttonWidth, Modifier.contentWidth().padding(end = 12.dp)) { open(r.link) }
+            }
+        }
+        ListScrollbar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
 }
 

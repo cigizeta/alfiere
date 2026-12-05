@@ -38,7 +38,8 @@ Windows and Android. There are no releases and no support: if you want it, build
   has no CCC data.
 - **In the background, with nothing left running:** every 15 minutes, on Android through the
   system's job scheduler and on Windows through Task Scheduler, whether alfiere is open or
-  closed; otherwise only when you press "Check now". A broadcaster that asks alfiere to slow down
+  closed; otherwise only when you ask: "Check now" on Windows, pulling the list down on Android.
+  A broadcaster that asks alfiere to slow down
   (HTTP 429 or 503) is left alone for as long as it asks.
 
 alfiere is a radar, not a viewer: it shows no board, follows no single game and saves nothing, and leaves watching to the

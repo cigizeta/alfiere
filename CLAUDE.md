@@ -57,7 +57,8 @@ broadcasters' games inside alfiere would compete with them.
    with the screen off (the developer, 2026-12-05): the Windows task runs on battery and catches
    up after sleep without waking the PC; Android asks once for the battery optimisation exemption.
    **No other checks** (the developer, 2026-12-05): none on opening alfiere or clicking its
-   notification, none on a timer while it is on screen; only "Check now" adds one.
+   notification, none on a timer while it is on screen; only "Check now" (on Android, pulling
+   the Radar down) adds one.
 
 ### Explicit Non-Goals
 
@@ -171,8 +172,9 @@ wide windows and tablets keep the buttons near their text:
 
 * **Radar:** a state, as of the last check: one row per (running event, watched engine), either
   "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
-  event. Checks run in the background, plus "Check now" beside the snapshot's timestamp; no log
-  on screen.
+  event. Checks run in the background, plus one on request: "Check now" beside the snapshot's
+  timestamp on Windows, pulling the list down on Android (no button there; the developer,
+  2026-12-05). No log on screen.
 * **Settings:** watch list, source toggles, custom `node-tlcv` URLs, notifications. No help
   text on any platform (the developer, 2026-11-29). Background checks are
   always on, with no switch (the developer, 2026-11-23).
