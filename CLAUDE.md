@@ -52,7 +52,9 @@ broadcasters' games inside alfiere would compete with them.
 4. **Background checks every 15 minutes, nothing resident** (the developer, 2026-11-29): a
    WorkManager job on Android (its minimum; Doze may space it further), a Task Scheduler task
    (`alfiere.exe --check`) on Windows. Fair for a tool with one user; no schedule-based polling,
-   since the feeds publish no future start times and a wrong guess misses an event.
+   since the feeds publish no future start times and a wrong guess misses an event. Checks go on
+   with the screen off (the developer, 2026-12-05): the Windows task runs on battery and catches
+   up after sleep without waking the PC; Android asks once for the battery optimisation exemption.
 
 ### Explicit Non-Goals
 

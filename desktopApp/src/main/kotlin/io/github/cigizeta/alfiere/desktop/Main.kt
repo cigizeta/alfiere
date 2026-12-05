@@ -104,7 +104,7 @@ fun main(args: Array<String>) {
     // Anything else, including the `alfiere:events` a toast click passes, opens the window.
     val instance = Instance.acquire(dataDir()) ?: return
     register()
-    exe?.let { path -> thread(isDaemon = true) { ScheduledTask.ensure(path) } }
+    exe?.let { path -> thread(isDaemon = true) { ScheduledTask.ensure(path)?.let(System.err::println) } }
 
     val store = desktopStore(dataDir())
     val http = Http(store)

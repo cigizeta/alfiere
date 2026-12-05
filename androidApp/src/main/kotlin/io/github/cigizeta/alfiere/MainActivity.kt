@@ -4,7 +4,10 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,7 +23,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 class MainActivity : ComponentActivity() {
-    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    // The battery request waits for the notification prompt's answer: two system dialogs at once
+    // would hide one behind the other.
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        askBatteryOnce()
+    }
 
     // Bumped at each return to the foreground (a check) and at each notification tap (Radar tab).
     private val opened = MutableStateFlow(0)
@@ -52,6 +59,8 @@ class MainActivity : ComponentActivity() {
         Radar.schedule(this)
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            askBatteryOnce()
         }
 
         val context = applicationContext
@@ -74,6 +83,24 @@ class MainActivity : ComponentActivity() {
             override val phoneLayout = true
         }
         setContent { App(platform) }
+    }
+
+    /**
+     * With the screen off, Doze defers the background checks to maintenance windows an hour and
+     * more apart, so an event could start and end unseen. An exemption from battery optimisation
+     * keeps them close to every 15 minutes. Asked once: a refusal is remembered, and the user can
+     * still change it in the system's settings.
+     */
+    private fun askBatteryOnce() {
+        val prefs = getSharedPreferences("prompts", MODE_PRIVATE)
+        if (prefs.getBoolean("battery-asked", false)) return
+        if (getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return
+        prefs.edit().putBoolean("battery-asked", true).apply()
+        runCatching {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")),
+            )
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
