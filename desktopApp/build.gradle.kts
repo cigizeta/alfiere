@@ -77,7 +77,7 @@ compose.desktop {
             packageVersion = project.version.toString()
             // Written into alfiere.exe's version resource, which Windows shows as the header of
             // the app's notifications.
-            description = if (release) "alfiere" else "alfiere (dev)"
+            description = if (release) "Alfiere" else "Alfiere (dev)"
             appResourcesRootDir.set(appResources)
             windows {
                 iconFile.set(iconsDir.map { it.file("alfiere.ico") })

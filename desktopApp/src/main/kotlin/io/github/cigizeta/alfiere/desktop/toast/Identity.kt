@@ -6,7 +6,7 @@ import java.lang.foreign.MemorySegment
 
 /**
  * alfiere's AppUserModelID, the release's or the dev build's. Registered per user under HKCU, so
- * no admin rights are needed; Windows reads the toast header ("alfiere" or "alfiere (dev)") from
+ * no admin rights are needed; Windows reads the toast header ("Alfiere" or "Alfiere (dev)") from
  * this key. The MSI also writes it, so that uninstalling removes it.
  */
 val APP_ID: String = Channel.id
