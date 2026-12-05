@@ -137,6 +137,7 @@ broadcasters' games inside alfiere would compete with them.
 ## Build and Run
 
 * Run the Windows app: `./gradlew :desktopApp:run`
+* Show the toast with sample games, for layout work: `./gradlew :desktopApp:sampleToast`
 * Run the tests: `./gradlew check`
 * Self-contained Windows folder (app plus Java runtime): `./gradlew :desktopApp:createDistributable`
 * Release MSI (needs WiX v7): `./gradlew -Palfiere.release :desktopApp:packageReleaseMsi`
@@ -176,7 +177,8 @@ wide windows and tablets keep the buttons near their text:
 Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
 replacing the previous one: titled "Engines playing now", it lists the games watched engines
 play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
-a watched one first), at most two, then "and N more". A new game pops it up; games ending update
+a watched one first), at most two, then "and N more" (on Windows the toast's attribution line,
+since its body stops at four lines). A new game pops it up; games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
 dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
 opens alfiere's Radar screen, and its "Close" button dismisses it. alfiere is not an inbox:

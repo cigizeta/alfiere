@@ -90,6 +90,19 @@ compose.desktop {
 tasks.matching { it.name.startsWith("prepareAppResources") || it.name == "createDistributable" || it.name == "run" }
     .configureEach { dependsOn(generateIcons, copyAppResources) }
 
+// Shows the toast with sample games (`alfiere --sample-toast`), to see its layout without waiting
+// for a real game. Under the dev identity, which an earlier `run` or packaged start registered;
+// it registers nothing itself.
+tasks.register<JavaExec>("sampleToast") {
+    description = "Shows alfiere's toast with sample games."
+    group = "application"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.cigizeta.alfiere.desktop.MainKt"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "-Dalfiere.dataDir=$devDataDir", "-Dalfiere.channel=dev")
+    args("--sample-toast")
+}
+
 // The release MSI, from our own WiX source (msi/alfiere.wxs) rather than Compose's packageMsi,
 // which cannot run `alfiere.exe --uninstall` when alfiere is removed. Needs WiX v7 on PATH
 // (`dotnet tool install --global wix`), only for whoever builds a release, with its EULA

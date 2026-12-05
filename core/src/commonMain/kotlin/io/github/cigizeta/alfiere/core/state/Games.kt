@@ -55,7 +55,7 @@ const val NOTIFICATION_TITLE = "Engines playing now"
 
 /**
  * How many games a notification lists before "and N more". Long engine names wrap to two lines,
- * and a Windows toast shows about four lines of text under its title.
+ * and a Windows toast's body stops at four (seen 2026-12-05).
  */
 const val NOTIFICATION_GAMES = 2
 
@@ -68,8 +68,8 @@ fun gameLine(game: PlayingGame): String {
     return "$first vs $second on ${game.source}"
 }
 
-/** The notification's lines under its title: at most [NOTIFICATION_GAMES] games, then "and N more". */
-fun notificationLines(games: List<PlayingGame>): List<String> {
-    val more = games.size - NOTIFICATION_GAMES
-    return games.take(NOTIFICATION_GAMES).map(::gameLine) + if (more > 0) listOf("and $more more") else emptyList()
+/** The notification's lines under its title: at most [max] games, then "and N more". */
+fun notificationLines(games: List<PlayingGame>, max: Int = NOTIFICATION_GAMES): List<String> {
+    val more = games.size - max
+    return games.take(max).map(::gameLine) + if (more > 0) listOf("and $more more") else emptyList()
 }

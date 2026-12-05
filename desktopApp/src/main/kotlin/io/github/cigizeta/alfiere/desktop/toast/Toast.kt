@@ -52,13 +52,21 @@ private val roActivateInstance = combase.function("RoActivateInstance", INT, PTR
  * alfiere has exited; `alfiere:events` starts alfiere on its Radar screen. A "Close" button
  * dismisses it.
  */
-fun showToast(title: String, lines: List<String>, launch: String, popup: Boolean = true) {
+fun showToast(title: String, lines: List<String>, launch: String, popup: Boolean = true, footnote: String? = null) {
     // scenario="reminder" keeps the toast on screen until the user acts on it, so an alert that
     // arrives while they are away is still there when they return. Windows honours it only for
-    // toasts with at least one button. The lines go in one text element, one per line.
+    // toasts with at least one button. The lines go in one text element, one per line; Windows
+    // shows at most four lines of it, so a [footnote] goes in the attribution line, small, under
+    // the body, outside that limit.
+    //
+    // The title is in Windows' own title style, not bold (the developer, 2026-12-05). Tried and
+    // dropped: an adaptive group with hint-style="base" is bold, but a toast without a plain
+    // text element gets Windows' own "New notification" on top, and a zero-width one leaves an
+    // empty line there (as an attribution line it does not count).
     val xml = """<toast scenario="reminder" activationType="protocol" launch="${escape(launch)}">""" +
         """<visual><binding template="ToastGeneric">""" +
         """<text>${escape(title)}</text><text>${escape(lines.joinToString("\n"))}</text>""" +
+        (footnote?.let { """<text placement="attribution">${escape(it)}</text>""" } ?: "") +
         """</binding></visual>""" +
         """<actions><action content="Close" activationType="system" arguments="dismiss"/></actions>""" +
         """</toast>"""

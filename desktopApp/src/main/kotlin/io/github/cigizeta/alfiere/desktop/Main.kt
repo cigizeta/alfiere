@@ -14,6 +14,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.alfiere.core.checker.Checker
 import io.github.cigizeta.alfiere.core.checker.Notifier
+import io.github.cigizeta.alfiere.core.state.NOTIFICATION_GAMES
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
 import io.github.cigizeta.alfiere.core.state.PlayingGame
 import io.github.cigizeta.alfiere.core.state.notificationLines
@@ -68,7 +69,11 @@ private val toastNotifier = object : Notifier {
         // Reading the history can fail; then no silent update rather than one the user dismissed.
         if (!alert && !runCatching { toastShowing() }.getOrDefault(false)) return
         val launch = if (exe != null) "$SCHEME:events" else games.first().link
-        showToast(NOTIFICATION_TITLE, notificationLines(games), launch, popup = alert)
+        // A toast's body stops at four lines: two games, even with long names wrapping. "and N
+        // more" goes in the footnote, which that limit leaves out.
+        val lines = notificationLines(games)
+        val more = lines.drop(NOTIFICATION_GAMES).singleOrNull()
+        showToast(NOTIFICATION_TITLE, lines.take(NOTIFICATION_GAMES), launch, popup = alert, footnote = more)
     }
 
     override fun clear() = removeToast()
@@ -86,6 +91,23 @@ fun main(args: Array<String>) {
             // go: the task and the registry entries alfiere wrote itself. The data folder stays.
             ScheduledTask.delete()?.let(System.err::println)
             runCatching { unregisterAll() }.onFailure { System.err.println(it.message) }
+            return
+        }
+        "--sample-toast" -> {
+            // For development (`./gradlew :desktopApp:sampleToast`): the toast with sample games,
+            // so its layout can be seen without waiting for a real game. Unlike a check's, a
+            // failure here is not swallowed: it ends the run with its stack trace.
+            fun game(white: String, black: String, source: String, whiteWatched: Boolean, blackWatched: Boolean) =
+                PlayingGame(source, "Sample", white, black, whiteWatched, blackWatched, "https://$source", isNew = true)
+            toastNotifier.show(
+                listOf(
+                    game("Sample Engine 1.2.3 with a long build name", "Opponent 4.5", "ccrl.live", true, false),
+                    game("Opponent 2.0", "Sample Engine 1.2.3", "tcec-chess.com", true, true),
+                    game("Opponent 3.1", "Sample Engine 1.2.3", "myracle.cc", false, true),
+                    game("Sample Engine 1.2.3 with a long build name", "Opponent 6.7", "ccrl.live", true, false),
+                ),
+                alert = true,
+            )
             return
         }
         "--check" -> {

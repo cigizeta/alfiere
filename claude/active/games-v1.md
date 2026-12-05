@@ -65,8 +65,15 @@ and 3 more
   check. New games first, then the rest in the Radar's order (by engine). So a notification
   that replaces an unread one loses nothing still playing.
 - **At most two games, then "and N more"** (the developer, 2026-12-05): long engine names wrap
-  to two lines, and a toast shows only about four lines of body. To try with a real long name
-  on both platforms; three if it fits.
+  to two lines, and a toast's body stops at four lines (seen with `sampleToast`: a third game
+  was cut). On Windows "and N more" is the toast's attribution line, small, under the body and
+  outside that limit; on Android it is the last line.
+- **The title is not bold on Windows** (seen 2026-12-05): Windows 11 draws a toast's title in
+  regular weight. An adaptive group with `hint-style="base"` made it bold, but a toast without a
+  plain text element gets Windows' own "New notification" on top, and a zero-width one leaves an
+  empty line there. The developer chose the plain toast as the more professional look.
+- **`./gradlew :desktopApp:sampleToast`** shows the toast with four sample games, for layout
+  work without waiting for a real game.
 - **Click:** opens alfiere's Radar, as today.
 
 ## Keeping it current
