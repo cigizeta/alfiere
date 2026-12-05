@@ -97,10 +97,6 @@ alfiere is Italian for the chess bishop. A bishop never sees the whole board, on
 its own colour, and it misses nothing on them. alfiere works the same way: it watches only the
 engines on your list, often just your own, and leaves the rest of the board to others.
 
-## Acknowledgments
-
-alfiere's logo was drawn for it.
-
 ## License
 
 Copyright (C) 2026 Calogero Zarba
