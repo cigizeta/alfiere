@@ -2,32 +2,35 @@
 
 ## Project Overview
 
-**`alfiere`** is an open-source radar for live **computer chess engine** games: it finds when watched
+**Alfiere** (`alfiere`) is an open-source radar for live **computer chess engine** games: it finds when watched
 engines play, on any of the engine broadcasters, and sends the user to the official viewer. It is a
 native app for **Windows** and **Android**, written in Kotlin with Compose Multiplatform. It was
 first built to follow the author's engine, **Fattorini**.
 
-**alfiere** is Italian for the chess bishop (the developer, 2026-11-23; renamed from "porreca"
+*Alfiere* is Italian for the chess bishop (the developer, 2026-11-23; renamed from "porreca"
 before going public). A bishop sees only the squares of its own colour and misses nothing on them;
-alfiere watches only the engines on the user's list, often just their own, and leaves the rest of
+Alfiere watches only the engines on the user's list, often just their own, and leaves the rest of
 the board to others.
 
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
-  2026-11-21): no right is granted to use the name "alfiere" or its logo for a modified version. The
+  2026-11-21): no right is granted to use the name "Alfiere" or its logo for a modified version. The
   wording lives in the README's License section; the logo files' comments point to it.
 * **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month, and
   `N` counting releases within the month from 0. Written once, as `version` in `gradle.properties`;
   the Android `versionCode` is computed from it (`YY * 10000 + M * 100 + N`), so `N` stays below
   100 and the version only grows. Started at `26.11.0`; the first change in a new month bumps to
   `YY.M.0`.
-* **Name:** `alfiere`, all lowercase, for the repository, the apps, the package names and the
-  notifications. Use it in `User-Agent` headers.
+* **Name** (the developer, 2026-12-05; all lowercase before): **"Alfiere"**, capitalised, for
+  what people read: prose in the README and docs, the window title, the toast header, the
+  Start menu entry, the Android launcher label, the installer (`Alfiere.NAME`). **`alfiere`**,
+  lowercase, for everything technical: the repository, the package names, `alfiere.exe`, the
+  install folder, the `alfiere:` URL scheme, the `User-Agent` (`Alfiere.ID`).
 * **Technical names are reverse-domain** (the developer, 2026-11-23): anything global another
   program could also claim (an AppData folder, a Task Scheduler task, a URL scheme, a registry
   key, an AppUserModelID) is `io.github.cigizeta.alfiere`, since Windows resolves no name
-  conflicts; "alfiere" stays for what people read (window title, toast header, Start menu).
+  conflicts; "Alfiere" stays for what people read.
 * **Audience: the developer alone** (the developer, 2026-11-29). The repository goes public as-is,
-  for whoever wants to clone and build it, but alfiere is not a product: no releases, no
+  for whoever wants to clone and build it, but Alfiere is not a product: no releases, no
   announcement, no support, no app stores. Work lands on `main` by squash merges only. Wording in
   docs and the README never promises anything to other users.
 
@@ -36,8 +39,8 @@ the board to others.
 **The minimal goal: never miss a game a watched engine plays**, within the pace of the checks
 (the developer, 2026-11-22, from events to games on 2026-12-05). Once the user knows a game is
 on, they follow it on the broadcaster's site themselves.
-alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
-broadcasters' games inside alfiere would compete with them.
+Alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
+broadcasters' games inside Alfiere would compete with them.
 
 1. **Watch list:** the user's list of engine names, each matched as a case-insensitive substring
    (the developer, 2026-11-29: no exact mode; it could only miss events, and the full name
@@ -56,7 +59,7 @@ broadcasters' games inside alfiere would compete with them.
    since the feeds publish no future start times and a wrong guess misses an event. Checks go on
    with the screen off (the developer, 2026-12-05): the Windows task runs on battery and catches
    up after sleep without waking the PC; Android asks once for the battery optimisation exemption.
-   **No other checks** (the developer, 2026-12-05): none on opening alfiere or clicking its
+   **No other checks** (the developer, 2026-12-05): none on opening Alfiere or clicking its
    notification, none on a timer while it is on screen; only "Check now" (on Android, pulling
    the Radar down) adds one.
 
@@ -91,11 +94,11 @@ broadcasters' games inside alfiere would compete with them.
 * **Planned libraries:** Ktor client (HTTP), kotlinx.serialization, kotlinx.coroutines,
   SQLDelight with SQLite, AndroidX WorkManager.
 * **Notifications:** on Android one channel, "Events"; on Windows real WinRT toasts, with
-  alfiere's own AppUserModelID registered per user (no admin rights), so the header reads
-  "alfiere" and a click opens the link after alfiere has exited.
+  Alfiere's own AppUserModelID registered per user (no admin rights), so the header reads
+  "Alfiere" and a click opens the link after Alfiere has exited.
 * **Release and dev identities** (the developer, 2026-11-29): the installed release is
-  `io.github.cigizeta.alfiere`, named "alfiere"; every dev build (`run`, `createDistributable`)
-  is `io.github.cigizeta.alfiere.dev`, named "alfiere (dev)", for its AUMID, URL scheme, task
+  `io.github.cigizeta.alfiere`, named "Alfiere"; every dev build (`run`, `createDistributable`)
+  is `io.github.cigizeta.alfiere.dev`, named "Alfiere (dev)", for its AUMID, URL scheme, task
   and window title, set by the JVM property `alfiere.channel=dev`. Only `-Palfiere.release`
   builds a release. On Android, the same split comes with the phone pass (debug
   `applicationIdSuffix = ".dev"`).
@@ -190,7 +193,7 @@ found by a check the user asked for ("Check now", a pull) updates it without a p
 answer is on the Radar already (the developer, 2026-12-05); games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
 dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
-opens alfiere's Radar screen, and its "Close" button dismisses it. alfiere is not an inbox:
+opens Alfiere's Radar screen, and its "Close" button dismisses it. Alfiere is not an inbox:
 nothing is marked new or seen.
 
 ## Repository Structure
@@ -237,7 +240,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 * **Concept** (the developer, 2026-11-23): **the head of a bishop**, its ball and its mitre with
   an open diagonal slit, white (`#f8fafc`) with one outline (`#0f172a` light, `#94a3b8` dark), on
   a transparent background, filling the square's height. Small and large differ only in the
-  outline's weight. Drawn by hand for alfiere on a 45-unit box, tied to no piece set or font. A
+  outline's weight. Drawn by hand for Alfiere on a 45-unit box, tied to no piece set or font. A
   nod to Marco Girolamo Vida, Bishop of Alba, whose *Scacchia Ludus* (1527) sang of chess.
 * **Why a head, and nothing else:** the logo must read at 16 px (title bar, taskbar). A whole
   piece, a scene (radar, target, antenna) or any detail inside a shape blurs into something else
@@ -248,7 +251,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
 
 ## Licensing & Dependency Hygiene
 
-* Source files carry no license header (the developer, 2026-11-21): alfiere is a solo project, and
+* Source files carry no license header (the developer, 2026-11-21): Alfiere is a solo project, and
   `LICENSE` and the README's License section license it as a whole.
 * Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.

@@ -42,7 +42,7 @@ interface HttpCache {
 class Http(private val cache: HttpCache, engine: HttpClientEngine = defaultEngine()) {
     private val client = HttpClient(engine) {
         expectSuccess = false
-        install(UserAgent) { agent = "${Alfiere.NAME}/${Alfiere.VERSION}" }
+        install(UserAgent) { agent = "${Alfiere.ID}/${Alfiere.VERSION}" }
         install(HttpTimeout) { requestTimeoutMillis = 20_000 }
     }
 

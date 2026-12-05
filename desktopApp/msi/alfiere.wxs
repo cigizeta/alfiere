@@ -11,14 +11,14 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <!-- The UpgradeCode never changes: it is what makes a newer MSI replace an older one. -->
   <Package
-      Name="alfiere"
+      Name="Alfiere"
       Manufacturer="cigizeta"
       Version="$(var.Version)"
       UpgradeCode="7C4E2A91-3B5D-4F68-9E17-A2D0C86B5F34"
       Scope="perUser"
       Compressed="yes">
 
-    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer alfiere is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer Alfiere is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="alfiere.ico" SourceFile="$(var.Icon)" />
@@ -61,7 +61,7 @@
     </UI>
     <UIRef Id="WixUI_Common" />
     <Property Id="ARPNOMODIFY" Value="1" />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch alfiere" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Alfiere" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
 
     <!-- Started from the Finish dialog, as the user; the installer does not wait for it. -->
@@ -91,14 +91,14 @@
       <Component Id="StartMenu">
         <Shortcut
             Id="AlfiereShortcut"
-            Name="alfiere"
+            Name="Alfiere"
             Target="[INSTALLFOLDER]alfiere.exe"
             WorkingDirectory="INSTALLFOLDER"
             Icon="alfiere.ico">
           <ShortcutProperty Key="System.AppUserModel.ID" Value="io.github.cigizeta.alfiere" />
         </Shortcut>
         <RegistryKey Root="HKCU" Key="Software\Classes\AppUserModelId\io.github.cigizeta.alfiere">
-          <RegistryValue Name="DisplayName" Type="string" Value="alfiere" KeyPath="yes" />
+          <RegistryValue Name="DisplayName" Type="string" Value="Alfiere" KeyPath="yes" />
           <RegistryValue Name="IconUri" Type="string" Value="[INSTALLFOLDER]app\resources\alfiere.ico" />
         </RegistryKey>
         <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="INSTALLFOLDER" On="uninstall" />
