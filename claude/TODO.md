@@ -31,7 +31,38 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (2026-11-29)
+## Resume here (2026-12-05)
+
+Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew check` passes:
+
+- **Version 26.12.0.**
+- **One notification at a time:** each Windows toast replaces the previous one (a fixed tag and
+  group); Android already did (notifications-v1.md, addendum).
+- **Checks with the screen off** (screen-off-v1.md): the Windows task from an XML definition,
+  running on battery and catching up after sleep, never waking the PC (seen in Task Scheduler);
+  Android asks once for the battery optimisation exemption.
+- **A notification per new game** (games-v1.md): the rule, the game identities per source
+  (inspected on the live feeds), "Engines playing now" with starred watched engines, at most two
+  games then "and N more", silent updates as games end, removed when none is left. CLAUDE.md
+  and the README rewritten for it.
+
+**Still to verify, with real games:**
+
+- games-v1.md on Windows, packaged dev build: a new game pops up the toast; an ending game
+  updates it silently; nothing playing removes it; a dismissed toast stays dismissed. The toast
+  history calls were written from memory of the SDK headers: a `WinError` in
+  `data/check-error.log` names a wrong one.
+- games-v1.md on the phone: the same, plus long names wrapping when expanded.
+- The first check after the upgrade notifies every running TCEC and Myracle game once: expected.
+- screen-off-v1.md: task runs on battery (laptop history); the phone's battery dialog, once.
+- The two open questions in games-v1.md (watch-list additions, the click) keep their defaults
+  until the developer says otherwise.
+
+**Housekeeping:** plans finished but still in `active/` (logo-v2, icons-v1 for Windows,
+myracle-v1, tcec-v1, msi-v1) can move to `done/` once the developer agrees; TODO's "Next"
+still lists releases, announcements and testers, superseded on 2026-11-29.
+
+## Earlier (2026-11-29)
 
 **Next session runs on the second machine** (the developer, 2026-11-29). Read release-v2.md
 first, then msi-v1.md. Work stays on branch `barnaba`.
