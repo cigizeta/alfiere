@@ -30,15 +30,29 @@ import kotlin.coroutines.cancellation.CancellationException
  * provides one (toast, Android notification). It never promises a game that is over.
  */
 interface Notifier {
-    /**
-     * Shows [games] (never empty), replacing the notification. With [alert], a new game started:
-     * it pops up. Without, games only ended: it is updated silently, and only if still showing,
-     * so a dismissed notification stays dismissed until the next new game.
-     */
-    fun show(games: List<PlayingGame>, alert: Boolean)
+    /** Shows [games] (never empty), replacing the notification, as [delivery] says. */
+    fun show(games: List<PlayingGame>, delivery: Delivery)
 
     /** Removes the notification: no watched engine plays any more. */
     fun clear()
+}
+
+/** How a notification arrives. */
+enum class Delivery {
+    /** A new game, found by an automatic check: it pops up, with a sound. */
+    POP_UP,
+
+    /**
+     * A new game, found by a check the user asked for (the developer, 2026-12-05): the answer is
+     * on the Radar already, so it is posted without a pop-up or a sound, for when alfiere is left.
+     */
+    QUIET,
+
+    /**
+     * Games only ended: updated without a pop-up, and only if still showing, so a dismissed
+     * notification stays dismissed until the next new game.
+     */
+    UPDATE,
 }
 
 /** A source alfiere checks; [id] names it in events, and on the Radar screen's buttons. */
@@ -95,7 +109,8 @@ class Checker(
     private val notifier: Notifier,
     private val clock: () -> Long,
 ) {
-    suspend fun check(servers: List<Source> = DEFAULT_SOURCES): List<SourceReport> {
+    /** [manual]: the user asked for it ("Check now", a pull), so a new game does not pop up. */
+    suspend fun check(servers: List<Source> = DEFAULT_SOURCES, manual: Boolean = false): List<SourceReport> {
         val watched = store.watched()
         val boardsBefore = store.boards()
         val reports = servers.map { server ->
@@ -121,18 +136,18 @@ class Checker(
         }
         // One notification for the whole check. The new boards are already saved, so a failure
         // here loses the notification, never repeats it.
-        runCatching { notify(boardsBefore, store.boards(), watched) }
+        runCatching { notify(boardsBefore, store.boards(), watched, manual) }
         return reports
     }
 
-    private fun notify(before: List<BoardRow>, now: List<BoardRow>, watched: List<WatchedEngine>) {
+    private fun notify(before: List<BoardRow>, now: List<BoardRow>, watched: List<WatchedEngine>, manual: Boolean) {
         val games = playingGames(before, now, watched)
         when {
-            games.any { it.isNew } -> notifier.show(games, alert = true)
+            games.any { it.isNew } -> notifier.show(games, if (manual) Delivery.QUIET else Delivery.POP_UP)
             // No new game: the same games, or fewer, since some ended.
             games.map { it.key }.toSet() == playingGames(emptyList(), before, watched).map { it.key }.toSet() -> Unit
             games.isEmpty() -> notifier.clear()
-            else -> notifier.show(games, alert = false)
+            else -> notifier.show(games, Delivery.UPDATE)
         }
     }
 

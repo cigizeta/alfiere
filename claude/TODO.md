@@ -58,11 +58,10 @@ Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew ch
 - The two open questions in games-v1.md (watch-list additions, the click) keep their defaults
   until the developer says otherwise.
 
-**To judge with use** (the developer, 2026-12-05): a notification pops up even with alfiere in
-front, as notifications-v1.md decided; pulling the Radar down to check showed it. Kept for now.
-If it grates: while alfiere is in front (Android resumed, the Windows window focused), update
-the notification without a pop-up, so it still lists every game for when alfiere is left
-(Android needs `NotificationCompat`'s silent mode for a first post).
+**Settled the same day** (the developer, 2026-12-05): a check the user asks for ("Check now",
+a pull) no longer pops up a notification; it updates it quietly (notifications-v1.md,
+addendum 2). Automatic checks still pop up, even with alfiere in front. If that grates too: no
+pop-up while alfiere is in front (Android resumed, the Windows window focused).
 
 **Housekeeping:** logo-v2, myracle-v1, tcec-v1 and msi-v1 moved to `done/`; icons-v1 stays
 in `active/` until the phone pass checks its Android icons.

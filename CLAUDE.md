@@ -185,7 +185,9 @@ Every link opens the system browser. **One notification** (the developer, 2026-1
 replacing the previous one: titled "Engines playing now", it lists the games watched engines
 play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
 a watched one first), at most two, then "and N more" (on Windows the toast's attribution line,
-since its body stops at four lines). A new game pops it up; games ending update
+since its body stops at four lines). A new game found by an automatic check pops it up; one
+found by a check the user asked for ("Check now", a pull) updates it without a pop-up, since the
+answer is on the Radar already (the developer, 2026-12-05); games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
 dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
 opens alfiere's Radar screen, and its "Close" button dismisses it. alfiere is not an inbox:

@@ -3,8 +3,10 @@ package io.github.cigizeta.alfiere.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -17,10 +19,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -120,12 +123,25 @@ fun App(platform: Platform) {
                     }
                 }
             } else {
-                Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-                    PrimaryTabRow(selectedTabIndex = tab) {
-                        Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Radar") })
-                        Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Settings") })
+                // Windows: a navigation rail on the left, icon and label, as desktop apps have
+                // them (the developer, 2026-12-05); the same icons as the phone's bottom bar.
+                Row(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    NavigationRail {
+                        NavigationRailItem(
+                            selected = tab == 0,
+                            onClick = { tab = 0 },
+                            icon = { Icon(if (tab == 0) AlfiereIcons.RadarFilled else AlfiereIcons.RadarOutlined, contentDescription = null) },
+                            label = { Text("Radar") },
+                        )
+                        NavigationRailItem(
+                            selected = tab == 1,
+                            onClick = { tab = 1 },
+                            icon = { Icon(if (tab == 1) AlfiereIcons.SettingsFilled else AlfiereIcons.SettingsOutlined, contentDescription = null) },
+                            label = { Text("Settings") },
+                        )
                     }
-                    screen()
+                    VerticalDivider()
+                    Box(Modifier.weight(1f).fillMaxHeight()) { screen() }
                 }
             }
         }

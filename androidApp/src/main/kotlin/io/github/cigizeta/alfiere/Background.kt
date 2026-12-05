@@ -16,6 +16,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.cigizeta.alfiere.core.checker.Checker
+import io.github.cigizeta.alfiere.core.checker.Delivery
 import io.github.cigizeta.alfiere.core.checker.Notifier
 import io.github.cigizeta.alfiere.core.checker.SourceReport
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
@@ -48,16 +49,17 @@ object Radar {
     val updates = MutableStateFlow(0)
 
     /**
-     * One check. Every check notifies, the activity's own included: alfiere works through
-     * notifications, open or not. [background] marks the worker's, which an open activity is
-     * told about.
+     * One check. [background] marks the worker's, which pops up a new game and which an open
+     * activity is told about; otherwise the user pulled the Radar down, and a new game updates
+     * the notification quietly.
      */
     suspend fun check(context: Context, background: Boolean): List<SourceReport> {
         val store = store(context)
         val http = Http(store)
         val notifier = AndroidNotifier(context.applicationContext)
         return try {
-            Checker(store, http, notifier, System::currentTimeMillis).check()
+            // The activity's checks are the user's (a pull): a new game does not pop up.
+            Checker(store, http, notifier, System::currentTimeMillis).check(manual = !background)
         } finally {
             http.close()
             if (background) updates.update { it + 1 }
@@ -95,10 +97,10 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 class AndroidNotifier(private val context: Context) : Notifier {
     private val manager get() = context.getSystemService(NotificationManager::class.java)
 
-    override fun show(games: List<PlayingGame>, alert: Boolean) {
+    override fun show(games: List<PlayingGame>, delivery: Delivery) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = manager
-        if (!alert && manager.activeNotifications.none { it.id == NOTIFICATION_ID }) return
+        if (delivery == Delivery.UPDATE && manager.activeNotifications.none { it.id == NOTIFICATION_ID }) return
         manager.deleteNotificationChannel(OLD_CHANNEL)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Events", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
@@ -108,18 +110,20 @@ class AndroidNotifier(private val context: Context) : Notifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val lines = notificationLines(games)
-        val notification = Notification.Builder(context, CHANNEL)
+        val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(NOTIFICATION_TITLE)
             .setContentText(lines.first())
             .setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
             .setContentIntent(open)
             .setAutoCancel(true)
-            // A silent update re-posts a notification still showing (show() returns otherwise), and
-            // only-alert-once keeps that re-post without a sound or a pop-up.
-            .setOnlyAlertOnce(!alert)
-            .build()
-        manager.notify(NOTIFICATION_ID, notification)
+        if (delivery != Delivery.POP_UP) {
+            // No pop-up, no sound, even on the high-importance channel and for a first post: a
+            // notification in a group that alerts only for its summary never alerts, and alfiere
+            // posts no summary. (AndroidX's setSilent does the same.)
+            builder.setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setOnlyAlertOnce(true)
+        }
+        manager.notify(NOTIFICATION_ID, builder.build())
     }
 
     override fun clear() {
@@ -128,5 +132,6 @@ class AndroidNotifier(private val context: Context) : Notifier {
 
     private companion object {
         const val NOTIFICATION_ID = 1
+        const val QUIET_GROUP = "quiet"
     }
 }

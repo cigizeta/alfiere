@@ -13,6 +13,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.alfiere.core.checker.Checker
+import io.github.cigizeta.alfiere.core.checker.Delivery
 import io.github.cigizeta.alfiere.core.checker.Notifier
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_GAMES
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
@@ -67,15 +68,15 @@ private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { Fil
  * first game's board instead.
  */
 private val toastNotifier = object : Notifier {
-    override fun show(games: List<PlayingGame>, alert: Boolean) {
+    override fun show(games: List<PlayingGame>, delivery: Delivery) {
         // Reading the history can fail; then no silent update rather than one the user dismissed.
-        if (!alert && !runCatching { toastShowing() }.getOrDefault(false)) return
+        if (delivery == Delivery.UPDATE && !runCatching { toastShowing() }.getOrDefault(false)) return
         val launch = if (exe != null) "$SCHEME:events" else games.first().link
         // A toast's body stops at four lines: two games, even with long names wrapping. "and N
         // more" goes in the footnote, which that limit leaves out.
         val lines = notificationLines(games)
         val more = lines.drop(NOTIFICATION_GAMES).singleOrNull()
-        showToast(NOTIFICATION_TITLE, lines.take(NOTIFICATION_GAMES), launch, popup = alert, footnote = more)
+        showToast(NOTIFICATION_TITLE, lines.take(NOTIFICATION_GAMES), launch, popup = delivery == Delivery.POP_UP, footnote = more)
     }
 
     override fun clear() = removeToast()
@@ -110,7 +111,7 @@ fun main(args: Array<String>) {
                     game("Opponent 3.1", "Sample Engine 1.2.3", "myracle.cc", false, true),
                     game("Sample Engine 1.2.3 with a long build name", "Opponent 6.7", "ccrl.live", true, false),
                 ),
-                alert = true,
+                Delivery.POP_UP,
             )
             return
         }
@@ -157,7 +158,8 @@ fun main(args: Array<String>) {
 
     val platform = object : Platform {
         override val store = store
-        override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check()
+        // "Check now": the user asked, so a new game goes to the Notification Center quietly.
+        override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check(manual = true)
         // Short, in the system's own format, as on Android: three source lines would make the
         // full "2026-11-23 09:42:07 CET" heavy. The time alone for today, else the date too.
         override fun timestamp(at: Long): String =

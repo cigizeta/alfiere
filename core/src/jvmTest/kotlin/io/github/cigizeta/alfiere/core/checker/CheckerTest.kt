@@ -60,9 +60,11 @@ class CheckerTest {
     /** What the notifier was asked: each show as its lines and whether it popped up, and clears. */
     private class Recorder : Notifier {
         val shown = mutableListOf<Pair<List<String>, Boolean>>()
+        val deliveries = mutableListOf<Delivery>()
         var cleared = 0
-        override fun show(games: List<PlayingGame>, alert: Boolean) {
-            shown += games.map(::gameLine) to alert
+        override fun show(games: List<PlayingGame>, delivery: Delivery) {
+            shown += games.map(::gameLine) to (delivery == Delivery.POP_UP)
+            deliveries += delivery
         }
         override fun clear() {
             cleared++
@@ -124,6 +126,7 @@ class CheckerTest {
             {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]"""
         checker(store, server, recorder, now = 60_000).check(ccrl)
         assertEquals(listOf(listOf("★ Alpha 1.0 vs Gamma 3 on ccrl.live") to false), recorder.shown)
+        assertEquals(listOf(Delivery.UPDATE), recorder.deliveries.drop(1))
 
         // The event leaves every board.
         server.broadcasts = "[]"
@@ -150,6 +153,15 @@ class CheckerTest {
         checker(store, server, recorder, now = 120_000).check(ccrl)
         assertEquals(2, recorder.shown.size)
         assertTrue(recorder.shown.last().second)
+    }
+
+    @Test
+    fun aManualCheckPostsANewGameQuietly() = runTest {
+        val store = memoryStore()
+        store.watch(WatchedEngine("alpha"))
+        val recorder = Recorder()
+        checker(store, Server(boards, results), recorder).check(ccrl, manual = true)
+        assertEquals(listOf(Delivery.QUIET), recorder.deliveries)
     }
 
     @Test

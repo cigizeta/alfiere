@@ -34,7 +34,7 @@ interface Platform {
 
     /**
      * The phone's layout: Radar and Settings in a bottom navigation bar, as phone apps have them,
-     * and wider gaps between the Radar rows. Otherwise (Windows) tabs at the top. The rows
+     * and wider gaps between the Radar rows. Otherwise (Windows) a navigation rail on the left. The rows
      * themselves are the same on both.
      */
     val phoneLayout: Boolean get() = false

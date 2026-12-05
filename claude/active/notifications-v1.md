@@ -62,6 +62,20 @@ whose notifications are separate items (messages, mail) stack them.
 - **Verify:** two checks with changes in a row leave one alfiere toast in the Notification
   Center, the newer.
 
+## Addendum 2, 2026-12-05: a check the user asked for does not pop up
+
+Agreed with the developer on 2026-12-05, after a pull on the phone and "Check now" on Windows
+both popped up a notification over the Radar that already showed the game.
+
+- **Automatic checks** (the 15-minute job, the task) pop up a new game, as before, whether
+  alfiere is open or not.
+- **Checks the user asked for** ("Check now", a pull) post the notification quietly: no pop-up,
+  no sound, but listed in the Notification Center or the shade, so it still shows every game
+  once alfiere is left.
+- **The notifier's deliveries:** `POP_UP`, `QUIET`, `UPDATE` (games ended: only if still
+  showing). Android's quiet first post: a group alerting only for its summary, never posted.
+  Windows': `SuppressPopup`.
+
 ## Verification
 
 - Windows, dev build: with the window open, a check that finds a real change (a watched engine
