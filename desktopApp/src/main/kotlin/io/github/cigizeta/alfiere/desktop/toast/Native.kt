@@ -19,6 +19,9 @@ internal val linker: Linker = Linker.nativeLinker()
 internal val PTR: AddressLayout = ValueLayout.ADDRESS
 internal val INT: ValueLayout.OfInt = ValueLayout.JAVA_INT
 
+/** A WinRT boolean: one byte, 0 or 1. */
+internal val BYTE: ValueLayout.OfByte = ValueLayout.JAVA_BYTE
+
 internal class WinError(what: String, code: Int) :
     RuntimeException("$what failed: 0x%08X".format(code))
 

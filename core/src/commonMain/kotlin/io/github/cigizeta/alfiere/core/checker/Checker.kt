@@ -15,7 +15,9 @@ import io.github.cigizeta.alfiere.core.sources.tcec.viewerLink as tcecViewerLink
 import io.github.cigizeta.alfiere.core.sources.ccrllive.parseBroadcasts
 import io.github.cigizeta.alfiere.core.sources.ccrllive.parseResults
 import io.github.cigizeta.alfiere.core.sources.ccrllive.standingsToFetch
+import io.github.cigizeta.alfiere.core.state.PlayingGame
 import io.github.cigizeta.alfiere.core.state.StateChange
+import io.github.cigizeta.alfiere.core.state.playingGames
 import io.github.cigizeta.alfiere.core.state.changes
 import io.github.cigizeta.alfiere.core.state.engineStates
 import io.github.cigizeta.alfiere.core.store.BoardRow
@@ -24,11 +26,19 @@ import io.github.cigizeta.alfiere.core.store.Store
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Shows a check's state changes to the user, all in one notification, however many; each app
- * module provides one (toast, Android notification). Never called with an empty list.
+ * alfiere's one notification, listing the games watched engines play now; each app module
+ * provides one (toast, Android notification). It never promises a game that is over.
  */
-fun interface Notifier {
-    fun notify(changes: List<StateChange>)
+interface Notifier {
+    /**
+     * Shows [games] (never empty), replacing the notification. With [alert], a new game started:
+     * it pops up. Without, games only ended: it is updated silently, and only if still showing,
+     * so a dismissed notification stays dismissed until the next new game.
+     */
+    fun show(games: List<PlayingGame>, alert: Boolean)
+
+    /** Removes the notification: no watched engine plays any more. */
+    fun clear()
 }
 
 /** A source alfiere checks; [id] names it in events, and on the Radar screen's buttons. */
@@ -71,12 +81,13 @@ data class SourceReport(val source: String, val state: SourceState, val line: St
 private class PushedBack(val until: Long, val reason: String) : Exception(reason)
 
 /**
- * One check, end to end: every source is read and saved, and the state (one row per running event
- * and watched engine) is compared with the previous check's; any difference goes to the notifier.
- * Each source writes one line to the check log. A source that fails is marked and skipped, its
- * state kept; the others go on. A source that pushes back (429 or 503) is also paused, until its
+ * One check, end to end: every source is read and saved, then the games watched engines play are
+ * compared with the previous check's. A new game pops up the notification; games that only ended
+ * update it silently, or remove it when none is left. Each source writes one line to the check
+ * log, its state changes included. A source that fails is marked and skipped, its boards kept;
+ * the others go on. A source that pushes back (429 or 503) is also paused, until its
  * `Retry-After`: no check reads it before then, "Check now" included, since a pause asked is a
- * pause honored.
+ * pause honored. The watch list is the current one on both sides, so editing it notifies nothing.
  */
 class Checker(
     private val store: Store,
@@ -86,16 +97,16 @@ class Checker(
 ) {
     suspend fun check(servers: List<Source> = DEFAULT_SOURCES): List<SourceReport> {
         val watched = store.watched()
-        val found = mutableListOf<StateChange>()
+        val boardsBefore = store.boards()
         val reports = servers.map { server ->
             val paused = store.pausedUntil(server.id, clock())
             val report = if (paused != null) {
                 SourceReport(server.id, SourceState.UNAVAILABLE, "paused for ${minutesUntil(paused)}", paused)
             } else try {
                 when (server) {
-                    is TlcvServer -> checkTlcv(server, watched, found)
-                    is MyracleServer -> checkMyracle(server, watched, found)
-                    is TcecServer -> checkTcec(server, watched, found)
+                    is TlcvServer -> checkTlcv(server, watched)
+                    is MyracleServer -> checkMyracle(server, watched)
+                    is TcecServer -> checkTcec(server, watched)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -108,10 +119,21 @@ class Checker(
             store.log(server.id, report.line, clock())
             report
         }
-        // One notification for the whole check. The new state is already saved, so a failure
+        // One notification for the whole check. The new boards are already saved, so a failure
         // here loses the notification, never repeats it.
-        if (found.isNotEmpty()) runCatching { notifier.notify(found) }
+        runCatching { notify(boardsBefore, store.boards(), watched) }
         return reports
+    }
+
+    private fun notify(before: List<BoardRow>, now: List<BoardRow>, watched: List<WatchedEngine>) {
+        val games = playingGames(before, now, watched)
+        when {
+            games.any { it.isNew } -> notifier.show(games, alert = true)
+            // No new game: the same games, or fewer, since some ended.
+            games.map { it.key }.toSet() == playingGames(emptyList(), before, watched).map { it.key }.toSet() -> Unit
+            games.isEmpty() -> notifier.clear()
+            else -> notifier.show(games, alert = false)
+        }
     }
 
     /** A GET that turns a pushback into [PushedBack], so the source's check stops at once. */
@@ -131,7 +153,7 @@ class Checker(
             watched,
         )
 
-    private suspend fun checkTlcv(server: TlcvServer, watched: List<WatchedEngine>, out: MutableList<StateChange>): SourceReport {
+    private suspend fun checkTlcv(server: TlcvServer, watched: List<WatchedEngine>): SourceReport {
         val now = clock()
         val base = server.baseUrl.trimEnd('/')
 
@@ -160,16 +182,19 @@ class Checker(
 
         val before = stateOf(server.id, watched)
         val detection = detect(server.id, base, boards, standings, known, watched, store.alertKeys(server.id), now)
-        val snapshot = boards.map { BoardRow(server.id, it.port, it.white, it.black, it.site, "$base/${it.port}", now) }
+        // No game number on node-tlcv: the port is the game's place in the event, and a ply count
+        // that drops marks the next game on it.
+        val snapshot = boards.map {
+            BoardRow(server.id, it.port, it.white, it.black, it.site, "$base/${it.port}", now, it.port.toString(), it.moveCount)
+        }
         store.saveCheck(server.id, snapshot, detection.events, { "$base/${it.port}" }, detection.alerts, now)
         val diff = changes(before, stateOf(server.id, watched))
-        out += diff
 
         val events = boards.map { it.site }.distinct().size
         return SourceReport(server.id, SourceState.OK, logLine(boards.size, events, diff))
     }
 
-    private suspend fun checkMyracle(server: MyracleServer, watched: List<WatchedEngine>, out: MutableList<StateChange>): SourceReport {
+    private suspend fun checkMyracle(server: MyracleServer, watched: List<WatchedEngine>): SourceReport {
         val now = clock()
         val base = server.baseUrl.trimEnd('/')
 
@@ -189,12 +214,11 @@ class Checker(
         val oldLinks = store.allEvents().filter { it.source == server.id }.associate { it.name to it.link }
         store.saveCheck(server.id, snap.boards, snap.events, { snap.links[it.name] ?: oldLinks[it.name] ?: base }, emptyList(), now)
         val diff = changes(before, stateOf(server.id, watched))
-        out += diff
 
         return SourceReport(server.id, SourceState.OK, logLine(snap.boards.size, overview.events.size, diff))
     }
 
-    private suspend fun checkTcec(server: TcecServer, watched: List<WatchedEngine>, out: MutableList<StateChange>): SourceReport {
+    private suspend fun checkTcec(server: TcecServer, watched: List<WatchedEngine>): SourceReport {
         val now = clock()
         val base = server.baseUrl.trimEnd('/')
 
@@ -224,7 +248,6 @@ class Checker(
             ?: return SourceReport(server.id, SourceState.OK, "schedule and crosstable disagree (a new event?), state kept")
         store.saveCheck(server.id, snap.boards, snap.events, { tcecViewerLink(base) }, emptyList(), now)
         val diff = changes(before, stateOf(server.id, watched))
-        out += diff
 
         val running = snap.events.values.count { it.finishedAt == null }
         return SourceReport(server.id, SourceState.OK, logLine(snap.boards.size, running, diff))

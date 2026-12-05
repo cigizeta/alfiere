@@ -38,7 +38,9 @@ CREATE TABLE alerts (
 );
 
 -- The boards of each source's last successful check, replaced by every successful check: the
--- games shown as active. seen_at is that check's time. Added in version 4.
+-- games shown as active. seen_at is that check's time. Added in version 4. game and plies, added
+-- in version 6: which game of the event the board holds (a TCEC game number, a Myracle count of
+-- finished games, a ccrl.live port) and its plies so far, where the source gives them.
 CREATE TABLE boards (
     source TEXT NOT NULL,
     port INTEGER NOT NULL,
@@ -47,6 +49,8 @@ CREATE TABLE boards (
     event TEXT NOT NULL,
     link TEXT NOT NULL,
     seen_at INTEGER NOT NULL,
+    game TEXT NOT NULL DEFAULT '',
+    plies INTEGER,
     PRIMARY KEY (source, port)
 );
 
@@ -122,7 +126,7 @@ deleteBoards:
 DELETE FROM boards WHERE source = ?;
 
 insertBoard:
-INSERT INTO boards (source, port, white, black, event, link, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO boards (source, port, white, black, event, link, seen_at, game, plies) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectBoards:
 SELECT * FROM boards ORDER BY source, event, port;

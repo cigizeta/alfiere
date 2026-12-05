@@ -33,19 +33,20 @@ the board to others.
 
 ### Core Goals
 
-**The minimal goal: never miss an event a watched engine is in** (the developer, 2026-11-22).
-Once the user knows an event is running, they follow it on the broadcaster's site themselves.
+**The minimal goal: never miss a game a watched engine plays**, within the pace of the checks
+(the developer, 2026-11-22, from events to games on 2026-12-05). Once the user knows a game is
+on, they follow it on the broadcaster's site themselves.
 alfiere is a radar, not a viewer: the feeds it reads can change at any time, and showing the
 broadcasters' games inside alfiere would compete with them.
 
 1. **Watch list:** the user's list of engine names, each matched as a case-insensitive substring
    (the developer, 2026-11-29: no exact mode; it could only miss events, and the full name
    already narrows a substring).
-2. **A notification when the state changes** (the developer, 2026-11-23): the state is one row per
-   (running event, watched engine), playing or off the board; a background check whose state
-   differs from the previous check's (a row appearing, disappearing or changing) shows one
-   notification listing the changes, opening alfiere. The previous state survives restarts
-   (SQLite).
+2. **A notification when a watched engine starts a new game** (the developer, 2026-12-05;
+   before, on every state change): a game is its source, its event and which game of the event
+   it is, so a renamed event is a new event. Nothing else notifies: not a game ending, not an
+   engine off the board, not an event starting or ending. Missed games (shorter than the gap
+   between checks) are tolerated. The previous games survive restarts (SQLite).
 3. **Sources:** CCRL's `ccrl.live`, Myracle Broadcast and TCEC; custom `node-tlcv` servers and
    Lichess broadcasts when someone asks. Not Chess.com's CCC (the developer, 2026-11-24): its
    terms forbid automated access outside its public API, which has no CCC data.
@@ -59,9 +60,9 @@ broadcasters' games inside alfiere would compete with them.
 ### Explicit Non-Goals
 
 * **No human chess.** Computer chess engines and engine tournaments only.
-* **No per-game alerts, ETAs or schedules in the first version** (the developer, 2026-11-22):
-  catching blitz games needs fast polling, and predicting them needs schedules found only in
-  hand-written forum posts.
+* **No ETAs or schedules, and no fast polling for blitz** (the developer, 2026-11-22; per-game
+  notifications came on 2026-12-05): predicting games needs schedules found only in hand-written
+  forum posts, and a game shorter than the gap between checks is let go.
 * **No embedded board**, move list, clocks or engine telemetry (depth, score, PV): viewing happens
   on the broadcaster's site.
 * **No PGN download or archiving.**
@@ -172,9 +173,14 @@ wide windows and tablets keep the buttons near their text:
   text on any platform (the developer, 2026-11-29). Background checks are
   always on, with no switch (the developer, 2026-11-23).
 
-Every link opens the system browser. One notification per check, however many new events it
-found; it stays until acted on, clicking it opens alfiere's Radar screen, and its "Close" button
-dismisses it (the developer, 2026-11-23). alfiere is not an inbox: nothing is marked new or seen.
+Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
+replacing the previous one: titled "Engines playing now", it lists the games watched engines
+play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
+a watched one first), at most two, then "and N more". A new game pops it up; games ending update
+it silently, and it is removed when none is left, so it never promises a game that is over. A
+dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
+opens alfiere's Radar screen, and its "Close" button dismisses it. alfiere is not an inbox:
+nothing is marked new or seen.
 
 ## Repository Structure
 
@@ -251,7 +257,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    15 minutes in the background, every 5 minutes while alfiere is on screen), never read move
    streams, and honor pushback: a `429` or `503` pauses that source until its `Retry-After`
    (1 hour without one, clamped to 15 minutes..24 hours), for every check, "Check now" included.
-4. **Notify changes only:** never notify a state the previous check already had.
+4. **Notify new games only:** never pop up for a game the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.
 6. **Inspect live wire formats before writing parsers:** check the current payloads of each

@@ -14,14 +14,18 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.alfiere.core.checker.Checker
 import io.github.cigizeta.alfiere.core.checker.Notifier
-import io.github.cigizeta.alfiere.core.state.notificationText
+import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
+import io.github.cigizeta.alfiere.core.state.PlayingGame
+import io.github.cigizeta.alfiere.core.state.notificationLines
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.store.desktopStore
 import io.github.cigizeta.alfiere.desktop.toast.APP_ID
 import io.github.cigizeta.alfiere.desktop.toast.SCHEME
 import io.github.cigizeta.alfiere.desktop.toast.registerIdentity
 import io.github.cigizeta.alfiere.desktop.toast.registerScheme
+import io.github.cigizeta.alfiere.desktop.toast.removeToast
 import io.github.cigizeta.alfiere.desktop.toast.showToast
+import io.github.cigizeta.alfiere.desktop.toast.toastShowing
 import io.github.cigizeta.alfiere.desktop.toast.unregisterAll
 import io.github.cigizeta.alfiere.ui.App
 import io.github.cigizeta.alfiere.ui.Platform
@@ -52,14 +56,22 @@ private fun dataDir(): File =
 private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
 
 /**
- * A check's state changes as one toast, popping up whether the alfiere window is open or not:
- * alfiere works through notifications. Clicking it opens alfiere's Radar screen through the
- * `alfiere:` scheme, or raises an open window on Radar; under `run`, without an exe, it opens
- * the first change's board instead.
+ * alfiere's one toast: the games watched engines play now. A new game pops it up, whether the
+ * alfiere window is open or not, since alfiere works through notifications; games ending update
+ * it silently in the Notification Center, or remove it when none is left, and a dismissed toast
+ * stays dismissed until the next new game. Clicking it opens alfiere's Radar screen through the
+ * `alfiere:` scheme, or raises an open window on Radar; under `run`, without an exe, it opens the
+ * first game's board instead.
  */
-private val toastNotifier = Notifier { changes ->
-    val (title, lines) = notificationText(changes)
-    showToast(title, lines, if (exe != null) "$SCHEME:events" else changes.first().link)
+private val toastNotifier = object : Notifier {
+    override fun show(games: List<PlayingGame>, alert: Boolean) {
+        // Reading the history can fail; then no silent update rather than one the user dismissed.
+        if (!alert && !runCatching { toastShowing() }.getOrDefault(false)) return
+        val launch = if (exe != null) "$SCHEME:events" else games.first().link
+        showToast(NOTIFICATION_TITLE, notificationLines(games), launch, popup = alert)
+    }
+
+    override fun clear() = removeToast()
 }
 
 private val logTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")
@@ -77,7 +89,7 @@ fun main(args: Array<String>) {
             return
         }
         "--check" -> {
-            // The background task: one check, one toast for its changes, exit. No window of its own.
+            // The background task: one check, its toast if any, exit. No window of its own.
             // A failure must not escape: the exe's launcher would show "Failed to launch JVM" to
             // someone who never started alfiere. It goes to check-error.log in the data folder.
             try {

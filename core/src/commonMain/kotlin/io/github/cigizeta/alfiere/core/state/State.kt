@@ -56,7 +56,10 @@ fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<W
             }
     }.sortedWith(compareBy({ it.engine.lowercase() }, { !it.playing }, { it.event.lowercase() }, { it.engine }, { it.event }))
 
-/** A row that appeared, changed, or disappeared ([now] null: the event is over for it). */
+/**
+ * A row that appeared, changed, or disappeared ([now] null: the event is over for it). Written to
+ * the check log only: notifications follow games (Games.kt), not rows.
+ */
 data class StateChange(val before: EngineState?, val now: EngineState?) {
     private val row: EngineState get() = now ?: before!!
     val engine: String get() = row.engine
@@ -77,15 +80,4 @@ fun changes(before: List<EngineState>, now: List<EngineState>): List<StateChange
     }.map { StateChange(old[it.key], it) }
     val gone = before.filter { it.key !in new }.map { StateChange(it, null) }
     return appearedOrChanged + gone
-}
-
-/** A notification's text: a title and up to three lines, for one change or several. */
-fun notificationText(changes: List<StateChange>): Pair<String, List<String>> {
-    if (changes.size == 1) {
-        val c = changes[0]
-        return c.engine to listOf("${c.event}: ${c.status}")
-    }
-    val lines = changes.take(3).map { "${it.engine}, ${it.event}: ${it.status}" }
-    val more = if (changes.size > 3) listOf("and ${changes.size - 3} more") else emptyList()
-    return "${changes.size} changes" to lines + more
 }

@@ -24,7 +24,11 @@ data class EventRow(
     val finished: Boolean,
 )
 
-/** A game on a board at the source's last successful check, at [seenAt]. */
+/**
+ * A game on a board at the source's last successful check, at [seenAt]. [game] says which game of
+ * the event it is, as far as the source tells (empty if it does not); [plies] how far it has gone,
+ * where the source gives it. Together they tell a new game from a continuing one.
+ */
 data class BoardRow(
     val source: String,
     val port: Int,
@@ -33,6 +37,8 @@ data class BoardRow(
     val event: String,
     val link: String,
     val seenAt: Long,
+    val game: String = "",
+    val plies: Int? = null,
 )
 
 /** One line of the check log. */
@@ -70,7 +76,7 @@ class Store(driver: SqlDriver) : HttpCache {
     /** The games of every source's last successful check. */
     fun boards(): List<BoardRow> =
         q.selectBoards().executeAsList().map {
-            BoardRow(it.source, it.port.toInt(), it.white, it.black, it.event, it.link, it.seen_at)
+            BoardRow(it.source, it.port.toInt(), it.white, it.black, it.event, it.link, it.seen_at, it.game, it.plies?.toInt())
         }
 
 
@@ -92,7 +98,7 @@ class Store(driver: SqlDriver) : HttpCache {
     ): List<Alert> =
         db.transactionWithResult {
             q.deleteBoards(source)
-            for (b in boards) q.insertBoard(source, b.port.toLong(), b.white, b.black, b.event, b.link, now)
+            for (b in boards) q.insertBoard(source, b.port.toLong(), b.white, b.black, b.event, b.link, now, b.game, b.plies?.toLong())
             q.deleteEvents(source)
             for (e in events.values) {
                 q.insertEvent(source, e.name, e.port.toLong(), linkOf(e), e.engines.sorted().joinToString("\n"), e.standingsAt, e.finishedAt)

@@ -7,13 +7,17 @@ import kotlinx.serialization.json.Json
 // The JSON of node-tlcv (the server behind ccrl.live), reduced to the fields the radar reads.
 // Every other field (clocks, FEN, score, ...) is ignored, so additions to the feed break nothing.
 
-/** One live board of `GET /broadcasts`. [site] is the event's name. */
+/**
+ * One live board of `GET /broadcasts`. [site] is the event's name. [moveCount] counts the game's
+ * plies; it has no game number, so a drop is how the next game with the same players shows.
+ */
 @Serializable
 data class Board(
     val port: Int,
     val white: String,
     val black: String,
     val site: String,
+    val moveCount: Int? = null,
 )
 
 /** `GET /broadcasts/{port}/results`. */

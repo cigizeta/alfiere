@@ -18,9 +18,11 @@ data class ScheduleEntry(
     // Required: an entry without them would be a format change, never a game to report.
     @SerialName("White") val white: String,
     @SerialName("Black") val black: String,
+    /** The game's number in the event, from 1. */
+    @SerialName("Game") val game: Int? = null,
     /** "1-0", "1/2-1/2"...; missing, empty or "*" while unplayed or in progress. */
     @SerialName("Result") val result: String? = null,
-    /** "18:04:34 on 2026-11-23", UTC; assumed missing or empty until the game starts. */
+    /** "18:04:34 on 2026.11.23", UTC; missing until the game starts (seen 2026-12-05). */
     @SerialName("Start") val start: String? = null,
 ) {
     val finished: Boolean get() = !result.isNone()
@@ -94,7 +96,7 @@ fun snapshot(
             finishedAt = null,
         )
         val game = schedule.firstOrNull { it.started && !it.finished && it.white.isNotBlank() && it.black.isNotBlank() }
-        if (game != null) boards += BoardRow(source, 0, game.white, game.black, name, link, now)
+        if (game != null) boards += BoardRow(source, 0, game.white, game.black, name, link, now, game.game?.toString() ?: "")
     }
     for ((title, previous) in known) {
         if (title in events) continue

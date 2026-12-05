@@ -32,16 +32,4 @@ class StateTest {
     fun newOpponentIsAChange() {
         assertEquals(1, changes(listOf(row("Alpha", "Beta")), listOf(row("Alpha", "Gamma"))).size)
     }
-
-    @Test
-    fun notificationTextForOneAndMany() {
-        val one = changes(emptyList(), listOf(row("Alpha", "Beta")))
-        assertEquals("Alpha" to listOf("Test Cup: vs Beta"), notificationText(one))
-
-        val many = changes(emptyList(), listOf("A", "B", "C", "D", "E").map { row(it) })
-        val (title, lines) = notificationText(many)
-        assertEquals("5 changes", title)
-        assertEquals(4, lines.size)
-        assertEquals("and 2 more", lines.last())
-    }
 }

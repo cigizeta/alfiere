@@ -18,8 +18,9 @@ import androidx.work.WorkerParameters
 import io.github.cigizeta.alfiere.core.checker.Checker
 import io.github.cigizeta.alfiere.core.checker.Notifier
 import io.github.cigizeta.alfiere.core.checker.SourceReport
-import io.github.cigizeta.alfiere.core.state.StateChange
-import io.github.cigizeta.alfiere.core.state.notificationText
+import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
+import io.github.cigizeta.alfiere.core.state.PlayingGame
+import io.github.cigizeta.alfiere.core.state.notificationLines
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.store.Store
 import io.github.cigizeta.alfiere.core.store.androidStore
@@ -47,9 +48,9 @@ object Radar {
     val updates = MutableStateFlow(0)
 
     /**
-     * One check. Every check notifies its changes, the activity's own included: alfiere works
-     * through notifications, open or not. [background] marks the worker's, which an open
-     * activity is told about.
+     * One check. Every check notifies, the activity's own included: alfiere works through
+     * notifications, open or not. [background] marks the worker's, which an open activity is
+     * told about.
      */
     suspend fun check(context: Context, background: Boolean): List<SourceReport> {
         val store = store(context)
@@ -85,14 +86,19 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 }
 
 /**
- * A check's changes as one notification on the "Events" channel, popping up from the top;
- * tapping opens alfiere's Radar screen (or shows it, if open); a swipe dismisses. Each check's
- * notification replaces the previous one.
+ * alfiere's one notification on the "Events" channel: the games watched engines play now. A new
+ * game pops it up from the top; games ending update it silently, or remove it when none is left.
+ * Tapping opens alfiere's Radar screen (or shows it, if open); a swipe dismisses it, and it stays
+ * dismissed until the next new game. Big-text style, not the list style, since its rows never wrap
+ * and long engine names need two lines.
  */
 class AndroidNotifier(private val context: Context) : Notifier {
-    override fun notify(changes: List<StateChange>) {
+    private val manager get() = context.getSystemService(NotificationManager::class.java)
+
+    override fun show(games: List<PlayingGame>, alert: Boolean) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val manager = manager
+        if (!alert && manager.activeNotifications.none { it.id == NOTIFICATION_ID }) return
         manager.deleteNotificationChannel(OLD_CHANNEL)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Events", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
@@ -101,17 +107,23 @@ class AndroidNotifier(private val context: Context) : Notifier {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val (title, lines) = notificationText(changes)
-        val style = Notification.InboxStyle().also { s -> lines.forEach { s.addLine(it) } }
+        val lines = notificationLines(games)
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
+            .setContentTitle(NOTIFICATION_TITLE)
             .setContentText(lines.first())
-            .setStyle(style)
+            .setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
             .setContentIntent(open)
             .setAutoCancel(true)
+            // A silent update re-posts a notification still showing (show() returns otherwise), and
+            // only-alert-once keeps that re-post without a sound or a pop-up.
+            .setOnlyAlertOnce(!alert)
             .build()
         manager.notify(NOTIFICATION_ID, notification)
+    }
+
+    override fun clear() {
+        manager.cancel(NOTIFICATION_ID)
     }
 
     private companion object {

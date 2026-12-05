@@ -4,7 +4,8 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.github.cigizeta.alfiere.core.http.DEFAULT_PAUSE_MS
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
-import io.github.cigizeta.alfiere.core.state.StateChange
+import io.github.cigizeta.alfiere.core.state.PlayingGame
+import io.github.cigizeta.alfiere.core.state.gameLine
 import io.github.cigizeta.alfiere.core.store.AlfiereDatabase
 import io.github.cigizeta.alfiere.core.store.SourceState
 import io.github.cigizeta.alfiere.core.store.Store
@@ -56,86 +57,130 @@ class CheckerTest {
         }
     }
 
-    private var notifications = 0
+    /** What the notifier was asked: each show as its lines and whether it popped up, and clears. */
+    private class Recorder : Notifier {
+        val shown = mutableListOf<Pair<List<String>, Boolean>>()
+        var cleared = 0
+        override fun show(games: List<PlayingGame>, alert: Boolean) {
+            shown += games.map(::gameLine) to alert
+        }
+        override fun clear() {
+            cleared++
+        }
+    }
 
-    // The fake server speaks ccrl.live only; Myracle has its own test below.
+    // The fake server speaks ccrl.live only; Myracle has its own tests below.
     private val ccrl = listOf(TlcvServer.CCRL_LIVE)
 
-    private fun checker(store: Store, server: Server, shown: MutableList<StateChange>, now: Long = 0) =
-        Checker(store, Http(store, server.engine), { shown += it; notifications++ }, { now })
-
-    private fun lines(shown: List<StateChange>) = shown.map { "${it.engine}: ${it.status}" }
+    private fun checker(store: Store, server: Server, recorder: Recorder, now: Long = 0) =
+        Checker(store, Http(store, server.engine), recorder, { now })
 
     @Test
-    fun sameStateIsNotNotifiedAgainAcrossRestarts() = runTest {
+    fun aNewGamePopsUpOnceAcrossRestarts() = runTest {
         val store = memoryStore()
-        store.watch(WatchedEngine("epsilon"))
+        store.watch(WatchedEngine("alpha"))
         val server = Server(boards, results)
-        val shown = mutableListOf<StateChange>()
+        val recorder = Recorder()
 
-        checker(store, server, shown).check(ccrl)
-        assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
-        assertEquals("https://ccrl.live/16001", shown.single().link)
+        checker(store, server, recorder).check(ccrl)
+        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live") to true), recorder.shown)
         assertTrue(server.agents.all { it != null && it.startsWith("alfiere/") })
 
         // A new Checker on the same database stands for a restart.
-        checker(store, server, shown, now = 60_000).check(ccrl)
-        assertEquals(1, shown.size)
+        checker(store, server, recorder, now = 60_000).check(ccrl)
+        assertEquals(1, recorder.shown.size)
         assertEquals(SourceState.OK, store.sources().single().state)
     }
 
     @Test
-    fun severalChangesMakeOneNotification() = runTest {
+    fun severalGamesMakeOneNotification() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
-        store.watch(WatchedEngine("epsilon"))
-        val shown = mutableListOf<StateChange>()
-        checker(store, Server(boards, results), shown).check(ccrl)
-        // The standings spelling wins over the board's.
-        assertEquals(setOf("ALPHA 1.0 64-BIT: vs Beta 2.0", "Epsilon 5: off the board"), lines(shown).toSet())
-        assertEquals(1, notifications)
+        val two = """[{"port":16001,"white":"Alpha 1.0","black":"Beta 2.0","site":"Test Cup"},
+            {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]"""
+        val recorder = Recorder()
+        checker(store, Server(two, results), recorder).check(ccrl)
+        assertEquals(
+            listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live", "★ Alpha 1.0 vs Gamma 3 on ccrl.live") to true),
+            recorder.shown,
+        )
     }
 
     @Test
-    fun gameEndAndEventEndAreChanges() = runTest {
+    fun anEndingGameUpdatesSilentlyAndTheLastOneClears() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
-        val server = Server(boards, results)
-        val shown = mutableListOf<StateChange>()
-        checker(store, server, shown).check(ccrl)
-        shown.clear()
+        val server = Server(
+            """[{"port":16001,"white":"Alpha 1.0","black":"Beta 2.0","site":"Test Cup"},
+            {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]""",
+            results,
+        )
+        val recorder = Recorder()
+        checker(store, server, recorder).check(ccrl)
+        recorder.shown.clear()
 
-        // Alpha's game ends; another pairing of the same event takes the board.
-        server.broadcasts = """[{"port":16001,"white":"Gamma 3","black":"Beta 2.0","site":"Test Cup"}]"""
-        checker(store, server, shown, now = 60_000).check(ccrl)
-        assertEquals(listOf("ALPHA 1.0 64-BIT: off the board"), lines(shown))
-        shown.clear()
+        // One of Alpha's games ends; an unwatched pairing takes the board.
+        server.broadcasts = """[{"port":16001,"white":"Delta 4","black":"Beta 2.0","site":"Test Cup"},
+            {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]"""
+        checker(store, server, recorder, now = 60_000).check(ccrl)
+        assertEquals(listOf(listOf("★ Alpha 1.0 vs Gamma 3 on ccrl.live") to false), recorder.shown)
 
         // The event leaves every board.
         server.broadcasts = "[]"
-        checker(store, server, shown, now = 120_000).check(ccrl)
-        assertEquals(listOf("ALPHA 1.0 64-BIT: event over"), lines(shown))
+        checker(store, server, recorder, now = 120_000).check(ccrl)
+        assertEquals(1, recorder.cleared)
+        assertEquals(1, recorder.shown.size)
+    }
+
+    @Test
+    fun theNextGameOfTheSamePairingShowsByItsPlies() = runTest {
+        val store = memoryStore()
+        store.watch(WatchedEngine("alpha"))
+        val server = Server("""[{"port":16001,"white":"Alpha 1.0","black":"Beta 2.0","site":"Test Cup","moveCount":80}]""", results)
+        val recorder = Recorder()
+        checker(store, server, recorder).check(ccrl)
+
+        // Further on: the same game.
+        server.broadcasts = server.broadcasts!!.replace("80", "95")
+        checker(store, server, recorder, now = 60_000).check(ccrl)
+        assertEquals(1, recorder.shown.size)
+
+        // Back to the start: the next game, same players and colours.
+        server.broadcasts = server.broadcasts!!.replace("95", "3")
+        checker(store, server, recorder, now = 120_000).check(ccrl)
+        assertEquals(2, recorder.shown.size)
+        assertTrue(recorder.shown.last().second)
+    }
+
+    @Test
+    fun anEngineOffTheBoardNotifiesNothing() = runTest {
+        val store = memoryStore()
+        store.watch(WatchedEngine("epsilon"))
+        val recorder = Recorder()
+        checker(store, Server(boards, results), recorder).check(ccrl)
+        assertTrue(recorder.shown.isEmpty())
+        assertEquals(0, recorder.cleared)
     }
 
     @Test
     fun editingTheWatchListNotifiesNothing() = runTest {
         val store = memoryStore()
         val server = Server(boards, results)
-        val shown = mutableListOf<StateChange>()
-        checker(store, server, shown).check(ccrl)
-        // Watched only now: the previous state is computed with the same watch list.
+        val recorder = Recorder()
+        checker(store, server, recorder).check(ccrl)
+        // Watched only now: the previous games are computed with the same watch list.
         store.watch(WatchedEngine("alpha"))
-        checker(store, server, shown, now = 60_000).check(ccrl)
-        assertTrue(shown.isEmpty())
+        checker(store, server, recorder, now = 60_000).check(ccrl)
+        assertTrue(recorder.shown.isEmpty())
     }
 
     @Test
     fun unavailableSourceChangesNothing() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
-        val shown = mutableListOf<StateChange>()
-        checker(store, Server(), shown).check(ccrl)
-        assertTrue(shown.isEmpty())
+        val recorder = Recorder()
+        checker(store, Server(), recorder).check(ccrl)
+        assertTrue(recorder.shown.isEmpty())
         assertTrue(store.allEvents().isEmpty())
         assertEquals(SourceState.UNAVAILABLE, store.sources().single().state)
     }
@@ -143,23 +188,21 @@ class CheckerTest {
     @Test
     fun formatChangeIsReported() = runTest {
         val store = memoryStore()
-        checker(store, Server("""{"unexpected":true}"""), mutableListOf()).check(ccrl)
+        checker(store, Server("""{"unexpected":true}"""), Recorder()).check(ccrl)
         assertEquals(SourceState.FORMAT_CHANGED, store.sources().single().state)
     }
 
     @Test
     fun failingResultsAreRetried() = runTest {
         val store = memoryStore()
-        store.watch(WatchedEngine("epsilon"))
         val server = Server(boards, null)
-        val shown = mutableListOf<StateChange>()
 
-        checker(store, server, shown).check(ccrl)
-        assertTrue(shown.isEmpty())
+        checker(store, server, Recorder()).check(ccrl)
+        assertTrue("Epsilon 5" !in store.allEvents().single().engines)
 
         server.results = results
-        checker(store, server, shown, now = 60_000).check(ccrl)
-        assertEquals(listOf("Epsilon 5: off the board"), lines(shown))
+        checker(store, server, Recorder(), now = 60_000).check(ccrl)
+        assertTrue("Epsilon 5" in store.allEvents().single().engines)
     }
 
     @Test
@@ -168,7 +211,7 @@ class CheckerTest {
         store.watch(WatchedEngine("alpha"))
         var overview = """{"serverTime":1,"version":"x","events":[
             {"id":"alpha-gauntlet","title":"Alpha gauntlet","white":"Alpha 1.0","black":"Beta 2.0",
-             "soon":false,"idle":false,"result":"","fen":"8/8/8/8/8/8/8/8 w - - 0 1",
+             "soon":false,"idle":false,"result":"","plies":10,"done":[0,10],"fen":"8/8/8/8/8/8/8/8 w - - 0 1",
              "standings":{"kind":"gauntlet","gauntlets":["Alpha 1.0"],"rows":[{"rank":1,"name":"Alpha 1.0","points":"1.0/2"}]}}]}"""
         val engine = MockEngine { request ->
             if (request.url.encodedPath == "/api/overview") {
@@ -177,25 +220,24 @@ class CheckerTest {
                 respondError(HttpStatusCode.NotFound)
             }
         }
-        val shown = mutableListOf<StateChange>()
+        val recorder = Recorder()
         val myracle = listOf(MyracleServer.MYRACLE)
-        fun checker(now: Long) = Checker(store, Http(store, engine), { shown += it }, { now })
+        fun checker(now: Long) = Checker(store, Http(store, engine), recorder, { now })
 
         checker(0).check(myracle)
-        assertEquals(listOf("Alpha 1.0: vs Beta 2.0"), lines(shown))
-        assertEquals("https://myracle.cc/#e=alpha-gauntlet", shown.single().link)
-        shown.clear()
+        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
 
-        // The game ends; the gauntlet engine stays in the event, off the board.
-        overview = overview.replace("\"result\":\"\"", "\"result\":\"1-0\"")
+        // The next game, same players and colours, seen without the end of the first and further
+        // on than it was: one more finished game tells it apart.
+        overview = overview.replace("[0,10]", "[1,10]").replace("\"plies\":10", "\"plies\":40")
         checker(60_000).check(myracle)
-        assertEquals(listOf("Alpha 1.0: off the board"), lines(shown))
-        shown.clear()
+        assertEquals(2, recorder.shown.size)
+        assertTrue(recorder.shown.last().second)
 
-        // The tournament leaves the overview.
-        overview = """{"events":[]}"""
+        // That game ends: nothing is playing, the notification goes.
+        overview = overview.replace("\"result\":\"\"", "\"result\":\"1-0\"")
         checker(120_000).check(myracle)
-        assertEquals(listOf("Alpha 1.0: event over"), lines(shown))
+        assertEquals(1, recorder.cleared)
     }
 
     @Test
@@ -203,28 +245,29 @@ class CheckerTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
         val server = Server(boards, results)
-        val shown = mutableListOf<StateChange>()
-        checker(store, server, shown).check(ccrl)
-        shown.clear()
+        val recorder = Recorder()
+        checker(store, server, recorder).check(ccrl)
+        recorder.shown.clear()
 
-        // 429 with two hours: the check stops, the state is kept, nothing is notified.
+        // 429 with two hours: the check stops, the boards are kept, nothing is notified.
         server.pushback = HttpStatusCode.TooManyRequests
         server.retryAfter = "7200"
-        val report = checker(store, server, shown, now = 60_000).check(ccrl).single()
+        val report = checker(store, server, recorder, now = 60_000).check(ccrl).single()
         assertEquals(SourceState.UNAVAILABLE, report.state)
         assertEquals(60_000 + 2 * hour, store.sources().single().pausedUntil)
-        assertTrue(shown.isEmpty())
+        assertTrue(recorder.shown.isEmpty())
+        assertEquals(0, recorder.cleared)
         assertEquals(1, store.boards().size)
 
         // During the pause no request is made, even with the server back.
         server.pushback = null
         val before = server.requests.size
-        checker(store, server, shown, now = hour).check(ccrl)
+        checker(store, server, recorder, now = hour).check(ccrl)
         assertEquals(before, server.requests.size)
-        assertTrue(shown.isEmpty())
+        assertTrue(recorder.shown.isEmpty())
 
         // After it, the source is read again and the pause is cleared.
-        checker(store, server, shown, now = 60_000 + 2 * hour).check(ccrl)
+        checker(store, server, recorder, now = 60_000 + 2 * hour).check(ccrl)
         assertTrue(server.requests.size > before)
         assertEquals(SourceState.OK, store.sources().single().state)
         assertNull(store.sources().single().pausedUntil)
@@ -234,14 +277,14 @@ class CheckerTest {
     fun serviceUnavailableWithoutRetryAfterPausesAnHour() = runTest {
         val store = memoryStore()
         val server = Server(boards, results).apply { pushback = HttpStatusCode.ServiceUnavailable }
-        checker(store, server, mutableListOf(), now = 0).check(ccrl)
+        checker(store, server, Recorder(), now = 0).check(ccrl)
         assertEquals(DEFAULT_PAUSE_MS, store.sources().single().pausedUntil)
     }
 
     @Test
     fun pushbackOnStandingsPausesToo() = runTest {
         val store = memoryStore()
-        store.watch(WatchedEngine("epsilon"))
+        store.watch(WatchedEngine("alpha"))
         val engine = MockEngine { request ->
             if (request.url.encodedPath.endsWith("/results")) {
                 respond("", HttpStatusCode.TooManyRequests, headersOf())
@@ -249,9 +292,9 @@ class CheckerTest {
                 respond(boards, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
             }
         }
-        val shown = mutableListOf<StateChange>()
-        Checker(store, Http(store, engine), { shown += it }, { 0 }).check(ccrl)
-        assertTrue(shown.isEmpty())
+        val recorder = Recorder()
+        Checker(store, Http(store, engine), recorder, { 0 }).check(ccrl)
+        assertTrue(recorder.shown.isEmpty())
         assertTrue(store.boards().isEmpty())
         assertEquals(DEFAULT_PAUSE_MS, store.sources().single().pausedUntil)
     }
@@ -270,19 +313,19 @@ class CheckerTest {
                 else -> respond(overview, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
             }
         }
-        val shown = mutableListOf<StateChange>()
-        val reports = Checker(store, Http(store, engine), { shown += it }, { 0 })
+        val recorder = Recorder()
+        val reports = Checker(store, Http(store, engine), recorder, { 0 })
             .check(listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE))
         assertEquals(listOf(SourceState.UNAVAILABLE, SourceState.OK), reports.map { it.state })
-        assertEquals(listOf("Alpha 1.0: vs Beta 2.0"), lines(shown))
+        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
     }
 
     @Test
     fun freshStandingsAreNotRefetched() = runTest {
         val store = memoryStore()
         val server = Server(boards, results)
-        checker(store, server, mutableListOf()).check(ccrl)
-        checker(store, server, mutableListOf(), now = 60 * 60 * 1000L).check(ccrl)
+        checker(store, server, Recorder()).check(ccrl)
+        checker(store, server, Recorder(), now = 60 * 60 * 1000L).check(ccrl)
         assertEquals(1, server.requests.count { it.endsWith("/results") })
     }
 }
