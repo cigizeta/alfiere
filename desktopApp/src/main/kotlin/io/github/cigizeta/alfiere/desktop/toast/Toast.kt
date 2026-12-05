@@ -11,10 +11,13 @@ private const val IID_TOAST_MANAGER_STATICS = "50AC103F-D235-4598-BBEF-98FE4D1A3
 private const val IID_TOAST_FACTORY = "04124B20-82C6-4229-B109-FD9ED4662B53"
 private const val IID_XML_DOCUMENT = "F7F3A506-1E87-42D6-BCFB-B8C809FA5494"
 private const val IID_XML_DOCUMENT_IO = "6CD0E74E-EE65-4489-9EBF-CA43E87BA637"
+private const val IID_TOAST_NOTIFICATION_2 = "9DFB9FD1-143A-490E-90BF-B9FBA7132DE7"
 
 private const val SLOT_QUERY_INTERFACE = 0
 private const val SLOT_CREATE_TOAST_NOTIFIER_WITH_ID = 7 // IToastNotificationManagerStatics
 private const val SLOT_CREATE_TOAST_NOTIFICATION = 6 // IToastNotificationFactory
+private const val SLOT_PUT_TAG = 6 // IToastNotification2
+private const val SLOT_PUT_GROUP = 8 // IToastNotification2
 private const val SLOT_LOAD_XML = 6 // IXmlDocumentIO
 private const val SLOT_SHOW = 6 // IToastNotifier
 
@@ -31,7 +34,7 @@ private val roActivateInstance = combase.function("RoActivateInstance", INT, PTR
 /**
  * Shows one toast under alfiere's identity. Clicking it opens [launch] by protocol activation:
  * Windows handles it on its own, so it works after alfiere has exited; `alfiere:events` starts
- * alfiere on its Radar screen. A "Close" button dismisses it.
+ * alfiere on its Radar screen. A "Close" button dismisses it. Each toast replaces the previous one.
  */
 fun showToast(title: String, lines: List<String>, launch: String) {
     // scenario="reminder" keeps the toast on screen until the user acts on it, so an alert that
@@ -89,6 +92,14 @@ fun showToast(title: String, lines: List<String>, launch: String) {
             val toastOut = out()
             comCall(factory, SLOT_CREATE_TOAST_NOTIFICATION, "CreateToastNotification", PTR to document, PTR to toastOut)
             val toast = toastOut.kept()
+
+            // One fixed tag and group: a toast describes the state at one check, so Windows
+            // replaces the previous one instead of stacking stale ones in the Notification Center.
+            val toast2Out = out()
+            comCall(toast, SLOT_QUERY_INTERFACE, "QueryInterface(IToastNotification2)", PTR to arena.guid(IID_TOAST_NOTIFICATION_2), PTR to toast2Out)
+            val toast2 = toast2Out.kept()
+            comCall(toast2, SLOT_PUT_TAG, "put_Tag", PTR to hstring("state"))
+            comCall(toast2, SLOT_PUT_GROUP, "put_Group", PTR to hstring("radar"))
 
             // The notifier for alfiere's identity, which shows it.
             val managerOut = out()

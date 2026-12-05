@@ -48,6 +48,20 @@ and closes alfiere. The notification is the main interface.
    in `Main.kt`, `Background.kt`, `Platform.kt` that describe silence while open.
 4. **Tests:** none of this is in `core/`, so `./gradlew check` only guards against breakage.
 
+## Addendum, 2026-12-05: a new notification replaces the previous one
+
+Agreed with the developer on 2026-12-05. A notification describes the state at one check, so
+an older one is stale once a newer one arrives; apps that report state replace, only apps
+whose notifications are separate items (messages, mail) stack them.
+
+- **Android:** already the case: every notification is posted with the same id.
+- **Windows:** every toast gets the same `Tag` and `Group` (`IToastNotification2`, set before
+  `Show`), so Windows removes the previous one from the Notification Center and pops up the new
+  one. The release and dev copies have different AppUserModelIDs, so neither replaces the
+  other's toast.
+- **Verify:** two checks with changes in a row leave one alfiere toast in the Notification
+  Center, the newer.
+
 ## Verification
 
 - Windows, dev build: with the window open, a check that finds a real change (a watched engine
