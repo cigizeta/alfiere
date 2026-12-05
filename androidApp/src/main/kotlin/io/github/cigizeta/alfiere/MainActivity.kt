@@ -61,18 +61,18 @@ class MainActivity : ComponentActivity() {
         }
 
         val context = applicationContext
-        // Short, in the phone's own format, so "Last checked at" keeps one line beside the button:
-        // the time alone for today, else the date too. No time zone: a phone shows local time.
+        // Short, in the phone's own format, so each source's status keeps one line: the time
+        // alone for today, else the date too. No time zone: a phone shows local time.
         val timeOnly = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
         val dateAndTime = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
         val platform = object : Platform {
             override val store = Radar.store(context)
             override suspend fun checkNow() = Radar.check(context, background = false)
-            override fun timestamp(at: Long): String {
-                val time = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
-                val today = time.toLocalDate() == LocalDate.now(time.zone)
-                return (if (today) timeOnly else dateAndTime).format(time)
-            }
+            override fun timestamp(at: Long): String =
+                (if (isToday(at)) timeOnly else dateAndTime).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+            override fun isToday(at: Long): Boolean =
+                Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+            override fun now(): Long = System.currentTimeMillis()
             override val refreshes = Radar.updates
             override val showRadar = this@MainActivity.showRadar
             override val phoneLayout = true

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,9 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.cigizeta.alfiere.core.checker.DEFAULT_SOURCES
 import io.github.cigizeta.alfiere.core.state.EngineState
 import io.github.cigizeta.alfiere.core.state.engineStates
 import io.github.cigizeta.alfiere.core.store.SourceState
+import io.github.cigizeta.alfiere.core.store.SourceStatus
 
 /**
  * The watched engines in running events, as a state as of the last check: playing (with the
@@ -68,18 +71,17 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
         // The same width and end padding as each row (room for the scrollbar when narrow), so
         // "Check now" and the row buttons share one right edge. On a phone the line holds the
         // timestamp alone.
-        Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.contentWidth().padding(end = 12.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                // One line however many sources: the last check's time, and only the failing
-                // sources named (each row's button already names its source).
-                val last = sources.maxOfOrNull { it.checkedAt }
-                if (last != null) {
-                    val failing = sources.filter { it.state != SourceState.OK }
+                // One line per source, always, in the order they are checked: a problem shows by
+                // its wording and colour, never by a different layout (the developer, 2026-12-05).
+                val now = platform.now()
+                for (source in DEFAULT_SOURCES) {
+                    val (line, failing) = sourceLine(platform, source.id, sources.find { it.source == source.id }, now)
                     Text(
-                        "Last checked at ${platform.timestamp(last)}" +
-                            if (failing.isEmpty()) "" else "; unreachable: " + failing.joinToString { it.source },
+                        line,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (failing.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        color = if (failing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -94,6 +96,10 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
             }
         }
 
+        // The sources' status above, the engines below (the developer, 2026-12-05): a divider as
+        // wide as the list's area, so it also marks where the list scrolls.
+        HorizontalDivider()
+
         val body = Modifier.weight(1f).fillMaxWidth()
         if (platform.phoneLayout) {
             // Android's own gesture for a check: pull the list down. It needs something that
@@ -104,6 +110,22 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
         } else {
             Box(body) { RadarBody(platform, watched.isEmpty(), rows) { uri.openUri(it) } }
         }
+    }
+}
+
+/**
+ * A source's status line, and whether it reports a failure (shown in the error colour). A pause
+ * is not one: the broadcaster asked for it.
+ */
+private fun sourceLine(platform: Platform, id: String, status: SourceStatus?, now: Long): Pair<String, Boolean> {
+    fun at(time: Long) = (if (platform.isToday(time)) "at " else "on ") + platform.timestamp(time)
+    val paused = status?.pausedUntil?.takeIf { it > now }
+    return when {
+        status == null -> "$id not checked yet" to false
+        paused != null -> "$id paused until ${platform.timestamp(paused)}" to false
+        status.state == SourceState.OK -> "$id checked ${at(status.checkedAt)}" to false
+        status.state == SourceState.UNAVAILABLE -> "$id unreachable ${at(status.checkedAt)}" to true
+        else -> "$id format changed ${at(status.checkedAt)}" to true
     }
 }
 

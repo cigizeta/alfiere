@@ -15,10 +15,16 @@ interface Platform {
     suspend fun checkNow(): List<SourceReport>
 
     /**
-     * [at] as a local timestamp for the Radar screen's "Last checked at", such as
-     * "2026-11-23 09:42:07 CET" on Windows or "08:05" for today on a phone.
+     * [at] as a local time for the Radar's source lines, in the system's short format: the time
+     * alone for today ("08:05"), else the date too.
      */
     fun timestamp(at: Long): String
+
+    /** Whether [at] is today, local time: the source lines say "at" a time, else "on" a date. */
+    fun isToday(at: Long): Boolean
+
+    /** The current time, in epoch milliseconds: whether a source's pause is still on. */
+    fun now(): Long
 
     /** Changes when a background check changed the database while alfiere was open. */
     val refreshes: StateFlow<Int>

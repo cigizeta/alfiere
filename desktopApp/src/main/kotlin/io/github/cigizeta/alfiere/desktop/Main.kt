@@ -35,8 +35,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.concurrent.thread
 
 /**
@@ -80,6 +82,8 @@ private val toastNotifier = object : Notifier {
 }
 
 private val logTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")
+private val shortTime = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+private val shortDateTime = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
 
 private fun localTimestamp(at: Long): String = logTime.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
 
@@ -154,7 +158,13 @@ fun main(args: Array<String>) {
     val platform = object : Platform {
         override val store = store
         override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check()
-        override fun timestamp(at: Long) = localTimestamp(at)
+        // Short, in the system's own format, as on Android: three source lines would make the
+        // full "2026-11-23 09:42:07 CET" heavy. The time alone for today, else the date too.
+        override fun timestamp(at: Long): String =
+            (if (isToday(at)) shortTime else shortDateTime).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+        override fun isToday(at: Long): Boolean =
+            Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+        override fun now(): Long = System.currentTimeMillis()
         // A raise comes from a toast click or a second start: show Radar, without a check.
         override val showRadar = raises
         override val refreshes = updates
