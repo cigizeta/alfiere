@@ -102,6 +102,7 @@ fun main(args: Array<String>) {
             // For development (`./gradlew :desktopApp:sampleToast`): the toast with sample games,
             // so its layout can be seen without waiting for a real game. Unlike a check's, a
             // failure here is not swallowed: it ends the run with its stack trace.
+            registerIdentity(toastIcon())
             fun game(white: String, black: String, source: String, whiteWatched: Boolean, blackWatched: Boolean) =
                 PlayingGame(source, "Sample", white, black, whiteWatched, blackWatched, "https://$source", isNew = true)
             toastNotifier.show(
