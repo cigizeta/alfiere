@@ -59,8 +59,9 @@ Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew ch
   until the developer says otherwise.
 
 **Settled the same day** (the developer, 2026-12-05): a check the user asks for ("Check now",
-a pull) no longer pops up a notification; it updates it quietly (notifications-v1.md,
-addendum 2). Automatic checks still pop up, even with alfiere in front. If that grates too: no
+a pull) no longer pops up a notification (notifications-v1.md, addendum 2). Since 2026-12-06 it
+never creates one either, not even silently: it only updates one still showing
+(notification-names.md). Automatic checks still pop up, even with alfiere in front. If that grates too: no
 pop-up while alfiere is in front (Android resumed, the Windows window focused).
 
 **Housekeeping:** logo-v2, myracle-v1, tcec-v1 and msi-v1 moved to `done/`; icons-v1 stays
