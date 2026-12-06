@@ -70,26 +70,29 @@ class GamesTest {
     }
 
     @Test
-    fun aWatchedBlackStaysSecondAndIsStarred() {
-        val game = playingGames(emptyList(), listOf(board(white = "Coda", black = "Fattorini 1")), watched).single()
-        assertEquals("Coda vs ★ Fattorini 1 on ccrl.live", gameLine(game))
+    fun theNamesAreTheWatchEntriesAsTyped() {
+        val list = listOf(WatchedEngine("Fattorini"), WatchedEngine("Coda"), WatchedEngine("Zeta"))
+        val games = playingGames(emptyList(), listOf(board(white = "CODA 2", black = "Fattorini 1.2")), list)
+        assertEquals("Coda, Fattorini", notificationNames(games))
     }
 
     @Test
-    fun bothWatchedKeepsTheColours() {
-        val both = listOf(WatchedEngine("fattorini"), WatchedEngine("coda"))
-        val game = playingGames(emptyList(), listOf(board(white = "Coda", black = "Fattorini 1")), both).single()
-        assertEquals("★ Coda vs ★ Fattorini 1 on ccrl.live", gameLine(game))
+    fun aNameShowsOnceHoweverManyGamesItPlays() {
+        val boards = (1..3).map { board(white = "Fattorini $it", port = it, game = "$it") }
+        val games = playingGames(emptyList(), boards, listOf(WatchedEngine("Fattorini")))
+        assertEquals("Fattorini", notificationNames(games))
+        assertEquals(null, notificationCount(games))
     }
 
     @Test
-    fun linesStopAtTwoThenSayHowManyMore() {
-        val boards = (1..5).map { board(white = "Fattorini $it", port = it, game = "$it") }
-        val lines = notificationLines(playingGames(emptyList(), boards, watched))
-        assertEquals(3, lines.size)
-        assertEquals("and 3 more", lines.last())
-
-        val two = notificationLines(playingGames(emptyList(), boards.take(2), watched))
-        assertEquals(2, two.size)
+    fun namesAreAlphabeticalWithCaseIgnored() {
+        val list = listOf(WatchedEngine("zeta"), WatchedEngine("Coda"), WatchedEngine("alpha"))
+        val boards = listOf(
+            board(white = "Zeta 1", black = "Other", port = 1, game = "1"),
+            board(white = "Coda 2", black = "Alpha 3", port = 2, game = "2"),
+        )
+        val games = playingGames(emptyList(), boards, list)
+        assertEquals("alpha, Coda, zeta", notificationNames(games))
+        assertEquals("3 engines", notificationCount(games))
     }
 }

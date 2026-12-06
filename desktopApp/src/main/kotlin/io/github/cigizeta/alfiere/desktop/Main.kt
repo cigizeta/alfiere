@@ -15,10 +15,10 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.cigizeta.alfiere.core.checker.Checker
 import io.github.cigizeta.alfiere.core.checker.Delivery
 import io.github.cigizeta.alfiere.core.checker.Notifier
-import io.github.cigizeta.alfiere.core.state.NOTIFICATION_GAMES
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
 import io.github.cigizeta.alfiere.core.state.PlayingGame
-import io.github.cigizeta.alfiere.core.state.notificationLines
+import io.github.cigizeta.alfiere.core.state.notificationCount
+import io.github.cigizeta.alfiere.core.state.notificationNames
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.store.desktopStore
 import io.github.cigizeta.alfiere.desktop.toast.APP_ID
@@ -60,7 +60,7 @@ private fun dataDir(): File =
 private val exe: String? = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
 
 /**
- * alfiere's one toast: the games watched engines play now. A new game pops it up, whether the
+ * alfiere's one toast: the watched names playing now. A new game pops it up, whether the
  * alfiere window is open or not, since alfiere works through notifications; games ending update
  * it silently in the Notification Center, or remove it when none is left, and a dismissed toast
  * stays dismissed until the next new game. Clicking it opens alfiere's Radar screen through the
@@ -72,11 +72,15 @@ private val toastNotifier = object : Notifier {
         // Reading the history can fail; then no silent update rather than one the user dismissed.
         if (delivery == Delivery.UPDATE && !runCatching { toastShowing() }.getOrDefault(false)) return
         val launch = if (exe != null) "$SCHEME:events" else games.first().link
-        // A toast's body stops at four lines: two games, even with long names wrapping. "and N
-        // more" goes in the footnote, which that limit leaves out.
-        val lines = notificationLines(games)
-        val more = lines.drop(NOTIFICATION_GAMES).singleOrNull()
-        showToast(NOTIFICATION_TITLE, lines.take(NOTIFICATION_GAMES), launch, popup = delivery == Delivery.POP_UP, footnote = more)
+        // The names wrap over the body's four lines at most; the count goes in the footnote,
+        // which that limit leaves out, so it shows even when the names are cut.
+        showToast(
+            NOTIFICATION_TITLE,
+            listOf(notificationNames(games)),
+            launch,
+            popup = delivery == Delivery.POP_UP,
+            footnote = notificationCount(games),
+        )
     }
 
     override fun clear() = removeToast()
@@ -103,14 +107,16 @@ fun main(args: Array<String>) {
             // so its layout can be seen without waiting for a real game. Unlike a check's, a
             // failure here is not swallowed: it ends the run with its stack trace.
             registerIdentity(toastIcon())
-            fun game(white: String, black: String, source: String, whiteWatched: Boolean, blackWatched: Boolean) =
-                PlayingGame(source, "Sample", white, black, whiteWatched, blackWatched, "https://$source", isNew = true)
+            // Enough names to wrap, one of them playing twice, so the toast shows the count too.
+            fun game(white: String, black: String, source: String, vararg watchedBy: String) =
+                PlayingGame(source, "Sample", white, black, true, false, "https://$source", isNew = true, watchedBy = watchedBy.toList())
             toastNotifier.show(
                 listOf(
-                    game("Sample Engine 1.2.3 with a long build name", "Opponent 4.5", "ccrl.live", true, false),
-                    game("Opponent 2.0", "Sample Engine 1.2.3", "tcec-chess.com", false, true),
-                    game("Opponent 3.1", "Sample Engine 1.2.3", "myracle.cc", true, true),
-                    game("Sample Engine 1.2.3 with a long build name", "Opponent 6.7", "ccrl.live", true, false),
+                    game("Sample Engine 1.2.3", "Opponent 4.5", "ccrl.live", "Sample Engine"),
+                    game("Opponent 2.0", "Sample Engine 1.2.3", "tcec-chess.com", "Sample Engine"),
+                    game("Another Engine 3.1", "Third Engine 7", "myracle.cc", "Another Engine", "Third Engine"),
+                    game("Engine With A Long Name 2026", "Opponent 6.7", "ccrl.live", "Engine With A Long Name"),
+                    game("Fifth Engine 5", "Opponent 8.0", "ccrl.live", "Fifth Engine"),
                 ),
                 Delivery.POP_UP,
             )
@@ -159,7 +165,7 @@ fun main(args: Array<String>) {
 
     val platform = object : Platform {
         override val store = store
-        // "Check now": the user asked, so a new game goes to the Notification Center quietly.
+        // "Check now": the user asked, so a new game only updates a toast still showing.
         override suspend fun checkNow() = Checker(store, http, toastNotifier, System::currentTimeMillis).check(manual = true)
         // Short, in the system's own format, as on Android: three source lines would make the
         // full "2026-11-23 09:42:07 CET" heavy. The time alone for today, else the date too.

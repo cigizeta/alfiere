@@ -5,7 +5,6 @@ import io.github.cigizeta.alfiere.core.http.DEFAULT_PAUSE_MS
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.state.PlayingGame
-import io.github.cigizeta.alfiere.core.state.gameLine
 import io.github.cigizeta.alfiere.core.store.AlfiereDatabase
 import io.github.cigizeta.alfiere.core.store.SourceState
 import io.github.cigizeta.alfiere.core.store.Store
@@ -57,13 +56,13 @@ class CheckerTest {
         }
     }
 
-    /** What the notifier was asked: each show as its lines and whether it popped up, and clears. */
+    /** What the notifier was asked: each show as its games and whether it popped up, and clears. */
     private class Recorder : Notifier {
         val shown = mutableListOf<Pair<List<String>, Boolean>>()
         val deliveries = mutableListOf<Delivery>()
         var cleared = 0
         override fun show(games: List<PlayingGame>, delivery: Delivery) {
-            shown += games.map(::gameLine) to (delivery == Delivery.POP_UP)
+            shown += games.map { "${it.white} vs ${it.black} on ${it.source}" } to (delivery == Delivery.POP_UP)
             deliveries += delivery
         }
         override fun clear() {
@@ -85,7 +84,7 @@ class CheckerTest {
         val recorder = Recorder()
 
         checker(store, server, recorder).check(ccrl)
-        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live") to true), recorder.shown)
+        assertEquals(listOf(listOf("Alpha 1.0 vs Beta 2.0 on ccrl.live") to true), recorder.shown)
         assertTrue(server.agents.all { it != null && it.startsWith("alfiere/") })
 
         // A new Checker on the same database stands for a restart.
@@ -103,7 +102,7 @@ class CheckerTest {
         val recorder = Recorder()
         checker(store, Server(two, results), recorder).check(ccrl)
         assertEquals(
-            listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live", "Gamma 3 vs ★ Alpha 1.0 on ccrl.live") to true),
+            listOf(listOf("Alpha 1.0 vs Beta 2.0 on ccrl.live", "Gamma 3 vs Alpha 1.0 on ccrl.live") to true),
             recorder.shown,
         )
     }
@@ -125,7 +124,7 @@ class CheckerTest {
         server.broadcasts = """[{"port":16001,"white":"Delta 4","black":"Beta 2.0","site":"Test Cup"},
             {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]"""
         checker(store, server, recorder, now = 60_000).check(ccrl)
-        assertEquals(listOf(listOf("Gamma 3 vs ★ Alpha 1.0 on ccrl.live") to false), recorder.shown)
+        assertEquals(listOf(listOf("Gamma 3 vs Alpha 1.0 on ccrl.live") to false), recorder.shown)
         assertEquals(listOf(Delivery.UPDATE), recorder.deliveries.drop(1))
 
         // The event leaves every board.
@@ -156,12 +155,12 @@ class CheckerTest {
     }
 
     @Test
-    fun aManualCheckPostsANewGameQuietly() = runTest {
+    fun aManualCheckOnlyUpdatesForANewGame() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
         val recorder = Recorder()
         checker(store, Server(boards, results), recorder).check(ccrl, manual = true)
-        assertEquals(listOf(Delivery.QUIET), recorder.deliveries)
+        assertEquals(listOf(Delivery.UPDATE), recorder.deliveries)
     }
 
     @Test
@@ -237,7 +236,7 @@ class CheckerTest {
         fun checker(now: Long) = Checker(store, Http(store, engine), recorder, { now })
 
         checker(0).check(myracle)
-        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
+        assertEquals(listOf(listOf("Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
 
         // The next game, same players and colours, seen without the end of the first and further
         // on than it was: one more finished game tells it apart.
@@ -329,7 +328,7 @@ class CheckerTest {
         val reports = Checker(store, Http(store, engine), recorder, { 0 })
             .check(listOf(TlcvServer.CCRL_LIVE, MyracleServer.MYRACLE))
         assertEquals(listOf(SourceState.UNAVAILABLE, SourceState.OK), reports.map { it.state })
-        assertEquals(listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
+        assertEquals(listOf(listOf("Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
     }
 
     @Test

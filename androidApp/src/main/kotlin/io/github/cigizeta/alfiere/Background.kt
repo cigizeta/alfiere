@@ -21,7 +21,8 @@ import io.github.cigizeta.alfiere.core.checker.Notifier
 import io.github.cigizeta.alfiere.core.checker.SourceReport
 import io.github.cigizeta.alfiere.core.state.NOTIFICATION_TITLE
 import io.github.cigizeta.alfiere.core.state.PlayingGame
-import io.github.cigizeta.alfiere.core.state.notificationLines
+import io.github.cigizeta.alfiere.core.state.notificationCount
+import io.github.cigizeta.alfiere.core.state.notificationNames
 import io.github.cigizeta.alfiere.core.http.Http
 import io.github.cigizeta.alfiere.core.store.Store
 import io.github.cigizeta.alfiere.core.store.androidStore
@@ -50,8 +51,8 @@ object Radar {
 
     /**
      * One check. [background] marks the worker's, which pops up a new game and which an open
-     * activity is told about; otherwise the user pulled the Radar down, and a new game updates
-     * the notification quietly.
+     * activity is told about; otherwise the user pulled the Radar down, and a new game only
+     * updates a notification still showing.
      */
     suspend fun check(context: Context, background: Boolean): List<SourceReport> {
         val store = store(context)
@@ -88,11 +89,11 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 }
 
 /**
- * alfiere's one notification on the "Events" channel: the games watched engines play now. A new
- * game pops it up from the top; games ending update it silently, or remove it when none is left.
- * Tapping opens alfiere's Radar screen (or shows it, if open); a swipe dismisses it, and it stays
- * dismissed until the next new game. Big-text style, not the list style, since its rows never wrap
- * and long engine names need two lines.
+ * alfiere's one notification on the "Events" channel: the watched names playing now, on the one
+ * line a collapsed notification shows, with "N engines" in the header. No expanded style: the
+ * games are on the Radar. A new game pops it up from the top; games ending update it silently,
+ * or remove it when none is left. Tapping opens alfiere's Radar screen (or shows it, if open); a
+ * swipe dismisses it, and it stays dismissed until the next new game.
  */
 class AndroidNotifier(private val context: Context) : Notifier {
     private val manager get() = context.getSystemService(NotificationManager::class.java)
@@ -109,12 +110,11 @@ class AndroidNotifier(private val context: Context) : Notifier {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val lines = notificationLines(games)
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(NOTIFICATION_TITLE)
-            .setContentText(lines.first())
-            .setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
+            .setContentText(notificationNames(games))
+            .setSubText(notificationCount(games))
             .setContentIntent(open)
             .setAutoCancel(true)
         if (delivery != Delivery.POP_UP) {

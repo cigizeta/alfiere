@@ -43,14 +43,10 @@ enum class Delivery {
     POP_UP,
 
     /**
-     * A new game, found by a check the user asked for (the developer, 2026-12-05): the answer is
-     * on the Radar already, so it is posted without a pop-up or a sound, for when alfiere is left.
-     */
-    QUIET,
-
-    /**
-     * Games only ended: updated without a pop-up, and only if still showing, so a dismissed
-     * notification stays dismissed until the next new game.
+     * Games only ended, or a check the user asked for found a new one: updated without a pop-up,
+     * and only if still showing. A dismissed notification stays dismissed until the next new
+     * game, and a pull or "Check now" never creates one, since the answer is on the Radar
+     * already (the developer, 2026-12-06).
      */
     UPDATE,
 }
@@ -143,7 +139,7 @@ class Checker(
     private fun notify(before: List<BoardRow>, now: List<BoardRow>, watched: List<WatchedEngine>, manual: Boolean) {
         val games = playingGames(before, now, watched)
         when {
-            games.any { it.isNew } -> notifier.show(games, if (manual) Delivery.QUIET else Delivery.POP_UP)
+            games.any { it.isNew } -> notifier.show(games, if (manual) Delivery.UPDATE else Delivery.POP_UP)
             // No new game: the same games, or fewer, since some ended.
             games.map { it.key }.toSet() == playingGames(emptyList(), before, watched).map { it.key }.toSet() -> Unit
             games.isEmpty() -> notifier.clear()

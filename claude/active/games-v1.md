@@ -47,6 +47,9 @@ database, beside the state, so a restart does not notify again.
 
 ## The notification
 
+Layout superseded, see notification-names.md (names, not games); when it pops up, updates and
+goes away still stands.
+
 **One layout, whatever the number of games** (the developer, 2026-12-05):
 
 ```

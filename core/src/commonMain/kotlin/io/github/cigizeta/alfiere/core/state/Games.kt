@@ -8,7 +8,10 @@ import io.github.cigizeta.alfiere.core.store.BoardRow
 // starts a game alfiere has not seen before, and lists every game watched engines play now. A game
 // is its source, its event and which game of the event it is; a renamed event is a new event.
 
-/** A game a watched engine plays now. [isNew]: not seen by the previous check. */
+/**
+ * A game a watched engine plays now. [isNew]: not seen by the previous check. [watchedBy]: the
+ * watch list's entries, as the user typed them, matching either engine.
+ */
 data class PlayingGame(
     val source: String,
     val event: String,
@@ -18,6 +21,7 @@ data class PlayingGame(
     val blackWatched: Boolean,
     val link: String,
     val isNew: Boolean,
+    val watchedBy: List<String> = emptyList(),
 ) {
     /** The game itself, without what one check makes of it. */
     val key: List<String> get() = listOf(source, event, sameEngine(white), sameEngine(black))
@@ -45,31 +49,30 @@ fun playingGames(before: List<BoardRow>, now: List<BoardRow>, watched: List<Watc
         val whiteWatched = watched.any { it.matches(b.white) }
         val blackWatched = watched.any { it.matches(b.black) }
         if (!whiteWatched && !blackWatched) return@mapNotNull null
-        PlayingGame(b.source, b.event, b.white, b.black, whiteWatched, blackWatched, b.link, before.none { sameGame(it, b) })
+        val watchedBy = watched.filter { it.matches(b.white) || it.matches(b.black) }.map { it.name.trim() }
+        PlayingGame(b.source, b.event, b.white, b.black, whiteWatched, blackWatched, b.link, before.none { sameGame(it, b) }, watchedBy)
     }.sortedWith(compareBy({ !it.isNew }, { it.firstName().lowercase() }, { it.event.lowercase() }, { it.source }))
 
 /** The engine a game sorts by: the watched one, or white when both are. */
 private fun PlayingGame.firstName(): String = if (blackWatched && !whiteWatched) black else white
 
+// The notification lists names, not games (the developer, 2026-12-06), the same on Windows and
+// Android: a collapsed Android notification shows one line, and putting any one game there would
+// privilege it, while alfiere cannot know which engine the user cares about most. The games,
+// with opponents, colours and sources, are on the Radar, which a click on the notification opens.
+
 const val NOTIFICATION_TITLE = "Engines playing now"
 
 /**
- * How many games a notification lists before "and N more". Long engine names wrap to two lines,
- * and a Windows toast's body stops at four (seen 2026-12-05).
+ * The watch list's entries playing now, each once however many games it plays, sorted
+ * alphabetically with case ignored: "Alpha, Coda, Fattorini". The platform cuts the line where
+ * it runs out of room; [notificationCount] still tells how many.
  */
-const val NOTIFICATION_GAMES = 2
+fun notificationNames(games: List<PlayingGame>): String = playingNames(games).joinToString(", ")
 
-/**
- * "Coda vs ★ Fattorini on tcec-chess.com": always White vs Black, so the line tells the colours,
- * with watched engines starred.
- */
-fun gameLine(game: PlayingGame): String {
-    fun name(engine: String, watched: Boolean) = if (watched) "★ $engine" else engine
-    return "${name(game.white, game.whiteWatched)} vs ${name(game.black, game.blackWatched)} on ${game.source}"
-}
+/** "3 engines", from two entries up; null for one, which the names line already shows whole. */
+fun notificationCount(games: List<PlayingGame>): String? =
+    playingNames(games).size.takeIf { it >= 2 }?.let { "$it engines" }
 
-/** The notification's lines under its title: at most [max] games, then "and N more". */
-fun notificationLines(games: List<PlayingGame>, max: Int = NOTIFICATION_GAMES): List<String> {
-    val more = games.size - max
-    return games.take(max).map(::gameLine) + if (more > 0) listOf("and $more more") else emptyList()
-}
+private fun playingNames(games: List<PlayingGame>): List<String> =
+    games.flatMap { it.watchedBy }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }

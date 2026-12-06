@@ -185,12 +185,15 @@ wide windows and tablets keep the buttons near their text:
   always on, with no switch (the developer, 2026-11-23).
 
 Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
-replacing the previous one: titled "Engines playing now", it lists the games watched engines
-play now, new ones first, as "Coda vs ★ Fattorini on tcec-chess.com" (always White vs Black,
-watched engines starred; the developer, 2026-12-06), at most two, then "and N more" (on Windows the toast's attribution line,
-since its body stops at four lines). A new game found by an automatic check pops it up; one
-found by a check the user asked for ("Check now", a pull) updates it without a pop-up, since the
-answer is on the Radar already (the developer, 2026-12-05); games ending update
+replacing the previous one: titled "Engines playing now", it lists the watch list's entries
+playing now, as typed, each once, alphabetically ("Coda, Fattorini"), and "N engines" from two
+up (Android's header, the toast's attribution line). Names, not games, the same on both
+platforms (the developer, 2026-12-06): a collapsed Android notification shows one line, and
+giving it to one game would privilege an engine the user may not care most about; the platform
+cuts the names where room ends, and the games are on the Radar. A new game found by an automatic check pops it up; one
+found by a check the user asked for ("Check now", a pull) only updates one still showing, never
+creating one, since the answer is on the Radar already (the developer, 2026-12-05 and
+2026-12-06); games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
 dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
 opens Alfiere's Radar screen, and its "Close" button dismisses it. Alfiere is not an inbox:

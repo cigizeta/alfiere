@@ -71,7 +71,8 @@ both popped up a notification over the Radar that already showed the game.
   alfiere is open or not.
 - **Checks the user asked for** ("Check now", a pull) post the notification quietly: no pop-up,
   no sound, but listed in the Notification Center or the shade, so it still shows every game
-  once alfiere is left.
+  once alfiere is left. Superseded, see notification-names.md: they never create one, and
+  `QUIET` is gone.
 - **The notifier's deliveries:** `POP_UP`, `QUIET`, `UPDATE` (games ended: only if still
   showing). Android's quiet first post: a group alerting only for its summary, never posted.
   Windows': `SuppressPopup`.
