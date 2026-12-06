@@ -186,8 +186,8 @@ wide windows and tablets keep the buttons near their text:
 
 Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
 replacing the previous one: titled "Engines playing now", it lists the games watched engines
-play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
-a watched one first), at most two, then "and N more" (on Windows the toast's attribution line,
+play now, new ones first, as "Coda vs ★ Fattorini on tcec-chess.com" (always White vs Black,
+watched engines starred; the developer, 2026-12-06), at most two, then "and N more" (on Windows the toast's attribution line,
 since its body stops at four lines). A new game found by an automatic check pops it up; one
 found by a check the user asked for ("Check now", a pull) updates it without a pop-up, since the
 answer is on the Radar already (the developer, 2026-12-05); games ending update

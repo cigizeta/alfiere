@@ -48,7 +48,7 @@ fun playingGames(before: List<BoardRow>, now: List<BoardRow>, watched: List<Watc
         PlayingGame(b.source, b.event, b.white, b.black, whiteWatched, blackWatched, b.link, before.none { sameGame(it, b) })
     }.sortedWith(compareBy({ !it.isNew }, { it.firstName().lowercase() }, { it.event.lowercase() }, { it.source }))
 
-/** The engine the line starts with: the watched one, or white when both or neither are. */
+/** The engine a game sorts by: the watched one, or white when both are. */
 private fun PlayingGame.firstName(): String = if (blackWatched && !whiteWatched) black else white
 
 const val NOTIFICATION_TITLE = "Engines playing now"
@@ -59,13 +59,13 @@ const val NOTIFICATION_TITLE = "Engines playing now"
  */
 const val NOTIFICATION_GAMES = 2
 
-/** "★ Fattorini vs Coda on tcec-chess.com": watched engines starred, a watched one first. */
+/**
+ * "Coda vs ★ Fattorini on tcec-chess.com": always White vs Black, so the line tells the colours,
+ * with watched engines starred.
+ */
 fun gameLine(game: PlayingGame): String {
     fun name(engine: String, watched: Boolean) = if (watched) "★ $engine" else engine
-    val white = name(game.white, game.whiteWatched)
-    val black = name(game.black, game.blackWatched)
-    val (first, second) = if (game.blackWatched && !game.whiteWatched) black to white else white to black
-    return "$first vs $second on ${game.source}"
+    return "${name(game.white, game.whiteWatched)} vs ${name(game.black, game.blackWatched)} on ${game.source}"
 }
 
 /** The notification's lines under its title: at most [max] games, then "and N more". */

@@ -103,7 +103,7 @@ class CheckerTest {
         val recorder = Recorder()
         checker(store, Server(two, results), recorder).check(ccrl)
         assertEquals(
-            listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live", "★ Alpha 1.0 vs Gamma 3 on ccrl.live") to true),
+            listOf(listOf("★ Alpha 1.0 vs Beta 2.0 on ccrl.live", "Gamma 3 vs ★ Alpha 1.0 on ccrl.live") to true),
             recorder.shown,
         )
     }
@@ -125,7 +125,7 @@ class CheckerTest {
         server.broadcasts = """[{"port":16001,"white":"Delta 4","black":"Beta 2.0","site":"Test Cup"},
             {"port":16002,"white":"Gamma 3","black":"Alpha 1.0","site":"Test Cup"}]"""
         checker(store, server, recorder, now = 60_000).check(ccrl)
-        assertEquals(listOf(listOf("★ Alpha 1.0 vs Gamma 3 on ccrl.live") to false), recorder.shown)
+        assertEquals(listOf(listOf("Gamma 3 vs ★ Alpha 1.0 on ccrl.live") to false), recorder.shown)
         assertEquals(listOf(Delivery.UPDATE), recorder.deliveries.drop(1))
 
         // The event leaves every board.

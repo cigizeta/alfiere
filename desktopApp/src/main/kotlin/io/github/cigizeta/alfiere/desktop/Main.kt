@@ -107,8 +107,8 @@ fun main(args: Array<String>) {
             toastNotifier.show(
                 listOf(
                     game("Sample Engine 1.2.3 with a long build name", "Opponent 4.5", "ccrl.live", true, false),
-                    game("Opponent 2.0", "Sample Engine 1.2.3", "tcec-chess.com", true, true),
-                    game("Opponent 3.1", "Sample Engine 1.2.3", "myracle.cc", false, true),
+                    game("Opponent 2.0", "Sample Engine 1.2.3", "tcec-chess.com", false, true),
+                    game("Opponent 3.1", "Sample Engine 1.2.3", "myracle.cc", true, true),
                     game("Sample Engine 1.2.3 with a long build name", "Opponent 6.7", "ccrl.live", true, false),
                 ),
                 Delivery.POP_UP,

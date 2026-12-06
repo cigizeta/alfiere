@@ -51,15 +51,15 @@ database, beside the state, so a restart does not notify again.
 
 ```
 Engines playing now
-★ Fattorini vs Coda on tcec-chess.com
+Coda vs ★ Fattorini on tcec-chess.com
 ★ Fattorini vs ★ Stockfish on ccrl.live
 and 3 more
 ```
 
 - **Title:** "Engines playing now", fixed.
-- **One line per game:** `<engine> vs <engine> on <source>`. A watched engine is marked with
-  `★ ` (toasts have no bold); the watched engine comes first, and when both are watched, white
-  first. Engine names as the Radar shows them; the source by its id (`ccrl.live`,
+- **One line per game:** `<white> vs <black> on <source>`, always White first, so the line tells
+  the colours (the developer, 2026-12-06; before, the watched engine came first). A watched
+  engine is marked with `★ ` (toasts have no bold). Engine names as the Radar shows them; the source by its id (`ccrl.live`,
   `myracle.cc`, `tcec-chess.com`), as on the Radar's buttons.
 - **What it lists: every game being played now**, not only the new ones: a snapshot of the
   check. New games first, then the rest in the Radar's order (by engine). So a notification

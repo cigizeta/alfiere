@@ -22,7 +22,7 @@ Windows and Android. There are no releases and no support: if you want it, build
   with a button to watch the game) or off the board between games, with a button to the event.
 - **A notification when a new game starts:** when a check finds an engine you follow starting a
   game, one notification pops up, whether Alfiere is open or not, listing the games your engines
-  play now ("★ Fattorini vs Coda on tcec-chess.com"). As games end it is updated silently, and
+  play now ("Coda vs ★ Fattorini on tcec-chess.com", White first). As games end it is updated silently, and
   it goes away when none is left. Nothing else notifies, and a game shorter than the time
   between two checks can be missed. Clicking it opens Alfiere on its Radar screen.
 - **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).

@@ -70,9 +70,9 @@ class GamesTest {
     }
 
     @Test
-    fun theWatchedEngineComesFirstAndIsStarred() {
+    fun aWatchedBlackStaysSecondAndIsStarred() {
         val game = playingGames(emptyList(), listOf(board(white = "Coda", black = "Fattorini 1")), watched).single()
-        assertEquals("★ Fattorini 1 vs Coda on ccrl.live", gameLine(game))
+        assertEquals("Coda vs ★ Fattorini 1 on ccrl.live", gameLine(game))
     }
 
     @Test
