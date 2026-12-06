@@ -173,9 +173,10 @@ Two screens, the same on both platforms. Phones are portrait only; tablets and u
 foldables rotate freely (the developer, 2026-11-29). Content is at most 600 sp wide, centred, so
 wide windows and tablets keep the buttons near their text:
 
-* **Radar:** a state, as of the last check: one row per (running event, watched engine), either
-  "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
-  event. Above the rows, one line per source (the developer, 2026-12-05): "checked at",
+* **Radar:** a state, as of the last check, in two lists (the developer, 2026-12-06): "Playing
+  now", one row per game, White then Black on two lines after a white or black disc, watched
+  engines in the title weight, with a button opening the game; then "Off the board", one row
+  per (running event, watched engine) not playing, with a button opening the event. Above the rows, one line per source (the developer, 2026-12-05): "checked at",
   "unreachable at" or "format changed at" a time (the last two in the error colour), "paused
   until" a time, or "not checked yet". Checks run in the background, plus one on request:
   "Check now" beside those lines on Windows, pulling the list down on Android (no button there; the developer,

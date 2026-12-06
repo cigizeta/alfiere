@@ -1,7 +1,7 @@
 package io.github.cigizeta.alfiere.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +35,9 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,14 +45,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.checker.DEFAULT_SOURCES
 import io.github.cigizeta.alfiere.core.state.EngineState
+import io.github.cigizeta.alfiere.core.state.PlayingGame
 import io.github.cigizeta.alfiere.core.state.engineStates
+import io.github.cigizeta.alfiere.core.state.playingGames
 import io.github.cigizeta.alfiere.core.store.SourceState
 import io.github.cigizeta.alfiere.core.store.SourceStatus
 
 /**
- * The watched engines in running events, as a state as of the last check: playing (with the
- * opponent, a button opening the game) or off the board (a button opening the event), each
- * opening in the default browser. Past games are not kept: the broadcaster has them.
+ * As of the last check: the games watched engines play (a button opening the game), then the
+ * watched engines off the board in running events (a button opening the event), each opening in
+ * the default browser. Past games are not kept: the broadcaster has them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,8 +65,10 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
     val watched = remember(version) { store.watched() }
     val sources = remember(version) { store.sources() }
     val boards = remember(version) { store.boards() }
-    // The same state the checker compares between checks.
-    val rows = remember(version) { engineStates(store.allEvents(), boards, watched) }
+    // The games watched engines play, as the notification has them, then the engines off the
+    // board in their running events, from the state the checker compares between checks.
+    val games = remember(version) { playingGames(emptyList(), boards, watched) }
+    val offBoard = remember(version) { engineStates(store.allEvents(), boards, watched).filter { !it.playing } }
 
     Column(
         Modifier.fillMaxSize().padding(16.dp),
@@ -105,10 +112,10 @@ fun RadarScreen(platform: Platform, version: Int, checking: Boolean, onCheck: ()
             // Android's own gesture for a check: pull the list down. It needs something that
             // scrolls, so the empty message is a one-item list too.
             PullToRefreshBox(isRefreshing = checking, onRefresh = onCheck, modifier = body) {
-                RadarBody(platform, watched.isEmpty(), rows) { uri.openUri(it) }
+                RadarBody(platform, watched.isEmpty(), games, offBoard) { uri.openUri(it) }
             }
         } else {
-            Box(body) { RadarBody(platform, watched.isEmpty(), rows) { uri.openUri(it) } }
+            Box(body) { RadarBody(platform, watched.isEmpty(), games, offBoard) { uri.openUri(it) } }
         }
     }
 }
@@ -129,12 +136,22 @@ private fun sourceLine(platform: Platform, id: String, status: SourceStatus?, no
     }
 }
 
-/** The rows, or a message standing alone in the middle when there are none. */
+/**
+ * The games being played, then the engines off the board, each list under its header (the
+ * developer, 2026-12-06: a game shown like an engine off the board was hard to spot); or a
+ * message standing alone in the middle when there is nothing.
+ */
 @Composable
-private fun RadarBody(platform: Platform, noWatchList: Boolean, rows: List<EngineState>, open: (String) -> Unit) {
+private fun RadarBody(
+    platform: Platform,
+    noWatchList: Boolean,
+    games: List<PlayingGame>,
+    offBoard: List<EngineState>,
+    open: (String) -> Unit,
+) {
     val empty = when {
         noWatchList -> "The watch list is empty: add engines in Settings."
-        rows.isEmpty() -> "No watched engine is in a running event."
+        games.isEmpty() && offBoard.isEmpty() -> "No watched engine is in a running event."
         else -> null
     }
     if (empty != null) {
@@ -155,13 +172,16 @@ private fun RadarBody(platform: Platform, noWatchList: Boolean, rows: List<Engin
     val labelStyle = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
-    val buttonWidth = remember(rows, labelStyle, density, direction) {
-        val widest = rows.maxOf { measurer.measure(it.source, labelStyle, maxLines = 1).size.width }
+    val sources = remember(games, offBoard) { (games.map { it.source } + offBoard.map { it.source }).distinct() }
+    val buttonWidth = remember(sources, labelStyle, density, direction) {
+        val widest = sources.maxOf { measurer.measure(it, labelStyle, maxLines = 1).size.width }
         val padding = ButtonDefaults.ContentPadding
         with(density) { widest.toDp() } + padding.calculateStartPadding(direction) + padding.calculateEndPadding(direction)
     }
 
     val list = rememberLazyListState()
+    // Composable, so outside the list's builder, which is not.
+    val rowModifier = Modifier.contentWidth().padding(end = 12.dp)
     Box(Modifier.fillMaxSize()) {
         // The list spans the window, so its scrollbar sits at the edge; only the rows are
         // limited and centred.
@@ -171,46 +191,84 @@ private fun RadarBody(platform: Platform, noWatchList: Boolean, rows: List<Engin
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (platform.phoneLayout) 20.dp else 16.dp),
         ) {
-            items(rows, key = { it.key }) { r ->
-                EngineItem(r, buttonWidth, Modifier.contentWidth().padding(end = 12.dp)) { open(r.link) }
+            // String keys: Android saves them in a Bundle.
+            if (games.isNotEmpty()) {
+                item(key = "header:games") { ListHeader("Playing now", rowModifier) }
+                items(games, key = { "game:" + (it.key + it.link).joinToString("\u0000") }) { g ->
+                    GameItem(g, buttonWidth, rowModifier) { open(g.link) }
+                }
+            }
+            if (offBoard.isNotEmpty()) {
+                // Space, not a divider, sets the second list apart: a line would look like the one
+                // under the sources' lines (the developer, 2026-12-06).
+                val gap = if (games.isNotEmpty()) Modifier.padding(top = 16.dp) else Modifier
+                item(key = "header:offBoard") { ListHeader("Off the board", rowModifier.then(gap)) }
+                items(offBoard, key = { "engine:" + it.key.toList().joinToString("\u0000") }) { r ->
+                    OffBoardItem(r, buttonWidth, rowModifier) { open(r.link) }
+                }
             }
         }
         ListScrollbar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
 }
 
+/** A list's header, in the primary colour, set apart from the rows by colour more than size. */
+@Composable
+private fun ListHeader(text: String, modifier: Modifier) {
+    Text(
+        text,
+        modifier,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+// Rows, the same on every platform (the developer, 2026-11-29): text stacked tight on the left,
+// the button at the right, level with the first line, so a long name or event that wraps only
+// makes the row taller. A live game gets the louder button; the event page can wait; neither is
+// as loud as "Check now". The label is only the broadcaster: the button's style says whether it
+// opens a game or an event.
+
 /**
- * One row, the same on every platform (the developer, 2026-11-29): the engine with its dot, the
- * event and the status each on its own line, stacked tight on the left (all text past the dot);
- * the button at the right, level with the engine's name, so a long name or event that wraps only
- * makes the row taller. The button is not on the status line: its 48 dp height would open a gap
- * above the status. A live game gets the louder button; the event page can wait; neither is as
- * loud as "Check now". The label is only the broadcaster: the button's style says whether it
- * opens a game or an event.
+ * A game being played: White on the first line, Black on the second (the developer,
+ * 2026-12-06), each after its colour's disc; watched engines in the title weight, the opponent
+ * in normal weight; the event below.
  */
 @Composable
-private fun EngineItem(r: EngineState, buttonWidth: Dp, modifier: Modifier, onOpen: () -> Unit) {
-    val playing = r.playing
-    val indent = Modifier.padding(start = DOT_SIZE + 8.dp)
+private fun GameItem(g: PlayingGame, buttonWidth: Dp, modifier: Modifier, onOpen: () -> Unit) {
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PresenceDot(playing)
-                Text(r.engine, style = MaterialTheme.typography.titleMedium)
-            }
-            Text(r.event, indent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Player(g.white, g.whiteWatched, white = true)
+            Player(g.black, g.blackWatched, white = false)
             Text(
-                r.status,
-                indent,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                g.event,
+                Modifier.padding(start = DISC_SIZE + 8.dp),
+                style = eventStyle(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (playing) {
-            FilledTonalButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
-        } else {
-            OutlinedButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
+        FilledTonalButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(g.source) }
+    }
+}
+
+@Composable
+private fun Player(name: String, watched: Boolean, white: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        ColourDisc(white)
+        val title = MaterialTheme.typography.titleMedium
+        Text(name, style = if (watched) title else title.copy(fontWeight = FontWeight.Normal))
+    }
+}
+
+/** A watched engine off the board in a running event: the engine, the event. */
+@Composable
+private fun OffBoardItem(r: EngineState, buttonWidth: Dp, modifier: Modifier, onOpen: () -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(r.engine, style = MaterialTheme.typography.titleMedium)
+            Text(r.event, style = eventStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        OutlinedButton(onClick = onOpen, modifier = Modifier.width(buttonWidth)) { SourceLabel(r.source) }
     }
 }
 
@@ -223,22 +281,22 @@ private fun SourceLabel(source: String) {
     Text(source, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-private val DOT_SIZE = 10.dp
+private val DISC_SIZE = 12.dp
 
-// Material 3 has no green role, so the green is ours, one shade per theme for contrast.
-private val GREEN_LIGHT = Color(0xFF16A34A)
-private val GREEN_DARK = Color(0xFF4ADE80)
+/** An event's name, in italic, as a title set apart from the engines' names. */
+@Composable
+private fun eventStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
 
 /**
- * Green when the engine is playing, as chat apps show who is online. Off the board the space
- * stays empty, so the engine names stay aligned.
+ * A player's colour: a white or a black piece, literally, not theme colours (a theme's light
+ * colour would turn a "black" disc white in dark mode). Both outlined, so the white one shows on
+ * a light background and the black one on a dark one.
  */
 @Composable
-private fun PresenceDot(playing: Boolean) {
-    val color = when {
-        !playing -> Color.Transparent
-        isSystemInDarkTheme() -> GREEN_DARK
-        else -> GREEN_LIGHT
-    }
-    Box(Modifier.size(DOT_SIZE).background(color, CircleShape))
+private fun ColourDisc(white: Boolean) {
+    Box(
+        Modifier.size(DISC_SIZE)
+            .background(if (white) Color.White else Color.Black, CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+    )
 }
