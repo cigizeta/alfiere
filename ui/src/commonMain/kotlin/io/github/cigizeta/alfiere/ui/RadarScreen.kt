@@ -218,7 +218,8 @@ private fun ListHeader(text: String, modifier: Modifier) {
     Text(
         text,
         modifier,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.primary,
     )
 }

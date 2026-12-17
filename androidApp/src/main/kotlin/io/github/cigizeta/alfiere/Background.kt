@@ -117,12 +117,10 @@ class AndroidNotifier(private val context: Context) : Notifier {
             .setSubText(notificationCount(games))
             .setContentIntent(open)
             .setAutoCancel(true)
-        if (delivery != Delivery.POP_UP) {
-            // No pop-up, no sound, even on the high-importance channel and for a first post: a
-            // notification in a group that alerts only for its summary never alerts, and alfiere
-            // posts no summary. (AndroidX's setSilent does the same.)
-            builder.setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setOnlyAlertOnce(true)
-        }
+        // An update replaces a notification still showing (checked above), so not alerting again
+        // is enough to keep it silent. Never a group for that: Android treats a group change as
+        // a new notification, removing and reposting it, so the shade blinks and collapses.
+        if (delivery == Delivery.UPDATE) builder.setOnlyAlertOnce(true)
         manager.notify(NOTIFICATION_ID, builder.build())
     }
 
@@ -132,6 +130,5 @@ class AndroidNotifier(private val context: Context) : Notifier {
 
     private companion object {
         const val NOTIFICATION_ID = 1
-        const val QUIET_GROUP = "quiet"
     }
 }
