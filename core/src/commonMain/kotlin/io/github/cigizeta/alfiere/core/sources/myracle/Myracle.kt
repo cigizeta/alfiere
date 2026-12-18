@@ -45,7 +45,8 @@ data class Standings(
 @Serializable
 data class StandingRow(val name: String)
 
-private val json = Json { ignoreUnknownKeys = true }
+// The feed writes null for what an event lacks (no standings, no game count): read as absent.
+private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
 fun parseOverview(text: String): Overview =
     try {
