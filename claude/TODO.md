@@ -16,7 +16,7 @@ Loose, running list of outstanding action items -- not full designs (those live 
 - **The name and logo for forks:** a term under AGPLv3 section 7(e) grants no right to the name or
   logo for a modified version (the developer, 2026-11-21). Done.
 - **Version:** CalVer `YY.M.N`, `26.11.0` now; bump to `26.12.0` with the first change in December.
-  Done.
+  Done. Superseded on 2026-12-18 by one fixed version, `3.1.4`.
 - **Node scaffold** (scaffold-v1.md): done, then replaced on 2026-11-22.
 
 ## 2026-11-22: native rewrite
@@ -31,7 +31,32 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (2026-12-17)
+## Resume here (2026-12-18)
+
+`dante` squash-merged into `main`; work continues on branch `ettore`. Done on 2026-12-18,
+`./gradlew check` passes, seen on Windows (release MSI) and the phone (dev build):
+
+- **One fixed version, `3.1.4`** (fixed-version.md), forever, after Knuth: `versionCode` 314.
+  Same-version reinstalls upgrade on both platforms (the MSI through `AllowSameVersionUpgrades`).
+  The phone's dev app and the old 26.x release MSI were uninstalled once for the downgrade.
+- **Windows runs the release MSI**; the dev task and registrations removed with
+  `alfiere.exe --uninstall`. Background checks seen running (notifications arrive).
+- **Off the board, by watch-list entry** (radar-off-board-and-disc.md, off-board-one-row.md):
+  CCRL's standings name and the engine's UCI name on the board share no key, so they are compared
+  with the watch list, never with each other, per event. No off-board row for an engine playing
+  in the same event; off-board spellings matching the same entries are one row (standings name
+  preferred); a row is dropped when another matches a subset of its entries (`lc0` in
+  Fattorini's build string). Colour discs level with a wrapped name's first line.
+- **Gauntlets without standings** (the developer, 2026-12-18): ccrl.live's Maharajah gauntlet
+  answers 404 on `/results`, so its engines are only those seen on its board, kept for the
+  event's life. Correct: a gauntlet's opponent is still in it between games. A fresh install
+  learns them only by seeing them play; no change.
+- **TCEC verified live:** Season 30 Entrance League, a game in progress shown and linked. The
+  wire format of unfinished games settled (see Next).
+- **Watch-list additions** need no check: the Radar re-reads the stored boards. A game already
+  running when its engine is added does not notify; the next one does.
+
+## Earlier (2026-12-17)
 
 Work on branch `dante`. Done on 2026-12-17 (built, `assembleDebug` passes):
 
@@ -205,10 +230,9 @@ alfiere, silence while open), left to happen on its own with the next real event
 - **Lichess: postponed** (the developer, 2026-11-24): its broadcasts are mostly human events, and
   finding an engine means reading every broadcast's players. Build it if a real engine event
   there is ever worth following.
-- **TCEC, when its next event starts:** run `./gradlew :core:contractTest` and read its
-  "unfinished:" lines, to confirm how a future game and a game in progress look in
-  `schedule.json` (assumed: no `Result`, or `""`/`"*"`; a `Start` once started). Only finished
-  games had been seen on 2026-11-24.
+- **TCEC unfinished games: verified** (2026-12-18, Season 30 Entrance League). In progress:
+  `"Result": "*"`, a `Start`, `"Termination": "in progress"`; future: only `White`, `Black`,
+  `Game`. The parser's assumptions hold, and the Radar showed the live game.
 - **Radar screen** (the developer, 2026-11-24): the Events tab renamed Radar; rows sorted by
   engine, then playing before off the board, then event; a green dot for playing engines; a
   filled tonal "Watch" button for live games, outlined "Open" for events. Done.
