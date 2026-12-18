@@ -18,7 +18,7 @@
 start a game, and sends you to the broadcaster's own viewer to follow it. It is a
 native app for Windows and Android, written in Kotlin with Compose Multiplatform.
 
-**Status:** a personal tool, written for its author's own use and shared as it is. It works on
+**Status:** a personal app, written for its author's own use and shared as it is. It works on
 Windows and Android. There are no releases and no support: if you want it, build it yourself.
 
 ## What it does
