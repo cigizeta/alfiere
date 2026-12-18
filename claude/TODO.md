@@ -31,7 +31,30 @@ Loose, running list of outstanding action items -- not full designs (those live 
   alerts, ETAs and schedules dropped after finding that blitz needs fast polling and schedules live
   in hand-written forum posts.
 
-## Resume here (2026-12-05)
+## Resume here (2026-12-17)
+
+Work on branch `dante`. Done on 2026-12-17 (built, `assembleDebug` passes):
+
+- **Radar:** "Playing now" and "Off the board" headers larger (`titleLarge`) and medium weight.
+  Seen on Windows.
+- **Settings:** Remove asks first, in a dialog titled "Remove <entry>?" (at most three lines),
+  Cancel and Remove. Seen working on Windows.
+- **Android notification updates in place** (notification-over.md): silent updates no longer
+  move it into a `quiet` group, which made Android remove and repost it (a blink in the shade);
+  `setOnlyAlertOnce(true)` instead. To verify in the phone pass: a game ending while another
+  plays changes the text with no blink or sound; a new game after that still pops up.
+- **Removal stays** (the developer, 2026-12-17): when nothing is playing the notification is
+  removed, even if the user is reading it. A silent "Games over" final state was rejected: a
+  notification still there when none is expected is as bad.
+
+Also seen: on the machine used that day, the dev build's Radar said every source was last
+checked on 2026-11-26, so its background task is missing or failing there. Look in Task
+Scheduler for the dev task and at `data/check-error.log`; start the packaged dev build once to
+register it.
+
+Not done: `./gradlew check` after these changes (only `assembleDebug` ran).
+
+## Earlier (2026-12-05)
 
 Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew check` passes:
 
@@ -59,8 +82,9 @@ Done on 2026-12-05, all on branch `barnaba`, committed and pushed; `./gradlew ch
   until the developer says otherwise.
 
 **Settled the same day** (the developer, 2026-12-05): a check the user asks for ("Check now",
-a pull) no longer pops up a notification; it updates it quietly (notifications-v1.md,
-addendum 2). Automatic checks still pop up, even with alfiere in front. If that grates too: no
+a pull) no longer pops up a notification (notifications-v1.md, addendum 2). Since 2026-12-06 it
+never creates one either, not even silently: it only updates one still showing
+(notification-names.md). Automatic checks still pop up, even with alfiere in front. If that grates too: no
 pop-up while alfiere is in front (Android resumed, the Windows window focused).
 
 **Housekeeping:** logo-v2, myracle-v1, tcec-v1 and msi-v1 moved to `done/`; icons-v1 stays

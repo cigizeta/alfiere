@@ -15,11 +15,10 @@ the board to others.
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
   2026-11-21): no right is granted to use the name "Alfiere" or its logo for a modified version. The
   wording lives in the README's License section; the logo files' comments point to it.
-* **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month, and
-  `N` counting releases within the month from 0. Written once, as `version` in `gradle.properties`;
-  the Android `versionCode` is computed from it (`YY * 10000 + M * 100 + N`), so `N` stays below
-  100 and the version only grows. Started at `26.11.0`; the first change in a new month bumps to
-  `YY.M.0`.
+* **Version:** `3.1.4`, fixed forever (the developer, 2026-12-18, after Knuth; CalVer before):
+  with no releases, nothing needs telling apart. Written once, as `version` in
+  `gradle.properties`; the Android `versionCode` is `314`. Both platforms install a build of the
+  same version over the previous one (the MSI through `AllowSameVersionUpgrades`).
 * **Name** (the developer, 2026-12-05; all lowercase before): **"Alfiere"**, capitalised, for
   what people read: prose in the README and docs, the window title, the toast header, the
   Start menu entry, the Android launcher label, the installer (`Alfiere.NAME`). **`alfiere`**,
@@ -173,9 +172,10 @@ Two screens, the same on both platforms. Phones are portrait only; tablets and u
 foldables rotate freely (the developer, 2026-11-29). Content is at most 600 sp wide, centred, so
 wide windows and tablets keep the buttons near their text:
 
-* **Radar:** a state, as of the last check: one row per (running event, watched engine), either
-  "vs <opponent>" with a button opening the game, or "off the board" with a button opening the
-  event. Above the rows, one line per source (the developer, 2026-12-05): "checked at",
+* **Radar:** a state, as of the last check, in two lists (the developer, 2026-12-06): "Playing
+  now", one row per game, White then Black on two lines after a white or black disc, watched
+  engines in the title weight, with a button opening the game; then "Off the board", one row
+  per (running event, watched engine) not playing, with a button opening the event. Above the rows, one line per source (the developer, 2026-12-05): "checked at",
   "unreachable at" or "format changed at" a time (the last two in the error colour), "paused
   until" a time, or "not checked yet". Checks run in the background, plus one on request:
   "Check now" beside those lines on Windows, pulling the list down on Android (no button there; the developer,
@@ -185,12 +185,15 @@ wide windows and tablets keep the buttons near their text:
   always on, with no switch (the developer, 2026-11-23).
 
 Every link opens the system browser. **One notification** (the developer, 2026-12-05), each
-replacing the previous one: titled "Engines playing now", it lists the games watched engines
-play now, new ones first, as "★ Fattorini vs Coda on tcec-chess.com" (watched engines starred,
-a watched one first), at most two, then "and N more" (on Windows the toast's attribution line,
-since its body stops at four lines). A new game found by an automatic check pops it up; one
-found by a check the user asked for ("Check now", a pull) updates it without a pop-up, since the
-answer is on the Radar already (the developer, 2026-12-05); games ending update
+replacing the previous one: titled "Engines playing now", it lists the watch list's entries
+playing now, as typed, each once, alphabetically ("Coda, Fattorini"), and "N engines" from two
+up (Android's header, the toast's attribution line). Names, not games, the same on both
+platforms (the developer, 2026-12-06): a collapsed Android notification shows one line, and
+giving it to one game would privilege an engine the user may not care most about; the platform
+cuts the names where room ends, and the games are on the Radar. A new game found by an automatic check pops it up; one
+found by a check the user asked for ("Check now", a pull) only updates one still showing, never
+creating one, since the answer is on the Radar already (the developer, 2026-12-05 and
+2026-12-06); games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
 dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
 opens Alfiere's Radar screen, and its "Close" button dismisses it. Alfiere is not an inbox:
@@ -202,7 +205,7 @@ nothing is marked new or seen.
 alfiere/
 ├── settings.gradle.kts
 ├── build.gradle.kts
-├── gradle.properties            # version = YY.M.N, Gradle settings
+├── gradle.properties            # version = 3.1.4, Gradle settings
 ├── gradle/
 │   ├── libs.versions.toml
 │   ├── gradle-daemon-jvm.properties

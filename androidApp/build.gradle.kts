@@ -6,13 +6,6 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
-// versionCode from the CalVer version YY.M.N: YY * 10000 + M * 100 + N, so 26.11.0 is 261100.
-// Android refuses to install a lower versionCode over a higher one, so it must only grow.
-val calVer = Regex("""([1-9]\d)\.([1-9]|1[0-2])\.(0|[1-9]\d?)""")
-val (calYear, calMonth, calRelease) =
-    (calVer.matchEntire(project.version.toString()) ?: error("version ${project.version} is not YY.M.N"))
-        .destructured
-
 // An optional personal signing key, named in the gitignored local.properties. Android installs an
 // update only over an app signed with the same key, and the default debug key differs per
 // computer; a personal key lets several computers update the same installed app.
@@ -35,7 +28,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.version.toString()
-        versionCode = calYear.toInt() * 10000 + calMonth.toInt() * 100 + calRelease.toInt()
+        // Fixed, like the version: Android accepts an install over the same versionCode.
+        versionCode = 314
         manifestPlaceholders["appLabel"] = "Alfiere"
     }
 

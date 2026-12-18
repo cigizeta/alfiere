@@ -41,14 +41,21 @@ fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<W
             val spellings = e.engines.filter { sameEngine(it) == sameEngine(name) }
             return spellings.filter { it !in onBoards }.maxByOrNull { it.length } ?: name
         }
+        // CCRL's standings name and the engine's own UCI name on the board share no key
+        // ("FATTORINI 2026.11.0 64-BIT", "Fattorini 2026.11.0 lc0-..."), so they are never compared
+        // with each other: a standings name is not off the board when a watch-list entry matching
+        // it matches a board of this same event. Per event: playing elsewhere does not count.
+        fun onABoardHere(name: String): Boolean = watched.filter { it.matches(name) }.any { w ->
+            eventBoards.any { w.matches(it.white) || w.matches(it.black) }
+        }
         e.engines
             .filter { name -> watched.any { it.matches(name) } }
             .groupBy(::sameEngine)
-            .map { (key, spellings) ->
+            .mapNotNull { (key, spellings) ->
                 val games = eventBoards.filter { sameEngine(it.white) == key || sameEngine(it.black) == key }
                 val name = canonical(spellings.first())
                 if (games.isEmpty()) {
-                    EngineState(e.source, e.name, name, emptyList(), e.link)
+                    if (onABoardHere(name)) null else EngineState(e.source, e.name, name, emptyList(), e.link)
                 } else {
                     val opponents = games.map { canonical(if (sameEngine(it.white) == key) it.black else it.white) }
                     EngineState(e.source, e.name, name, opponents, games.first().link)

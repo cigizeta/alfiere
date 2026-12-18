@@ -91,15 +91,22 @@ tasks.matching { it.name.startsWith("prepareAppResources") || it.name == "create
     .configureEach { dependsOn(generateIcons, copyAppResources) }
 
 // Shows the toast with sample games (`alfiere --sample-toast`), to see its layout without waiting
-// for a real game. Under the dev identity, which an earlier `run` or packaged start registered;
-// it registers nothing itself.
+// for a real game. Under the dev identity, which it registers itself with the build's alfiere.ico
+// as the icon: relying on an earlier `run` left the toast without one when that icon was gone.
+val sampleResources: String = appResources.get().dir("common").asFile.absolutePath.replace('\\', '/')
 tasks.register<JavaExec>("sampleToast") {
     description = "Shows alfiere's toast with sample games."
     group = "application"
+    dependsOn(copyAppResources)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "io.github.cigizeta.alfiere.desktop.MainKt"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
-    jvmArgs("--enable-native-access=ALL-UNNAMED", "-Dalfiere.dataDir=$devDataDir", "-Dalfiere.channel=dev")
+    jvmArgs(
+        "--enable-native-access=ALL-UNNAMED",
+        "-Dalfiere.dataDir=$devDataDir",
+        "-Dalfiere.channel=dev",
+        "-Dcompose.application.resources.dir=$sampleResources",
+    )
     args("--sample-toast")
 }
 
