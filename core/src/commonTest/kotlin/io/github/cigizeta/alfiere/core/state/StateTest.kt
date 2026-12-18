@@ -38,4 +38,32 @@ class StateTest {
         )
         assertEquals(listOf("Alley" to true, "Cup" to false), states.map { it.event to it.playing }.sortedBy { it.first })
     }
+
+    @Test
+    fun bothSpellingsOffTheBoardAreOneRowPerEvent() {
+        val states = engineStates(
+            listOf(event("Alley", standings, uci, "Aconcagua 6.0.0"), event("Gauntlet", uci, "Maharajah 1.5.0")),
+            listOf(board("Maharajah 1.5.0", "Critter 0.90", "Gauntlet")),
+            watched,
+        )
+        assertEquals(
+            listOf("Alley" to standings, "Gauntlet" to uci),
+            states.map { it.event to it.engine }.sortedBy { it.first },
+        )
+    }
+
+    // The UCI name's build string ("lc0-psq-...") matches one more entry than the standings name.
+    private val withLc0 = listOf(WatchedEngine("fattorini"), WatchedEngine("lc0"))
+
+    @Test
+    fun aBuildStringMatchingAnotherEntryDoesNotSplitTheRow() {
+        val states = engineStates(listOf(event("Alley", standings, uci, "Aconcagua 6.0.0")), emptyList(), withLc0)
+        assertEquals(listOf(standings), states.map { it.engine })
+    }
+
+    @Test
+    fun theOtherEntrysOwnEngineKeepsItsRow() {
+        val states = engineStates(listOf(event("Alley", standings, uci, "LC0 0.31.2 64-BIT")), emptyList(), withLc0)
+        assertEquals(listOf(standings, "LC0 0.31.2 64-BIT"), states.map { it.engine })
+    }
 }

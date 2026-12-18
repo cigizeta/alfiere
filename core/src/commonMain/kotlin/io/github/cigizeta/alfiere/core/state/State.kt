@@ -1,5 +1,6 @@
 package io.github.cigizeta.alfiere.core.state
 
+import io.github.cigizeta.alfiere.core.matching.key
 import io.github.cigizeta.alfiere.core.matching.matches
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.store.BoardRow
@@ -48,7 +49,7 @@ fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<W
         fun onABoardHere(name: String): Boolean = watched.filter { it.matches(name) }.any { w ->
             eventBoards.any { w.matches(it.white) || w.matches(it.black) }
         }
-        e.engines
+        val rows = e.engines
             .filter { name -> watched.any { it.matches(name) } }
             .groupBy(::sameEngine)
             .mapNotNull { (key, spellings) ->
@@ -61,6 +62,21 @@ fun engineStates(events: List<EventRow>, boards: List<BoardRow>, watched: List<W
                     EngineState(e.source, e.name, name, opponents, games.first().link)
                 }
             }
+        // Off the board, the two spellings would be two rows for one engine. So rows matching the
+        // same watch-list entries are one row, named by a spelling on no board now if any (the
+        // standings'), else the shortest, as UCI names carry build strings. And a row is dropped
+        // when another matches a subset of its entries: a UCI name's build string can match one
+        // more entry ("lc0" in "Fattorini 2026.11.0 lc0-psq-..."). Merging rows that only share
+        // an entry instead would fuse Fattorini with Lc0 itself.
+        val (playing, off) = rows.partition { it.playing }
+        val merged = off
+            .groupBy { r -> watched.filter { it.matches(r.engine) }.map { it.key() }.toSet() }
+            .map { (entries, same) ->
+                entries to same.minWith(compareBy({ it.engine in onBoards }, { it.engine.length }, { it.engine }))
+            }
+        playing + merged
+            .filterNot { (entries, _) -> merged.any { (other, _) -> other != entries && entries.containsAll(other) } }
+            .map { it.second }
     }.sortedWith(compareBy({ it.engine.lowercase() }, { !it.playing }, { it.event.lowercase() }, { it.engine }, { it.event }))
 
 /**
