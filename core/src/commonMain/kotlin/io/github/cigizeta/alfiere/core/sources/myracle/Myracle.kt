@@ -28,10 +28,6 @@ data class OverviewEvent(
     val idle: Boolean = false,
     /** Non-empty once the current game is over. */
     val result: String = "",
-    /** The current game's plies so far. */
-    val plies: Int? = null,
-    /** `[finished, total]` games of the event: the first tells one game from the next. */
-    val done: List<Int> = emptyList(),
     val standings: Standings? = null,
 )
 
@@ -45,7 +41,7 @@ data class Standings(
 @Serializable
 data class StandingRow(val name: String)
 
-// The feed writes null for what an event lacks (no standings, no game count): read as absent.
+// The feed writes null for what an event lacks (such as standings): read as absent.
 private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
 fun parseOverview(text: String): Overview =
@@ -92,10 +88,7 @@ fun snapshot(source: String, baseUrl: String, overview: Overview, known: Map<Str
             standingsAt = now,
             finishedAt = null,
         )
-        if (e.playing()) {
-            val game = e.done.firstOrNull()?.toString() ?: ""
-            boards += BoardRow(source, index, e.white, e.black, e.title, link, now, game, e.plies)
-        }
+        if (e.playing()) boards += BoardRow(source, index, e.white, e.black, e.title, link, now)
     }
     for ((title, previous) in known) {
         if (title in events) continue

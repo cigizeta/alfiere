@@ -44,11 +44,13 @@ broadcasters' games inside Alfiere would compete with them.
 1. **Watch list:** the user's list of engine names, each matched as a case-insensitive substring
    (the developer, 2026-11-29: no exact mode; it could only miss events, and the full name
    already narrows a substring).
-2. **A notification when a watched engine starts a new game** (the developer, 2026-12-05;
-   before, on every state change): a game is its source, its event and which game of the event
-   it is, so a renamed event is a new event. Nothing else notifies: not a game ending, not an
-   engine off the board, not an event starting or ending. Missed games (shorter than the gap
-   between checks) are tolerated. The previous games survive restarts (SQLite).
+2. **A notification when a watched engine starts playing an opponent in an event** (the
+   developer, 2026-12-18; before, at every new game): a pairing is its source, its event and the
+   two engines, whatever their colours, so their next game is no news, and a renamed event is a
+   new event. A pairing off the board at one check and back at a later one notifies again.
+   Nothing else notifies: not a game ending, not an engine off the board, not an event starting
+   or ending. Missed games (shorter than the gap between checks) are tolerated. The previous
+   check's pairings survive restarts (SQLite).
 3. **Sources:** CCRL's `ccrl.live`, Myracle Broadcast and TCEC; custom `node-tlcv` servers and
    Lichess broadcasts when someone asks. Not Chess.com's CCC (the developer, 2026-11-24): its
    terms forbid automated access outside its public API, which has no CCC data.
@@ -65,8 +67,7 @@ broadcasters' games inside Alfiere would compete with them.
 ### Explicit Non-Goals
 
 * **No human chess.** Computer chess engines and engine tournaments only.
-* **No ETAs or schedules, and no fast polling for blitz** (the developer, 2026-11-22; per-game
-  notifications came on 2026-12-05): predicting games needs schedules found only in hand-written
+* **No ETAs or schedules, and no fast polling for blitz** (the developer, 2026-11-22): predicting games needs schedules found only in hand-written
   forum posts, and a game shorter than the gap between checks is let go.
 * **No embedded board**, move list, clocks or engine telemetry (depth, score, PV): viewing happens
   on the broadcaster's site.
@@ -190,12 +191,12 @@ playing now, as typed, each once, alphabetically ("Coda, Fattorini"), and "N eng
 up (Android's header, the toast's attribution line). Names, not games, the same on both
 platforms (the developer, 2026-12-06): a collapsed Android notification shows one line, and
 giving it to one game would privilege an engine the user may not care most about; the platform
-cuts the names where room ends, and the games are on the Radar. A new game found by an automatic check pops it up; one
+cuts the names where room ends, and the games are on the Radar. A new pairing found by an automatic check pops it up; one
 found by a check the user asked for ("Check now", a pull) only updates one still showing, never
 creating one, since the answer is on the Radar already (the developer, 2026-12-05 and
 2026-12-06); games ending update
 it silently, and it is removed when none is left, so it never promises a game that is over. A
-dismissed one stays dismissed until the next new game. It stays until acted on, clicking it
+dismissed one stays dismissed until the next new pairing. It stays until acted on, clicking it
 opens Alfiere's Radar screen, and its "Close" button dismisses it. Alfiere is not an inbox:
 nothing is marked new or seen.
 
@@ -274,7 +275,7 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
    15 minutes in the background, otherwise only on "Check now"), never read move
    streams, and honor pushback: a `429` or `503` pauses that source until its `Retry-After`
    (1 hour without one, clamped to 15 minutes..24 hours), for every check, "Check now" included.
-4. **Notify new games only:** never pop up for a game the previous check already had.
+4. **Notify new pairings only:** never pop up for a pairing the previous check already had.
 5. **Nothing to compile for users** beyond `./gradlew`: no native code of our own; libraries that
    ship prebuilt native parts inside their jars (`sqlite-jdbc`) are fine.
 6. **Inspect live wire formats before writing parsers:** check the current payloads of each

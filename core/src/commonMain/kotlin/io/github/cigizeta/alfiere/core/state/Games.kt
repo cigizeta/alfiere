@@ -4,13 +4,14 @@ import io.github.cigizeta.alfiere.core.matching.matches
 import io.github.cigizeta.alfiere.core.model.WatchedEngine
 import io.github.cigizeta.alfiere.core.store.BoardRow
 
-// The notification rule (the developer, 2026-12-05): a notification pops up when a watched engine
-// starts a game alfiere has not seen before, and lists every game watched engines play now. A game
-// is its source, its event and which game of the event it is; a renamed event is a new event.
+// The notification rule (the developer, 2026-12-18): a notification pops up when a watched engine
+// starts playing an opponent in an event, and lists every game watched engines play now. Two engines
+// that keep playing each other are one continuing state, so their next game is no news. A renamed
+// event is a new event.
 
 /**
- * A game a watched engine plays now. [isNew]: not seen by the previous check. [watchedBy]: the
- * watch list's entries, as the user typed them, matching either engine.
+ * A game a watched engine plays now. [isNew]: the previous check did not have its pairing.
+ * [watchedBy]: the watch list's entries, as the user typed them, matching either engine.
  */
 data class PlayingGame(
     val source: String,
@@ -23,26 +24,22 @@ data class PlayingGame(
     val isNew: Boolean,
     val watchedBy: List<String> = emptyList(),
 ) {
-    /** The game itself, without what one check makes of it. */
-    val key: List<String> get() = listOf(source, event, sameEngine(white), sameEngine(black))
+    /** The game's pairing, the same from one check to the next. */
+    val key: List<String> get() = pairing(source, event, white, black)
 }
 
-/**
- * Whether [now] is the game [before] already showed. Same source, event, game marker and players
- * in the same colours, and no fewer plies: ccrl.live has no game number, so the next game of the
- * same pairing shows only by its ply count starting again.
- */
-fun sameGame(before: BoardRow, now: BoardRow): Boolean =
-    before.source == now.source &&
-        before.event == now.event &&
-        before.game == now.game &&
-        sameEngine(before.white) == sameEngine(now.white) &&
-        sameEngine(before.black) == sameEngine(now.black) &&
-        (before.plies == null || now.plies == null || now.plies >= before.plies)
+/** What makes a pairing: the source, the event and the two engines, whatever their colours. */
+private fun pairing(source: String, event: String, white: String, black: String): List<String> =
+    listOf(source, event) + listOf(sameEngine(white), sameEngine(black)).sorted()
+
+/** Whether [now] holds the pairing [before] already showed, in the same game or a later one. */
+fun samePairing(before: BoardRow, now: BoardRow): Boolean =
+    pairing(before.source, before.event, before.white, before.black) ==
+        pairing(now.source, now.event, now.white, now.black)
 
 /**
- * The games watched engines play on [now]'s boards, each marked new unless one of [before]'s
- * boards held it. New games first, then by watched engine and event, as the Radar orders its rows.
+ * The games watched engines play on [now]'s boards, each marked new unless one of [before]'s boards
+ * held its pairing. New ones first, then by watched engine and event, as the Radar orders its rows.
  */
 fun playingGames(before: List<BoardRow>, now: List<BoardRow>, watched: List<WatchedEngine>): List<PlayingGame> =
     now.mapNotNull { b ->
@@ -50,7 +47,7 @@ fun playingGames(before: List<BoardRow>, now: List<BoardRow>, watched: List<Watc
         val blackWatched = watched.any { it.matches(b.black) }
         if (!whiteWatched && !blackWatched) return@mapNotNull null
         val watchedBy = watched.filter { it.matches(b.white) || it.matches(b.black) }.map { it.name.trim() }
-        PlayingGame(b.source, b.event, b.white, b.black, whiteWatched, blackWatched, b.link, before.none { sameGame(it, b) }, watchedBy)
+        PlayingGame(b.source, b.event, b.white, b.black, whiteWatched, blackWatched, b.link, before.none { samePairing(it, b) }, watchedBy)
     }.sortedWith(compareBy({ !it.isNew }, { it.firstName().lowercase() }, { it.event.lowercase() }, { it.source }))
 
 /** The engine a game sorts by: the watched one, or white when both are. */

@@ -135,22 +135,33 @@ class CheckerTest {
     }
 
     @Test
-    fun theNextGameOfTheSamePairingShowsByItsPlies() = runTest {
+    fun onlyANewPairingPopsUp() = runTest {
         val store = memoryStore()
         store.watch(WatchedEngine("alpha"))
-        val server = Server("""[{"port":16001,"white":"Alpha 1.0","black":"Beta 2.0","site":"Test Cup","moveCount":80}]""", results)
+        val server = Server(boards, results)
         val recorder = Recorder()
         checker(store, server, recorder).check(ccrl)
+        assertEquals(1, recorder.shown.size)
 
-        // Further on: the same game.
-        server.broadcasts = server.broadcasts!!.replace("80", "95")
+        // The next game of the same two engines, colours swapped: no news, not even an update.
+        server.broadcasts = """[{"port":16001,"white":"Beta 2.0","black":"Alpha 1.0","site":"Test Cup"}]"""
         checker(store, server, recorder, now = 60_000).check(ccrl)
         assertEquals(1, recorder.shown.size)
 
-        // Back to the start: the next game, same players and colours.
-        server.broadcasts = server.broadcasts!!.replace("95", "3")
+        // A new opponent.
+        server.broadcasts = """[{"port":16001,"white":"Alpha 1.0","black":"Gamma 3","site":"Test Cup"}]"""
         checker(store, server, recorder, now = 120_000).check(ccrl)
         assertEquals(2, recorder.shown.size)
+        assertTrue(recorder.shown.last().second)
+
+        // Off the board at one check, back at the next: it pops up again.
+        val playing = server.broadcasts
+        server.broadcasts = "[]"
+        checker(store, server, recorder, now = 180_000).check(ccrl)
+        assertEquals(1, recorder.cleared)
+        server.broadcasts = playing
+        checker(store, server, recorder, now = 240_000).check(ccrl)
+        assertEquals(3, recorder.shown.size)
         assertTrue(recorder.shown.last().second)
     }
 
@@ -238,12 +249,10 @@ class CheckerTest {
         checker(0).check(myracle)
         assertEquals(listOf(listOf("Alpha 1.0 vs Beta 2.0 on myracle.cc") to true), recorder.shown)
 
-        // The next game, same players and colours, seen without the end of the first and further
-        // on than it was: one more finished game tells it apart.
-        overview = overview.replace("[0,10]", "[1,10]").replace("\"plies\":10", "\"plies\":40")
+        // The next game of the same two engines: no news.
+        overview = overview.replace("[0,10]", "[1,10]").replace("\"plies\":10", "\"plies\":4")
         checker(60_000).check(myracle)
-        assertEquals(2, recorder.shown.size)
-        assertTrue(recorder.shown.last().second)
+        assertEquals(1, recorder.shown.size)
 
         // That game ends: nothing is playing, the notification goes.
         overview = overview.replace("\"result\":\"\"", "\"result\":\"1-0\"")

@@ -92,7 +92,8 @@ private class PushedBack(val until: Long, val reason: String) : Exception(reason
 
 /**
  * One check, end to end: every source is read and saved, then the games watched engines play are
- * compared with the previous check's. A new game pops up the notification; games that only ended
+ * compared with the previous check's. A game is new when its pairing is: the next game between the
+ * same two engines in the event is not. A new game pops up the notification; games that only ended
  * update it silently, or remove it when none is left. Each source writes one line to the check
  * log, its state changes included. A source that fails is marked and skipped, its boards kept;
  * the others go on. A source that pushes back (429 or 503) is also paused, until its
@@ -140,7 +141,7 @@ class Checker(
         val games = playingGames(before, now, watched)
         when {
             games.any { it.isNew } -> notifier.show(games, if (manual) Delivery.UPDATE else Delivery.POP_UP)
-            // No new game: the same games, or fewer, since some ended.
+            // No new pairing: the same ones, or fewer, since some ended.
             games.map { it.key }.toSet() == playingGames(emptyList(), before, watched).map { it.key }.toSet() -> Unit
             games.isEmpty() -> notifier.clear()
             else -> notifier.show(games, Delivery.UPDATE)
@@ -193,10 +194,8 @@ class Checker(
 
         val before = stateOf(server.id, watched)
         val detection = detect(server.id, base, boards, standings, known, watched, store.alertKeys(server.id), now)
-        // No game number on node-tlcv: the port is the game's place in the event, and a ply count
-        // that drops marks the next game on it.
         val snapshot = boards.map {
-            BoardRow(server.id, it.port, it.white, it.black, it.site, "$base/${it.port}", now, it.port.toString(), it.moveCount)
+            BoardRow(server.id, it.port, it.white, it.black, it.site, "$base/${it.port}", now)
         }
         store.saveCheck(server.id, snapshot, detection.events, { "$base/${it.port}" }, detection.alerts, now)
         val diff = changes(before, stateOf(server.id, watched))

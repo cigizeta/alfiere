@@ -3,6 +3,9 @@
 Agreed with the developer on 2026-12-05. Changes the notification rule of ccrl-live-v1.md and
 builds on notifications-v1.md (one notification, replacing the previous one).
 
+**Superseded on 2026-12-18, see pairings-v1.md:** "The rule" and "What a game is". A notification
+is now per opponent, not per game.
+
 ## The rule
 
 **A notification pops up when a watched engine starts a game alfiere has not seen before.**

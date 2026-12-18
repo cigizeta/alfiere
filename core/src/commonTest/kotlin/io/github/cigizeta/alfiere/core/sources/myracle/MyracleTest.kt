@@ -40,11 +40,11 @@ class MyracleTest {
         assertFailsWith<FormatException> { parseOverview("""{"tours":[]}""") }
     }
 
-    /** Seen live on 2026-12-18: an event with no standings and no game count, both null. */
+    /** The feed sends null for what an event lacks: standings and done were seen on 2026-12-18. */
     @Test
     fun nullOptionalFieldsAreAbsent() {
-        val bare = """{"id":"bare","title":"Bare","white":"Alpha 1.0","black":"Beta 2.0","soon":false,"idle":false,
-            "result":"","plies":77,"done":null,"standings":null}"""
+        val bare = """{"id":"bare","title":"Bare","white":"Alpha 1.0","black":"Beta 2.0","soon":null,"idle":null,
+            "result":null,"plies":77,"done":null,"standings":null}"""
         val s = snapshot("myracle.cc", base, parseOverview(overview(bare, event("Alpha gauntlet"))), emptyMap(), 0)
         assertEquals(listOf("Bare", "Alpha gauntlet"), s.boards.map { it.event })
         assertEquals(setOf("Alpha 1.0", "Beta 2.0"), s.events.getValue("Bare").engines)

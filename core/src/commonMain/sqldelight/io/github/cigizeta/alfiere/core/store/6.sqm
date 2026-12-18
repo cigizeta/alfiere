@@ -1,0 +1,17 @@
+-- Version 6 to 7: a notification is per pairing, not per game, so the columns telling games apart
+-- go. The rows are copied, so that the upgrade itself notifies nothing. A rebuild, since DROP COLUMN
+-- needs SQLite 3.35, newer than Android 12's.
+CREATE TABLE boards_new (
+    source TEXT NOT NULL,
+    port INTEGER NOT NULL,
+    white TEXT NOT NULL,
+    black TEXT NOT NULL,
+    event TEXT NOT NULL,
+    link TEXT NOT NULL,
+    seen_at INTEGER NOT NULL,
+    PRIMARY KEY (source, port)
+);
+INSERT INTO boards_new (source, port, white, black, event, link, seen_at)
+SELECT source, port, white, black, event, link, seen_at FROM boards;
+DROP TABLE boards;
+ALTER TABLE boards_new RENAME TO boards;

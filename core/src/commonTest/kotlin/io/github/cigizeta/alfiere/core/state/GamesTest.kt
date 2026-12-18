@@ -14,18 +14,18 @@ class GamesTest {
         white: String = "Fattorini 1",
         black: String = "Coda",
         event: String = "Test Cup",
-        game: String = "16001",
-        plies: Int? = 10,
         source: String = "ccrl.live",
         port: Int = 16001,
-    ) = BoardRow(source, port, white, black, event, "https://ccrl.live/$port", 0, game, plies)
+    ) = BoardRow(source, port, white, black, event, "https://ccrl.live/$port", 0)
 
     private fun isNew(before: BoardRow?, now: BoardRow): Boolean =
         playingGames(listOfNotNull(before), listOf(now), watched).single().isNew
 
     @Test
-    fun aGameSeenBeforeIsNotNew() {
-        assertFalse(isNew(board(plies = 10), board(plies = 30)))
+    fun aPairingSeenBeforeIsNotNew() {
+        assertFalse(isNew(board(), board()))
+        // Nor on another board of the event.
+        assertFalse(isNew(board(port = 16001), board(port = 16002)))
         // Spelling does not count, as on the Radar.
         assertFalse(isNew(board(white = "Fattorini 1"), board(white = "FATTORINI 1 64-BIT")))
     }
@@ -36,19 +36,23 @@ class GamesTest {
     }
 
     @Test
-    fun colourSwapIsANewGame() {
-        assertTrue(isNew(board(), board(white = "Coda", black = "Fattorini 1")))
+    fun aColourSwapIsNotNew() {
+        val swapped = board(white = "Coda", black = "Fattorini 1")
+        assertFalse(isNew(board(), swapped))
+        assertEquals(
+            playingGames(emptyList(), listOf(board()), watched).single().key,
+            playingGames(emptyList(), listOf(swapped), watched).single().key,
+        )
     }
 
     @Test
-    fun aDroppingPlyCountIsANewGame() {
-        assertTrue(isNew(board(plies = 120), board(plies = 4)))
+    fun aNewOpponentIsNew() {
+        assertTrue(isNew(board(black = "Coda"), board(black = "Zeta")))
     }
 
     @Test
-    fun anotherGameNumberIsANewGame() {
-        // TCEC numbers its games; Myracle counts finished ones.
-        assertTrue(isNew(board(source = "tcec-chess.com", game = "88", plies = null), board(source = "tcec-chess.com", game = "89", plies = null)))
+    fun theSamePairingOnAnotherSourceIsNew() {
+        assertTrue(isNew(board(), board(source = "tcec-chess.com")))
     }
 
     @Test
@@ -63,8 +67,8 @@ class GamesTest {
 
     @Test
     fun newGamesComeFirst() {
-        val old = board(white = "Fattorini 1", black = "Alpha", port = 1, game = "1")
-        val fresh = board(white = "Zeta", black = "Fattorini 1", port = 2, game = "2")
+        val old = board(white = "Fattorini 1", black = "Alpha", port = 1)
+        val fresh = board(white = "Zeta", black = "Fattorini 1", port = 2)
         val games = playingGames(listOf(old), listOf(old, fresh), watched)
         assertEquals(listOf(true, false), games.map { it.isNew })
     }
@@ -78,7 +82,7 @@ class GamesTest {
 
     @Test
     fun aNameShowsOnceHoweverManyGamesItPlays() {
-        val boards = (1..3).map { board(white = "Fattorini $it", port = it, game = "$it") }
+        val boards = (1..3).map { board(white = "Fattorini $it", port = it) }
         val games = playingGames(emptyList(), boards, listOf(WatchedEngine("Fattorini")))
         assertEquals("Fattorini", notificationNames(games))
         assertEquals(null, notificationCount(games))
@@ -88,8 +92,8 @@ class GamesTest {
     fun namesAreAlphabeticalWithCaseIgnored() {
         val list = listOf(WatchedEngine("zeta"), WatchedEngine("Coda"), WatchedEngine("alpha"))
         val boards = listOf(
-            board(white = "Zeta 1", black = "Other", port = 1, game = "1"),
-            board(white = "Coda 2", black = "Alpha 3", port = 2, game = "2"),
+            board(white = "Zeta 1", black = "Other", port = 1),
+            board(white = "Coda 2", black = "Alpha 3", port = 2),
         )
         val games = playingGames(emptyList(), boards, list)
         assertEquals("alpha, Coda, zeta", notificationNames(games))

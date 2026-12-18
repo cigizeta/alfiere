@@ -20,9 +20,10 @@ Windows and Android. There are no releases and no support: if you want it, build
   version, "Fattorini 1.2" only that one (and any name containing it).
 - **What they are doing now:** one row per engine and event, either playing ("vs" the opponent,
   with a button to watch the game) or off the board between games, with a button to the event.
-- **A notification when a new game starts:** when a check finds an engine you follow starting a
-  game, one notification pops up, whether Alfiere is open or not, naming the engines on your
-  list that are playing now ("Coda, Fattorini"). As games end it is updated silently, and
+- **A notification for each new opponent:** when a check finds an engine you follow playing a
+  new opponent in an event, one notification pops up, whether Alfiere is open or not, naming the
+  engines on your list that are playing now ("Coda, Fattorini"). More games in a row between the
+  same two engines do not notify again. As games end it is updated silently, and
   it goes away when none is left. Nothing else notifies, and a game shorter than the time
   between two checks can be missed. Clicking it opens Alfiere on its Radar screen.
 - **Sources:** CCRL's `ccrl.live`, Myracle Broadcast (`myracle.cc`) and TCEC (`tcec-chess.com`).

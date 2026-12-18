@@ -54,7 +54,11 @@ Loose, running list of outstanding action items -- not full designs (those live 
 - **TCEC verified live:** Season 30 Entrance League, a game in progress shown and linked. The
   wire format of unfinished games settled (see Next).
 - **Watch-list additions** need no check: the Radar re-reads the stored boards. A game already
-  running when its engine is added does not notify; the next one does.
+  running when its engine is added does not notify; its next opponent does.
+- **Myracle's nulls:** an event with `"done":null` failed the whole feed ("format changed"); null
+  optional fields now read as absent.
+- **One notification per opponent** (pairings-v1.md), not per game: written, to verify with
+  `./gradlew check` and then with real games.
 
 ## Earlier (2026-12-17)
 
