@@ -1,4 +1,8 @@
+# Alfiere
+
 <div align="center">
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark-large.svg">
@@ -6,8 +10,7 @@
 </picture>
 
 <br>
-
-# Alfiere
+<br>
 
 </div>
 
