@@ -1,11 +1,15 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark-large.svg">
+  <img src="logo/logo-light-large.svg" alt="Alfiere's logo: the head of a white chess bishop, its mitre cut by a diagonal slit" width="160">
+</picture>
+
+<br>
+
 # Alfiere
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark-large.svg">
-    <img src="logo/logo-light-large.svg" alt="Alfiere's logo: the head of a white chess bishop, its mitre cut by a diagonal slit" width="160">
-  </picture>
-</p>
+</div>
 
 **Alfiere** is a radar for computer chess engines: it tells you when the engines you follow
 start a game, and sends you to the broadcaster's own viewer to follow it. It is a
