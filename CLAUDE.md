@@ -15,11 +15,10 @@ the board to others.
 * **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
   2026-11-21): no right is granted to use the name "Alfiere" or its logo for a modified version. The
   wording lives in the README's License section; the logo files' comments point to it.
-* **Versioning:** CalVer, `YY.M.N` (the developer, 2026-11-21): two-digit year, unpadded month, and
-  `N` counting releases within the month from 0. Written once, as `version` in `gradle.properties`;
-  the Android `versionCode` is computed from it (`YY * 10000 + M * 100 + N`), so `N` stays below
-  100 and the version only grows. Started at `26.11.0`; the first change in a new month bumps to
-  `YY.M.0`.
+* **Version:** `3.1.4`, fixed forever (the developer, 2026-12-18, after Knuth; CalVer before):
+  with no releases, nothing needs telling apart. Written once, as `version` in
+  `gradle.properties`; the Android `versionCode` is `314`. Both platforms install a build of the
+  same version over the previous one (the MSI through `AllowSameVersionUpgrades`).
 * **Name** (the developer, 2026-12-05; all lowercase before): **"Alfiere"**, capitalised, for
   what people read: prose in the README and docs, the window title, the toast header, the
   Start menu entry, the Android launcher label, the installer (`Alfiere.NAME`). **`alfiere`**,
@@ -206,7 +205,7 @@ nothing is marked new or seen.
 alfiere/
 ├── settings.gradle.kts
 ├── build.gradle.kts
-├── gradle.properties            # version = YY.M.N, Gradle settings
+├── gradle.properties            # version = 3.1.4, Gradle settings
 ├── gradle/
 │   ├── libs.versions.toml
 │   ├── gradle-daemon-jvm.properties

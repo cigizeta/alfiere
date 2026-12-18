@@ -1,35 +1,41 @@
 package io.github.cigizeta.alfiere.core.state
 
+import io.github.cigizeta.alfiere.core.model.WatchedEngine
+import io.github.cigizeta.alfiere.core.store.BoardRow
+import io.github.cigizeta.alfiere.core.store.EventRow
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class StateTest {
-    private fun row(engine: String, vararg opponents: String) =
-        EngineState("ccrl.live", "Test Cup", engine, opponents.toList(), "https://ccrl.live/16001")
+    private val watched = listOf(WatchedEngine("fattorini"))
+
+    // CCRL's standings name and the engine's own UCI name on the board.
+    private val standings = "FATTORINI 2026.11.0 64-BIT"
+    private val uci = "Fattorini 2026.11.0 lc0-psq-threats-screlu-g1-r1@tuned v2026.11.0"
+
+    private fun event(name: String, vararg engines: String) =
+        EventRow("ccrl.live", name, "https://ccrl.live/", engines.toSet(), finished = false)
+
+    private fun board(white: String, black: String, event: String) =
+        BoardRow("ccrl.live", 16001, white, black, event, "https://ccrl.live/16001", 0)
 
     @Test
-    fun noChange() {
-        assertTrue(changes(listOf(row("Alpha", "Beta")), listOf(row("Alpha", "Beta"))).isEmpty())
+    fun aStandingsNameIsNotOffTheBoardWhenItsEngineIsPlayingInTheSameEvent() {
+        val states = engineStates(
+            listOf(event("Alley", standings, uci, "Aconcagua 6.0.0")),
+            listOf(board("Aconcagua 6.0.0", uci, "Alley")),
+            watched,
+        )
+        assertEquals(listOf(true), states.map { it.playing })
     }
 
     @Test
-    fun spellingAndOrderDoNotCount() {
-        val before = listOf(row("Alpha", "Beta 2.0", "Gamma"))
-        val now = listOf(row("ALPHA 64-BIT", "Gamma", "BETA 2.0 64-BIT"))
-        assertTrue(changes(before, now).isEmpty())
-    }
-
-    @Test
-    fun appearedChangedAndGone() {
-        val before = listOf(row("Alpha", "Beta"), row("Delta"))
-        val now = listOf(row("Alpha"), row("Epsilon", "Zeta"))
-        val c = changes(before, now).associate { it.engine to it.status }
-        assertEquals(mapOf("Alpha" to "off the board", "Epsilon" to "vs Zeta", "Delta" to "event over"), c)
-    }
-
-    @Test
-    fun newOpponentIsAChange() {
-        assertEquals(1, changes(listOf(row("Alpha", "Beta")), listOf(row("Alpha", "Gamma"))).size)
+    fun playingInOneEventLeavesTheOffBoardRowInAnother() {
+        val states = engineStates(
+            listOf(event("Alley", standings, uci, "Aconcagua 6.0.0"), event("Cup", standings, "Coda")),
+            listOf(board("Aconcagua 6.0.0", uci, "Alley")),
+            watched,
+        )
+        assertEquals(listOf("Alley" to true, "Cup" to false), states.map { it.event to it.playing }.sortedBy { it.first })
     }
 }

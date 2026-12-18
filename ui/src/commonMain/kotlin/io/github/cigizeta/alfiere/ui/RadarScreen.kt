@@ -42,6 +42,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import io.github.cigizeta.alfiere.core.checker.DEFAULT_SOURCES
 import io.github.cigizeta.alfiere.core.state.EngineState
@@ -254,9 +255,12 @@ private fun GameItem(g: PlayingGame, buttonWidth: Dp, modifier: Modifier, onOpen
 
 @Composable
 private fun Player(name: String, watched: Boolean, white: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        ColourDisc(white)
-        val title = MaterialTheme.typography.titleMedium
+    // Top-aligned, the disc level with the first line: centred, a name wrapping on three lines
+    // would put it beside the middle one.
+    val title = MaterialTheme.typography.titleMedium
+    val lineHeight = with(LocalDensity.current) { title.lineHeight.toDp() }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = ((lineHeight - DISC_SIZE) / 2).coerceAtLeast(0.dp))) { ColourDisc(white) }
         Text(name, style = if (watched) title else title.copy(fontWeight = FontWeight.Normal))
     }
 }
