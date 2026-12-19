@@ -107,7 +107,7 @@ engines on your list, often just your own, and leaves the rest of the board to o
 
 ## License
 
-Copyright (C) 2026 Calogero Zarba
+Copyright (C) 2026-2027 Calogero Zarba
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of version 3 only of the GNU Affero General Public License
@@ -119,6 +119,7 @@ or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
 License for more details: the full text is in `LICENSE`.
 
 As an additional term under section 7(e) of the license, no right is granted to use the name
-"Alfiere" or its logo (the files in `logo/`) for a modified version. Forks are welcome, under
-another name and without the logo: the apps' names, their icons and the `User-Agent` they send
-included. Unmodified copies of this repository may of course keep both.
+"Alfiere" or its logo (the files in `logo/`, and the `ic_launcher*` and `ic_notification*` files
+in `androidApp/`) for a modified version. Forks are welcome, under another name and without the
+logo: the apps' names, their icons and the `User-Agent` they send included.
+Unmodified copies of this repository may of course keep both.
