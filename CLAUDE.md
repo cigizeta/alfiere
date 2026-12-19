@@ -12,9 +12,9 @@ before going public). A bishop sees only the squares of its own colour and misse
 Alfiere watches only the engines on the user's list, often just their own, and leaves the rest of
 the board to others.
 
-* **License:** `AGPL-3.0-or-later`, with an additional term under section 7(e) (the developer,
-  2026-11-21): no right is granted to use the name "Alfiere" or its logo for a modified version. The
-  wording lives in the README's License section; the logo files' comments point to it.
+* **License:** `AGPL-3.0-only`, never "or later" (the developer, 2026-12-19), with an additional
+  term under section 7(e) (the developer, 2026-11-21): no right is granted to use the name
+  "Alfiere" or its logo for a modified version. The wording lives in the README's License section; the logo files' comments point to it.
 * **Version:** `3.1.4`, fixed forever (the developer, 2026-12-18, after Knuth; CalVer before):
   with no releases, nothing needs telling apart. Written once, as `version` in
   `gradle.properties`; the Android `versionCode` is `314`. Both platforms install a build of the
@@ -214,7 +214,7 @@ alfiere/
 ├── gradlew, gradlew.bat
 ├── CLAUDE.md
 ├── README.md
-├── LICENSE                      # AGPL-3.0-or-later
+├── LICENSE                      # AGPL-3.0-only
 ├── logo/
 │   └── logo-{light,dark}-{large,small}.svg
 ├── .github/workflows/ci.yml     # Windows runner: tests, desktop and Android builds
@@ -251,13 +251,13 @@ AGP's built-in Kotlin); `core/` and `ui/` use `com.android.kotlin.multiplatform.
   at that size; the earlier two-chip logo (deleted, still in Git history) did. One bold shape,
   cropped to its distinctive part, as a horse-head icon is only the head.
 * **Never** proprietary or non-free artwork; any third-party drawing needs a licence compatible
-  with `AGPL-3.0-or-later` and its credit in the README.
+  with `AGPL-3.0-only` and its credit in the README.
 
 ## Licensing & Dependency Hygiene
 
 * Source files carry no license header (the developer, 2026-11-21): Alfiere is a solo project, and
   `LICENSE` and the README's License section license it as a whole.
-* Only add dependencies with licenses compatible with `AGPL-3.0-or-later` (MIT, Apache-2.0,
+* Only add dependencies with licenses compatible with `AGPL-3.0-only` (MIT, Apache-2.0,
   BSD-2/3-Clause, ISC, GPL/AGPL). Credit them in a `NOTICE` file once there are any.
 * No Google Play Services, no proprietary libraries.
 * Never rely on external image or font CDNs.
